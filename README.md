@@ -68,3 +68,9 @@ Adds a discovered-only parchment map with known objectives, a low-sanity warning
 ### Definitive Gothic development — r14
 
 Adds projected corridor vault ribs (decorative upper geometry), 14 creature-specific generated motion profiles, low-sanity peripheral apparitions, and modal input isolation. No combat stats or map collisions changed. The automated strategic player uses normal movement, combat, equipment, consumables, rest, save/load and ending actions; it knows the map and uses a deterministic policy, but never modifies health, damage, RNG or enemy stats. 60/60 runs reached and persisted a selected ending; 69,320 input actions; three distinct endings observed. This does not measure first-time player difficulty. Actual browser, device and audio QA still pending.
+
+### Release assurance — r15
+
+Preserves the original local checkpoint if parsing, validation or presentation fails; applies semantic checks to local and imported saves; checkpoints the final decision before choosing an ending. A deterministic strategic player reached all five endings across 73 successful expeditions (85,605 actions), with 5 selected high-sanity seeds and 8 secret-ending routes. This is not a human difficulty assessment. Added save-recovery and Chromium smoke scripts; browser QA is not yet verified.
+
+Run `npm run release-check` for the focused static/engine suite.
