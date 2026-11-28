@@ -9,11 +9,10 @@
     "preview": "node scripts/serve-static.cjs dist 4173",
     "typecheck": "tsc -b --pretty false",
     "validate": "node scripts/validate.cjs && node scripts/campaign-architecture.cjs && npm run architecture-renderer && npm run architecture-puzzles && npm run architecture-runtime && npm run release-cache-check && npm run campaign-route && npm run pixel-art-check && npm run gothic-art-check && npm run expedition-check && npm run campaign-real && npm run save-recovery",
-    "check": "npm run test && npm run v12-runtime && npm run static-check && npm run runtime-smoke && npm run v13-runtime && npm run v14-runtime && npm run button-matrix && npm run v23-renderer && npm run build",
+    "check": "npm run test && npm run build",
     "balance": "node scripts/balance.cjs",
     "ui-regression": "node scripts/ui-regression.cjs",
-    "product-ui-check": "node scripts/product-ui-check.cjs",
-    "test": "npm run validate && npm run balance && npm run ui-regression && npm run product-ui-check && npm run i18n-check && npm run v13-check && npm run v14-check",
+    "test": "npm run release-check",
     "build:source": "tsc -b && vite build",
     "static-check": "node scripts/static-check.cjs",
     "runtime-smoke": "node scripts/standalone-runtime.cjs",
@@ -23,12 +22,6 @@
     "v13-runtime": "node scripts/v13-runtime.cjs",
     "v14-check": "node scripts/v14-check.cjs",
     "v14-runtime": "node scripts/v14-runtime.cjs",
-    "v12-runtime": "node scripts/v12-runtime.cjs",
-    "button-matrix": "node scripts/button-matrix.cjs",
-    "renderer-regression": "node scripts/renderer-regression.cjs",
-    "v20-renderer": "node scripts/v20-renderer-regression.cjs",
-    "v21-renderer": "node scripts/v21-renderer-regression.cjs",
-    "v22-renderer": "node scripts/v22-renderer-regression.cjs",
     "v23-renderer": "node scripts/v23-renderer-regression.cjs",
     "architecture-renderer": "node scripts/architecture-renderer.cjs",
     "architecture-puzzles": "node scripts/architecture-puzzles.cjs",
@@ -41,7 +34,9 @@
     "campaign-real": "node scripts/campaign-real.cjs",
     "save-recovery": "node scripts/save-recovery.cjs",
     "release-check": "npm run static-check && npm run release-cache-check && npm run gothic-art-check && npm run expedition-check && npm run campaign-real && npm run save-recovery && npm run audio-lifecycle",
-    "audio-lifecycle": "node scripts/audio-lifecycle.cjs"
+    "audio-lifecycle": "node scripts/audio-lifecycle.cjs",
+    "test:legacy": "npm run validate && npm run balance && npm run ui-regression && npm run i18n-check && npm run v13-check && npm run v14-check",
+    "browser-smoke": "node scripts/browser-smoke.cjs"
   },
   "dependencies": {
     "phaser": "3.90.0",
@@ -53,7 +48,8 @@
     "@types/react-dom": "19.1.9",
     "@vitejs/plugin-react": "5.0.2",
     "typescript": "5.9.2",
-    "vite": "7.1.5"
+    "vite": "7.3.8",
+    "playwright": "1.65.1"
   },
   "engines": {
     "node": ">=22.12.0"

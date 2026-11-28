@@ -15,10 +15,11 @@ jobs:
         with:
           node-version: '22'
       - run: npm run release-check
-      - run: npm install --no-save --package-lock=false playwright
-      - name: Dependency audit (diagnostic)
-        run: npm audit --json > dependency-audit.json || true
-      - run: npx playwright install --with-deps chromium
+      - name: Resolve pinned development dependencies
+        run: npm install --package-lock --no-audit
+      - name: Dependency audit (high severity gate)
+        run: npm audit --audit-level=high --json > dependency-audit.json
+      - run: npx --no-install playwright install --with-deps chromium
       - name: Browser smoke
         run: |
           node scripts/serve-static.cjs docs 5173 > /tmp/abyssal-server.log 2>&1 &
@@ -31,4 +32,5 @@ jobs:
           path: |
             browser-*.png
             dependency-audit.json
+            package-lock.json
           if-no-files-found: ignore

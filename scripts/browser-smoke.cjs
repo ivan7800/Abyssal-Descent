@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())})
  await page.addInitScript(()=>{window.__qaRuntimeErrors=[];window.addEventListener('abyssal-runtime-error',e=>window.__qaRuntimeErrors.push(String(e.detail?.message||e.detail)))})
  await page.goto('http://127.0.0.1:5173/');await page.waitForFunction(()=>window.__abyssalRelease==='2.3.0-r16')
- await page.locator('[data-v14="new"]').click();await page.locator('[data-archetype="surveyor"]').click();await page.locator('[data-start]').click()
+ await page.locator('[data-v14="new"]').click();await page.locator('[data-archetype="surveyor"]').click();await page.locator('#seed-input').fill('BROWSER-QA');await page.locator('[data-start]').click()
  await page.waitForFunction(()=>window.__abyssal.getState().mode==='playing')
  await page.waitForTimeout(2600)
  const before=await page.evaluate(()=>window.__abyssal.getGame().scene.player.x)
@@ -22,5 +22,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  await page.locator('[data-v14="resume"]').click();await page.waitForFunction(()=>window.__abyssal.getState().mode==='playing')
  assert.equal(await page.evaluate(()=>JSON.stringify(window.__abyssal.getGame().scene.player)),pos)
  assert.deepEqual(await page.evaluate(()=>window.__qaRuntimeErrors),[]);await page.screenshot({path:'browser-desktop.png'});await page.setViewportSize({width:390,height:844});await page.screenshot({path:'browser-mobile.png',fullPage:true})
- assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile horizontal overflow');assert.deepEqual(await page.evaluate(()=>window.__qaRuntimeErrors),[]);assert.equal(errors.length,0,errors.join('\n'));console.log('Chromium smoke: start, move, map isolation, save, reload, resume, two viewport sizes')
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile horizontal overflow');
+ await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:20000});
+ await page.context().setOffline(true);await page.reload();await page.waitForFunction(()=>window.__abyssalRelease==='2.3.0-r16');
+ await page.locator('[data-v14="resume"]').click();await page.waitForFunction(()=>window.__abyssal.getState().mode==='playing');
+ assert.equal(await page.evaluate(()=>JSON.stringify(window.__abyssal.getGame().scene.player)),pos,'offline resume');
+ await page.context().setOffline(false);assert.deepEqual(await page.evaluate(()=>window.__qaRuntimeErrors),[]);assert.equal(errors.length,0,errors.join('\n'));console.log('Chromium smoke: start, move, map isolation, save, reload, resume, two viewport sizes, offline resume')
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)})
