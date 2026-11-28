@@ -4,6 +4,10 @@ Original MIT-licensed cosmic-horror grid dungeon crawler for the browser.
 
 **Current verified playable release: v2.3.0-r18 — Definitive Gothic Edition.** [Play online](https://ivan7800.github.io/Abyssal-Descent/) · [Release QA](https://github.com/ivan7800/Abyssal-Descent/actions/runs/46171312063) · [Pages deployment](https://github.com/ivan7800/Abyssal-Descent/actions/runs/46171311841)
 
+## Premium Art Edition — inventory and Codex pass
+
+This incremental art pass introduces 26 individually authored 12×12 indexed inventory icons, ten distinct weapon silhouettes and discovery-gated Codex plates for 14 creatures, 26 items and four acts. Creature plates reuse the current combat silhouettes; this is not a replacement of the full combat sprite atlas. No campaign, combat, save or controller logic is changed. The r18 module graph is retained and the offline cache has a new art revision. Full browser and visual quality verification is pending CI and human review.
+
 ## Complete game scope
 
 - Four authored 17×13 campaign maps with distinct architecture, quest gates, four optional environmental mechanisms and eight authored anomalies. Seeds vary optional loot, events and combat rolls rather than replacing the authored maps.

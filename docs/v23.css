@@ -211,3 +211,9 @@ body.c64-mode .guardian-art{width:200px;max-height:180px;border:2px solid #b08a5
 
 /* Player-facing completion polish. */
 body.c64-mode .difficulty-picker{border:1px solid var(--gg-line);margin:12px 0;padding:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}body.c64-mode .difficulty-picker legend{color:var(--gg-bright)}body.c64-mode .difficulty-picker p{grid-column:1/-1;color:var(--gg-muted);font-size:.82rem;margin:3px 0}body.c64-mode .guide-copy{line-height:1.6;color:var(--gg-ink)}body.c64-mode .guide-copy h3{color:var(--gg-bright)}body.c64-mode .guide-copy a{color:var(--gg-bright)}body.c64-mode button:focus-visible{outline:2px solid var(--gg-bright);outline-offset:2px}body.c64-mode .ending-panel{border-color:var(--gg-gold)}
+
+/* Original inventory glyphs and discovery-gated illustrated codex plates. */
+body.c64-mode .codex-entry .codex-creature-art{display:block;width:min(100%,124px);height:auto;margin:0 auto 8px;border:1px solid var(--gg-line);image-rendering:pixelated;background:var(--gg-recess)}
+body.c64-mode .codex-entry .item-pixel-icon{display:block;width:44px;height:44px;margin:0 auto 8px;image-rendering:pixelated}
+body.c64-mode .codex-entry .gothic-chapter-art{width:100%;max-height:120px;object-fit:contain;margin:0 0 8px}
+body.c64-mode .codex-entry.locked{border-style:dashed}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0-r18-art1 — Premium art, inventory and Codex
+
+- 26 original indexed inventory glyphs, each with its own silhouette and material palette.
+- Discovered-only bestiary, item and act plates in the Codex; undiscovered entries remain text placeholders.
+- Separate PWA cache revision with unchanged r18 module graph and save keys.
+- Added asset uniqueness, bounds and invalid-ID regression checks. Full art overhaul and manual browser review remain pending.
+
 ## 2.3.0-r18 — Player experience
 
 - Standard gamepad mapping, edge-triggered input, inventory/menu navigation and map access.

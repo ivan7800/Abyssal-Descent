@@ -80,6 +80,9 @@ function verify(g,a,defs,install,assert){
  for(const [kind,e] of Object.entries(defs.ENEMY_DEFS)){scene.enemies=[{kind,boss:!!e.boss,x:1,y:1,hp:10,phase:1}];scene.activeEnemy=()=>scene.enemies[0];scene.draw();clock+=500;raf(clock);scene.gameFeel("attack");scene.gameFeel("hurt");fullBlits=[];const oldEmits=emits;raf(clock+80);assert(fullBlits.some(p=>p[0].width===64&&p[1]<242),"attack animation");raf(clock+200);assert(emits===oldEmits,"animation emitted snapshot");scene.defeatEnemy(scene.enemies[0]);raf(clock+280);assert(fullBlits.length>0,"death effect");fights++}
  scene.reducedMotion=true;let before=blits;raf(clock+1000);assert(before===blits,"reduced motion");scene.reducedMotion=false;doc.hidden=true;raf(clock+2000);assert(before===blits,"hidden tab redraw");assert(!invalid,"invalid render arguments");
  for(const id of Object.keys(defs.ITEM_DEFS))assert(a.itemIcon(id).includes("<rect"),"inventory icon "+id);
+ const glyphs=Object.keys(defs.ITEM_DEFS).map(a.itemIcon);assert(new Set(glyphs).size===26,'unique item glyphs');
+ for(const glyph of glyphs){assert(glyph.includes('viewBox="0 0 12 12"'));for(const m of glyph.matchAll(/x="(\d+)" y="(\d+)"/g))assert(+m[1]<12&&+m[2]<12,'glyph bounds')}
+ const plates=Object.keys(defs.ENEMY_DEFS).map(a.enemyArt);assert(plates.every(p=>p.includes('<polygon'))&&new Set(plates).size===14,'unique bestiary plates');assert.equal(a.enemyArt('__proto__'),'');assert.equal(a.itemIcon('__proto__'),'');
  for(const id of Object.keys(defs.ARCHETYPES))assert(a.portraitArt(id).includes('<svg'),'portrait '+id);
  assert(new Set([1,2,3,4].map(i=>a.chapterArt(i))).size===4,'chapter illustrations');
  return {views,maxOps,fights,weaponChecks,ribs,ghosts,dressingCount,wallCount,floorCount,collisionChecks,textureVariants:textures,animations:Object.values(atlas.animations).flat().length,props:Object.keys(atlas.props).length,invalid};
