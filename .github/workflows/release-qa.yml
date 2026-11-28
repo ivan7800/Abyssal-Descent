@@ -15,8 +15,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm run release-check
-      - name: Resolve pinned development dependencies
-        run: npm install --package-lock --no-audit
+      - name: Install audited locked dependencies
+        run: npm ci --no-audit
       - name: Dependency audit (high severity gate)
         run: npm audit --audit-level=high --json > dependency-audit.json
       - run: npx --no-install playwright install --with-deps chromium
