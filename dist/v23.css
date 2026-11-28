@@ -52,3 +52,18 @@ body.c64-mode .v14-stage{background:#1d1922ef}
 body.c64-mode .v14-stage-card{background:#30292e;border-color:#b9a17a}
 
 body.c64-mode .item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:start;gap:9px}.item-pixel-icon{width:36px;height:36px;background:#18151c;border:1px solid #68544c;padding:5px;image-rendering:pixelated;flex:none}.item-pixel-icon rect{shape-rendering:crispEdges}body.c64-mode .meter>span{background:#a58d64}body.c64-mode .v14-home-actions .primary{background:#3e302c;border-color:#b99e73;color:#f1d9ad}
+
+/* Gothic brass frame, matching the dungeon palette without replacing accessible controls. */
+body.c64-mode .viewport-card,body.c64-mode .panel{border:2px solid #77634f;outline:1px solid #292028;outline-offset:-5px;background:#1e1920;box-shadow:inset 0 0 0 4px #30272b,4px 4px 0 #0a080c}
+body.c64-mode .game{border:3px double #b09870;box-shadow:0 0 0 3px #211a21}
+body.c64-mode header{border:3px double #8c7358;background:#29222a}
+body.c64-mode .panel-title{border-bottom:1px solid #8b7455;background:#30252b;padding:7px;color:#d6b78a}
+body.c64-mode .meter{border:1px solid #a88c69;background:#100d14;height:12px;box-shadow:inset 0 0 0 2px #231b24}
+body.c64-mode .meter>span{background:repeating-linear-gradient(90deg,#b08d60 0 6px,#8c6a4d 6px 7px)}
+body.c64-mode .stat:nth-of-type(2) .meter>span{background:repeating-linear-gradient(90deg,#828ab0 0 6px,#515770 6px 7px)}
+body.c64-mode .tabs button.active{color:#f2d7a4;background:#41332d;border-bottom-color:#e6c78c}
+body.c64-mode .v14-home{background:linear-gradient(90deg,#151019d9,#2017206b),url('./assets/gothic-title.svg') center/cover!important}
+body.c64-mode .v14-home-actions{border:3px double #b1956c;background:#1b1720ed}
+body.c64-mode .v14-brand h1 strong{color:#e2c294!important}
+body.c64-mode .v14-stage-card{border:3px double #b1956c;background:#211b25}
+body.c64-mode .journal-entry{border-left:2px solid #9c805c;padding-left:10px}

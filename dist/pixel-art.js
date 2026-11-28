@@ -128,16 +128,18 @@ const hash=(x,y,seed)=>{let n=Math.imul(x+31,374761393)^Math.imul(y+57,668265263
 function surface(make,w,h){const canvas=make();canvas.width=w;canvas.height=h;const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;return{canvas,c}}
 function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
 function texture(make,floor,material,shade){
- const {canvas,c}=surface(make,64,64),p=THEMES[floor].wall
+ const N=128,{canvas,c}=surface(make,N,N),p=THEMES[floor].wall
  const col=i=>p[Math.max(0,Math.min(4,i-shade))]
- const image=typeof c.createImageData==='function'?c.createImageData(64,64):null
+ const image=typeof c.createImageData==='function'?c.createImageData(N,N):null
  const buffer=image?.data
  const rgb=Array.from({length:5},(_,i)=>{const n=parseInt(col(i).slice(1),16);return[n>>16&255,n>>8&255,n&255,255]})
  const block=material==='plaza'?32:material==='crypt'?16:24,course=material==='plaza'?16:material==='boss'?32:16
- for(let y=0;y<64;y++){
+ for(let Y=0;Y<N;Y++){
+  const y=Y/2;
   const row=Math.floor(y/course),offset=row%2?Math.floor(block/2):0,yy=y%course
-  for(let x=0;x<64;x++){
-   const xx=(x+offset)%block,n=hash(x,y,floor+MATERIALS.indexOf(material)*17)%100
+  for(let X=0;X<N;X++){
+   const x=X/2;
+   const xx=(x+offset)%block,n=hash(X,Y,floor+MATERIALS.indexOf(material)*17)%100
    let i=2
    if(yy===0||xx===0)i=0
    else if(yy===1||xx===1)i=3
@@ -159,21 +161,44 @@ function texture(make,floor,material,shade){
    if(material==='stone'||material==='crypt'){
     if((hash(Math.floor(x/3),Math.floor(y/3),floor+29)%37===0)&&yy>2&&xx>2)i=1
    }
-   if(buffer)buffer.set(rgb[i],(y*64+x)*4);else rect(c,x,y,1,1,col(i))
+   // Material-specific carving, bevels, weathering and stone flecks.
+   if(material==='stone'||material==='crypt'||material==='plaza'){
+    const crack=12+Math.floor(y/4)*2+((Math.floor(y/3)%3)-1)*2
+    if(Math.abs(x-crack)<.65&&y>7&&y<42)i=0
+    if(xx>2&&yy>2&&hash(X>>2,Y>>2,floor+71)%31===0)i=1
+    if(y>48&&hash(X>>2,Y>>2,floor+89)%8<2)i=Math.max(1,i-1)
+   }
+   if(material==='market'||material==='ritual'||material==='boss'){
+    const edge=Math.min(x,64-x)
+    if(edge<5)i=edge<1||edge>4?1:edge<2.5?4:2
+    if(y<5||y>59)i=y<1||y>63?0:y<3||y>61?3:2
+   }
+   if(material==='prison'&&x>16&&x<48&&y>12&&y<45){
+    if(x%8<1)i=4;else if(x%8<2.5)i=2;else if(y<14||y>43)i=3;else i=0
+   }
+   if(material==='mirror'&&x>19&&x<44&&y>7&&y<51&&Math.abs(x+y-55)<.8)i=4
+   let color=rgb[i]
+   // Restrained per-pixel color variation; highlights remain readable in shadow.
+   const delta=i>0?((hash(X,Y,floor+131)%9)-4):0
+   color=[Math.max(0,Math.min(255,color[0]+delta)),Math.max(0,Math.min(255,color[1]+delta)),Math.max(0,Math.min(255,color[2]+delta)),255]
+   if(buffer)buffer.set(color,(Y*N+X)*4);else rect(c,X,Y,1,1,'rgb('+color.slice(0,3).join(',')+')')
   }
  }
  if(buffer)c.putImageData(image,0,0)
  return canvas
 }
 export function makePixelArt(make){
- const sprites={},animations={},props={},walls=new Map()
+ const sprites={},animations={},props={},walls=new Map(),weapons={},torches=[]
  for(const [id,pattern] of Object.entries(CREATURES)){
   const source=BOSS_ART[id]||pattern,palette=CREATURE_PALETTES[id]
-  const frames=[0,1].map(frame=>indexedSprite(make,source,palette,2,frame))
+  const scale=BOSS_ART[id]?4:3
+  const frames=[0,1,2,3,4,5].map(frame=>indexedSprite(make,source,palette,scale,frame))
   sprites[id]=frames[0];animations[id]=frames
  }
  for(const [id,pattern] of Object.entries(PROP_ART))props[id]=indexedSprite(make,pattern,PROP_COLORS[id],2)
- return{sprites,animations,props,wall(floor,kind,shade){const m=materialFor(kind),k=floor+':'+m+':'+shade;if(!walls.has(k))walls.set(k,texture(make,floor,m,shade));return walls.get(k)}}
+ for(const id of WEAPON_IDS)weapons[id]=makeWeapon(make,id)
+ for(let i=0;i<3;i++)torches.push(makeFlame(make,i))
+ return{sprites,animations,props,weapons,torches,wall(floor,kind,shade){const m=materialFor(kind),k=floor+':'+m+':'+shade;if(!walls.has(k))walls.set(k,texture(make,floor,m,shade));return walls.get(k)}}
 }
 // Expanded original boss silhouettes and small decorative sprites.
 export const BOSS_ART={
@@ -224,7 +249,12 @@ function indexedSprite(make,pattern,palette,scale=1,frame=0){
    // Refine interior edges and material highlights at the new pixel scale.
    if(scale>1&&i>0){if(sx===0&&at(x-1,y)==='.')j=Math.min(4,i+1);if(sy===scale-1&&at(x,y+1)==='.')j=Math.max(0,i-1);if(i===2&&hash(x*scale+sx,y*scale+sy,frame+11)%19===0)j=3}
    const shift=frame===1&&y<h*.55&&v!=='o'&&i>1?1:0
-   rect(c,x*scale+sx,y*scale+sy,1,1,palette[Math.min(4,j+shift)])
+   const bend=frame===2?Math.round((h-y)/h*scale):frame===3?-Math.round((h-y)/h*scale*1.5):0
+   const tx=x*scale+sx+bend,ty=y*scale+sy
+   if(tx<0||tx>=w*scale)continue
+   const tone=frame===4&&i>0?Math.min(4,i+1):Math.min(4,j+shift)
+   if(frame===5&&((y<h*.42&&hash(x,y,7)%4===0)||sy===scale-1&&y<h*.2))continue
+   rect(c,tx,ty,1,1,frame===4&&tone>1?'#d19b91':palette[tone])
   }
  }
  return canvas
@@ -237,4 +267,33 @@ export function itemIcon(defId){
  let paths=''
  for(let y=0;y<8;y++)for(let x=0;x<8;x++){const v=pattern[y]?.[x];if(palette[v])paths+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+palette[v]+'"/>'}
  return '<svg class="item-pixel-icon" aria-hidden="true" viewBox="0 0 8 8" shape-rendering="crispEdges">'+paths+'</svg>'
+}
+
+// Original first-person weapons, assembled in indexed pixel clusters at 64×64.
+// Ten item IDs select their own geometry and material; no external assets.
+export const WEAPON_IDS=['surveyor_knife','ritual_athame','trench_hatchet','bone_sabre','coral_blade','cantor_needle','bell_hammer','dream_sickle','void_lance','star_cutter']
+function makeWeapon(make,id){
+ const {canvas,c}=surface(make,64,64)
+ const metal=id==='coral_blade'?['#4b282b','#9c5d56','#e4a080']:id==='bone_sabre'?['#4d443c','#b9a789','#e8d7b5']:['#302c36','#777480','#cfcebc']
+ const put=(x,y,w,h,col)=>rect(c,x,y,w,h,col)
+ // Gloved fingers and wrapped hilt.
+ for(let y=47;y<64;y++){const left=29+Math.floor((y-47)/4);put(left,y,24,1,'#20191e');put(left+2,y,19,1,y%4===0?'#8c6850':'#5c423a')}
+ for(let y=29;y<56;y++){put(38,y,8,1,'#2b2024');put(39,y,5,1,y%4<2?'#a27d57':'#624536')}
+ if(id==='bell_hammer'||id==='trench_hatchet'){
+  for(let y=8;y<27;y++){const a=id==='bell_hammer'?18:18+Math.floor((y-8)/3);put(a,y,34-(a-18),1,metal[0]);put(a+2,y,30-(a-18),1,metal[1]);put(a+2,y,2,1,metal[2])}put(38,26,8,6,metal[0])
+ }else if(id==='dream_sickle'){
+  for(let y=3;y<31;y++){const x=11+Math.floor((y-8)*(y-8)/29);put(x,y,8,1,metal[0]);put(x+1,y,6,1,metal[1]);put(x+1,y,1,1,metal[2])}
+  put(23,28,23,4,metal[1])
+ }else{
+  const length=id==='surveyor_knife'?20:id==='ritual_athame'?25:32,tip=29-length
+  for(let y=Math.max(0,tip);y<=31;y++){const center=42-Math.floor((31-y)*.43),half=Math.max(1,Math.min(id==='cantor_needle'||id==='void_lance'?3:7,Math.floor((y-tip)/3)));put(center-half,y,half*2+1,1,metal[0]);put(center-half+1,y,Math.max(1,half*2-1),1,metal[1]);put(center-half+1,y,1,1,metal[2]);if(id==='coral_blade'&&y%4===0)put(center+half,y,3,1,metal[2])}
+  put(31,31,20,3,'#a88958');put(34,34,14,2,'#4d352b')
+ }
+ return canvas
+}
+function makeFlame(make,frame){
+ const {canvas,c}=surface(make,20,32)
+ for(let y=15;y<32;y++){rect(c,8,y,4,1,y%3===0?'#96704c':'#503a2d')}
+ for(let y=2;y<19;y++){const mid=10+Math.round(Math.sin((y+frame*3)*.6)*2),w=Math.max(1,Math.floor((y-1)/3));rect(c,mid-w,y,w*2+1,1,'#a3442e');rect(c,mid-Math.floor(w/2),y+1,w+1,1,'#e9a34c');if(y>7)rect(c,mid,y,1,1,'#fff1b8')}
+ return canvas
 }

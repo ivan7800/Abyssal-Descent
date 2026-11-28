@@ -47,7 +47,7 @@ function traceRay(column){
 const wallDepth=new Float32Array(W)
 const DECOR={"1":[[2,1,"torch",-0.34],[6,1,"chains",0.34],[4,3,"bones",-0.32],[8,4,"barrel",0.35],[3,9,"rubble",-0.32],[4,10,"sarcophagus",0.34],[7,10,"chest",-0.32],[11,4,"torch",-0.35],[13,6,"chains",0.35],[12,10,"statue",-0.32],[14,10,"candle",0.34]],"2":[[3,1,"statue",-0.32],[7,1,"barrel",0.34],[10,2,"books",0.32],[3,4,"books",-0.34],[8,5,"statue",0.33],[6,7,"rubble",-0.35],[3,9,"candle",0.33],[13,2,"idol",-0.33],[8,10,"statue",-0.34],[12,9,"candle",0.35],[15,10,"idol",0.33]],"3":[[3,1,"mirror",-0.34],[4,3,"candle",0.33],[5,4,"books",-0.33],[3,7,"mirror",0.34],[3,10,"bones",-0.34],[9,8,"idol",0.34],[11,2,"mirror",-0.34],[13,3,"mirror",0.35],[14,4,"candle",-0.34],[12,9,"idol",0.33],[14,10,"mirror",-0.34]],"4":[[2,2,"idol",-0.34],[4,2,"candle",0.34],[3,7,"bones",-0.33],[4,8,"idol",0.34],[8,3,"statue",0.35],[9,6,"candle",-0.34],[13,3,"idol",-0.34],[14,4,"statue",0.34],[13,8,"rubble",0.34],[7,10,"candle",-0.34],[10,10,"idol",0.34]]}
 const BOSS_DECOR={"1":["statue","chains","candle"],"2":["statue","idol","candle"],"3":["mirror","idol","candle"],"4":["idol","statue","candle"]}
-let animationFrame=0,lastAnimation=0
+let animationFrame=0,lastAnimation=0,visualTime=0,attackAt=-10000,hurtAt=-10000,deathAt=-10000,deathEnemy=null,enemyAttackAt=-10000
 function drawProp(sprite,x,y,size,offset=0,active=false){
  if(!sprite)return
  const d=DIRS[scene.player.dir],r=DIRS[(scene.player.dir+1)%4],dx=x-scene.player.x,dy=y-scene.player.y
@@ -79,7 +79,7 @@ function drawEnvironment(){
  for(const p of scene.loot||[])if(!p.taken)add(p,'chest',35,-.12)
  const d=DIRS[scene.player.dir],depth=p=>(p.x-scene.player.x)*d.x+(p.y-scene.player.y)*d.y
  items.sort((a,b)=>depth(b)-depth(a))
- for(const p of items)drawProp(art.props[p.id],p.x,p.y,p.size,p.offset)
+ for(const p of items)drawProp(p.id==='torch'&&!scene.reducedMotion?art.torches[animationFrame%3]:art.props[p.id],p.x,p.y,p.size,p.offset)
  const boss=scene.activeEnemy?.()
  if(boss?.boss){const a=BOSS_DECOR[scene.floor]||BOSS_DECOR[1];drawProp(art.props[a[0]],0,0,68,-.8,true);drawProp(art.props[a[1]],0,0,68,.8,true);drawProp(art.props[a[2]],0,0,35,-.45,true);drawProp(art.props[a[2]],0,0,35,.45,true)}
 }
@@ -109,10 +109,10 @@ function drawWorld(pal){
   const kind=zoneAt(hit.near)?.[4]||'entry'
   const front=hit.axis===(d.x!==0?0:1)
   const lit=lights.some(p=>Math.abs(p[0]-hit.near.x)+Math.abs(p[1]-hit.near.y)<=1)
-  const shade=Math.max(0,Math.min(2,(dist>2.7?1:0)+(dist>5.2||!front?1:0)-(lit&&dist<5?1:0)))
+  const shade=Math.max(0,Math.min(2,(dist>2.7?1:0)+(dist>5.2||!front?1:0)-(lit&&dist<5?(scene.reducedMotion||animationFrame%3!==2?1:0):0)))
   const tex=art.wall(scene.floor,kind,shade)
-  const top=Math.floor(100-h/2),height=Math.max(1,Math.ceil(h)),u=Math.min(63,Math.floor(hit.u*64))
-  c.drawImage(tex,u,0,1,64,x,top,2,height)
+  const top=Math.floor(100-h/2),height=Math.max(1,Math.ceil(h)),u=Math.min(tex.width-1,Math.floor(hit.u*tex.width))
+  c.drawImage(tex,u,0,1,tex.height,x,top,2,height)
  }
 }
 function passageText(){
@@ -150,7 +150,7 @@ function locationLabel(pal){
 function atDepth(depth){const d=DIRS[scene.player.dir],x=scene.player.x+d.x*depth,y=scene.player.y+d.y*depth;return{x,y}}
 // Sprites use the same camera transform as the walls, with per-column occlusion.
 function drawCreature(enemy,active=false){
- const frame=scene.reducedMotion?0:((animationFrame+(scene.turnSerial||0)+(enemy.phase||0))%2)
+ const frame=scene.reducedMotion?0:enemy===deathEnemy&&visualTime-deathAt<360?5:active&&visualTime-attackAt<140?4:active&&visualTime-enemyAttackAt<160?3:active&&visualTime-enemyAttackAt<300?2:((animationFrame+(scene.turnSerial||0)+(enemy.phase||0))%2)
  const sprite=art.animations[enemy.kind]?.[frame]||art.sprites[enemy.kind];if(!sprite)return
  const d=DIRS[scene.player.dir],r=DIRS[(scene.player.dir+1)%4]
  const dx=enemy.x-scene.player.x,dy=enemy.y-scene.player.y
@@ -177,21 +177,50 @@ function drawCreatures(){
  const depth=e=>(e.x-scene.player.x)*d.x+(e.y-scene.player.y)*d.y
  const visible=(scene.enemies||[]).filter(e=>!e.defeated&&e!==active&&depth(e)>0).sort((a,b)=>depth(b)-depth(a))
  for(const e of visible)drawCreature(e)
- if(active)drawCreature(active,true)
+ if(active)drawCreature(active,true);else if(deathEnemy&&visualTime-deathAt<360&&!scene.reducedMotion)drawCreature(deathEnemy,true)
+}
+function drawAtmosphere(){
+ const theme=THEMES[scene.floor]||THEMES[1],frame=scene.reducedMotion?0:animationFrame
+ // Few subtle, bounded particles; no opaque fog covering routes.
+ for(let i=0;i<13;i++){
+  const x=(i*97+frame*(i%3+1)*2+scene.player.x*11)%W,y=26+(i*41+frame*(i%2?1:2))%151
+  if(wallDepth[x]>1.15)px(x,y,1,i%5===0?2:1,i%4===0?theme.light:theme.wall[2])
+ }
+}
+function drawWeapon(){
+ const id=scene.inventory?.find(i=>i.instanceId===scene.equippedWeaponId)?.defId,weapon=art.weapons[id]
+ if(!weapon)return
+ const elapsed=visualTime-attackAt,progress=elapsed>=0&&elapsed<300&&!scene.reducedMotion?Math.sin(elapsed/300*Math.PI):0
+ const x=Math.round(242-progress*120),y=Math.round(116-progress*28)
+ c.drawImage(weapon,x,y,78,78)
+ if(progress>.25){for(let i=0;i<7;i++)px(Math.round(155+progress*18+i*4),Math.round(105-progress*30-i*3),3,2,i%2?C.white:C.yellow)}
+ if(visualTime-hurtAt<140&&!scene.reducedMotion){px(0,22,2,168,C.red);px(318,22,2,168,C.red)}
 }
 function hud(pal){px(0,0,W,9,C.black);const name=String(scene.floorName||'ABYSS').toUpperCase().slice(0,24);c.fillStyle=pal[3];c.font='8px monospace';c.textBaseline='top';c.fillText(`ACT ${scene.floor||1}  ${name}`,4,1);c.fillStyle=C.lgrey;c.fillText(`HP ${Math.max(0,scene.hp|0)}/${scene.maxHp|0}  SAN ${Math.max(0,scene.sanity|0)}/${scene.effectiveMaxSanity?.()??scene.baseMaxSanity??0}`,168,1);px(0,191,W,9,C.black);c.fillStyle=pal[3];c.fillText(passageText(),4,192)}
-function render(emit=true){if(scene.mode==='title'||!scene.layout){scene.__c64Legacy?.();return}const pal=ACT[scene.floor]||ACT[1];px(0,0,W,H,C.black);px(0,9,W,182,pal[0]);drawWorld(pal);drawEnvironment();drawCreatures();locationLabel(pal);hud(pal);screen.save();screen.imageSmoothingEnabled=false;screen.clearRect(0,0,800,500);screen.drawImage(low,0,0,800,500);screen.restore();scene.drawMinimap?.();scene.drawCompass?.();scene.drawCrosshair?.();scene.drawLocalSpecialMarker?.();scene.drawSetpieceAura?.();if(scene.hp<=0)scene.drawOverlay?.('LOST TO THE ABYSS','Load your save or begin another expedition');else if(scene.mode==='ending')scene.drawOverlay?.(scene.endingTitle,'The expedition is complete');else scene.clearOverlay?.();if(emit)scene.emit?.()}
+function render(emit=true){if(scene.mode==='title'||!scene.layout){scene.__c64Legacy?.();return}const pal=ACT[scene.floor]||ACT[1];px(0,0,W,H,C.black);px(0,9,W,182,pal[0]);drawWorld(pal);drawEnvironment();drawCreatures();drawAtmosphere();drawWeapon();locationLabel(pal);hud(pal);screen.save();screen.imageSmoothingEnabled=false;screen.clearRect(0,0,800,500);screen.drawImage(low,0,0,800,500);screen.restore();scene.drawMinimap?.();scene.drawCompass?.();scene.drawCrosshair?.();scene.drawLocalSpecialMarker?.();scene.drawSetpieceAura?.();if(scene.hp<=0)scene.drawOverlay?.('LOST TO THE ABYSS','Load your save or begin another expedition');else if(scene.mode==='ending')scene.drawOverlay?.(scene.endingTitle,'The expedition is complete');else scene.clearOverlay?.();if(emit)scene.emit?.()}
+// Read-only visual event hook; combat rules and RNG are untouched.
+const previousFeel=scene.gameFeel?.bind(scene)
+if(previousFeel)scene.gameFeel=function(kind){
+ if(!scene.reducedMotion){
+  const now=visualTime
+  if(kind==='attack'||kind==='critical'){attackAt=now;const e=scene.activeEnemy?.();if(e&&e.hp<=0){deathEnemy={...e};deathAt=now}}
+  if(kind==='hurt'){hurtAt=now;enemyAttackAt=now}
+ }
+ return previousFeel(kind)
+}
 scene.__c64Legacy=scene.draw.bind(scene);scene.draw=render;game.canvas.style.imageRendering='pixelated';game.canvas.style.background=C.black;document.body.classList.add('c64-mode');if(scene.mode!=='title'&&scene.layout)scene.draw()
-function stamp(){const b=document.getElementById('badge');if(b)b.textContent='PIXEL ART · v2.3.0-r8';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'PIXEL ART · v2.3.0-r8':'PIXEL ART · v2.3.0-r8'}
+function stamp(){const b=document.getElementById('badge');if(b)b.textContent='GOTHIC EDITION · v2.3.0-r8';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'PIXEL ART · v2.3.0-r8':'PIXEL ART · v2.3.0-r8'}
 game.events.on('snapshot',stamp);setTimeout(stamp,0)
 // Combat-only animation, capped at 5 Hz; no repeated UI snapshots.
 if(typeof window.requestAnimationFrame==='function'){
  const tick=now=>{
-  if(scene.mode==='playing'&&scene.hp>0&&!scene.reducedMotion&&!document.hidden&&scene.activeEnemy?.()&&now-lastAnimation>=200){
-   lastAnimation=now;animationFrame=(animationFrame+1)%2;render(false)
+  visualTime=now
+  const combat=!!scene.activeEnemy?.(),effect=now-attackAt<320||now-hurtAt<320||now-deathAt<380
+  if(scene.mode==='playing'&&scene.hp>0&&!scene.reducedMotion&&!document.hidden&&now-lastAnimation>=(effect?66:combat?160:330)){
+   lastAnimation=now;animationFrame=(animationFrame+1)%120;render(false)
   }
   window.requestAnimationFrame(tick)
  }
  window.requestAnimationFrame(tick)
 }
-window.__abyssalV23={version:'2.3.0-r8',renderer:'gothic-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText}
+window.__abyssalV23={version:'2.3.0-r8',renderer:'gothic-advanced-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText}
