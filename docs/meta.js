@@ -45,6 +45,20 @@ const runStats=v=>isObj(v)&&['kills','bossesDefeated','elitesDefeated','damageDe
 const inventory=v=>Array.isArray(v)&&v.every(item=>isObj(item)&&typeof item.instanceId==='string'&&typeof item.defId==='string'&&item.defId in ITEM_DEFS&&typeof item.name==='string'&&['weapon','charm','consumable','quest'].includes(String(item.kind))&&typeof item.description==='string')
 const enemies=v=>Array.isArray(v)&&v.every(enemy=>isObj(enemy)&&typeof enemy.id==='string'&&typeof enemy.kind==='string'&&enemy.kind in ENEMY_DEFS&&integer(enemy.x)&&integer(enemy.y)&&finite(enemy.hp)&&finite(enemy.maxHp)&&typeof enemy.defeated==='boolean'&&typeof enemy.boss==='boolean'&&integer(enemy.combatTurn))
 const loot=v=>Array.isArray(v)&&v.every(x=>isObj(x)&&integer(x.x)&&integer(x.y)&&typeof x.defId==='string'&&x.defId in ITEM_DEFS&&typeof x.taken==='boolean')
+const semanticSave = v => {
+ const map=v.layout.map,open=p=>p&&map[p.y]?.[p.x]==='.'
+ if(map.length>128||map[0].length>128||!open(v.player))return false
+ const l=v.layout
+ if(![l.start,l.exit,l.sanctuary,...l.altars,...l.setpieces,...l.enemySpawns,...l.lootSpawns,...l.eventSpawns,...[l.npc,l.miniboss].filter(Boolean)].every(open))return false
+ if(!v.enemies.every(e=>open(e)&&e.maxHp>0&&e.hp>=0&&e.hp<=e.maxHp&&e.combatTurn>=0)||!v.loot.every(open))return false
+ if(new Set(v.enemies.map(e=>e.id)).size!==v.enemies.length||new Set(v.inventory.map(i=>i.instanceId)).size!==v.inventory.length)return false
+ if(v.activeEnemyId!==null&&!v.enemies.some(e=>e.id===v.activeEnemyId&&e.x===v.player.x&&e.y===v.player.y&&e.hp>0))return false
+ if(!v.inventory.every(i=>Object.hasOwn(ITEM_DEFS,i.defId)&&ITEM_DEFS[i.defId].kind===i.kind&&(i.quantity===undefined||Number.isInteger(i.quantity)&&i.quantity>0)))return false
+ if(!v.enemies.every(e=>Object.hasOwn(ENEMY_DEFS,e.kind))||!v.loot.every(i=>Object.hasOwn(ITEM_DEFS,i.defId)))return false
+ const weapon=v.inventory.find(i=>i.instanceId===v.equippedWeaponId),charm=v.inventory.find(i=>i.instanceId===v.equippedCharmId)
+ const maximum=v.baseMaxSanity+(weapon?.maxSanityBonus??0)+(charm?.maxSanityBonus??0)
+ return Number.isFinite(maximum)&&v.sanity<=maximum
+}
 export function validSaveEnvelope(v){
  if(!isObj(v)||v.version!==5||!['playing','ending'].includes(String(v.mode)))return false
  if(typeof v.seed!=='string'||v.seed.length>48||typeof v.archetype!=='string'||!(v.archetype in ARCHETYPES)||!integer(v.floor)||v.floor<1||v.floor>4||!integer(v.level)||v.level<1||!finite(v.xp))return false
@@ -57,7 +71,7 @@ export function validSaveEnvelope(v){
  if(v.equippedWeaponId!==null&&!v.inventory.some(i=>i.instanceId===v.equippedWeaponId&&i.kind==='weapon'))return false
  if(v.equippedCharmId!==null&&!v.inventory.some(i=>i.instanceId===v.equippedCharmId&&i.kind==='charm'))return false
  if(![v.guarded,v.counterReady,v.audioEnabled,v.reducedMotion].every(x=>typeof x==='boolean')||typeof v.endingTitle!=='string'||typeof v.endingText!=='string'||!runStats(v.runStats))return false
- return true
+ return semanticSave(v)
 }
 export function makeExportBundle(codex,language){
  const raw=safeGet(SAVE_KEY);if(!raw)return {ok:false,reason:'no-save'}

@@ -65,6 +65,20 @@ const isEnemyArray = (value) => Array.isArray(value) && value.every(enemy => isR
     && typeof enemy.defeated === 'boolean' && typeof enemy.boss === 'boolean' && isInteger(enemy.combatTurn));
 const isLootArray = (value) => Array.isArray(value) && value.every(loot => isRecord(loot)
     && isInteger(loot.x) && isInteger(loot.y) && typeof loot.defId === 'string' && loot.defId in ITEM_DEFS && typeof loot.taken === 'boolean');
+const semanticSave = v => {
+ const map=v.layout.map,open=p=>p&&map[p.y]?.[p.x]==='.'
+ if(map.length>128||map[0].length>128||!open(v.player))return false
+ const l=v.layout
+ if(![l.start,l.exit,l.sanctuary,...l.altars,...l.setpieces,...l.enemySpawns,...l.lootSpawns,...l.eventSpawns,...[l.npc,l.miniboss].filter(Boolean)].every(open))return false
+ if(!v.enemies.every(e=>open(e)&&e.maxHp>0&&e.hp>=0&&e.hp<=e.maxHp&&e.combatTurn>=0)||!v.loot.every(open))return false
+ if(new Set(v.enemies.map(e=>e.id)).size!==v.enemies.length||new Set(v.inventory.map(i=>i.instanceId)).size!==v.inventory.length)return false
+ if(v.activeEnemyId!==null&&!v.enemies.some(e=>e.id===v.activeEnemyId&&e.x===v.player.x&&e.y===v.player.y&&e.hp>0))return false
+ if(!v.inventory.every(i=>Object.hasOwn(ITEM_DEFS,i.defId)&&ITEM_DEFS[i.defId].kind===i.kind&&(i.quantity===undefined||Number.isInteger(i.quantity)&&i.quantity>0)))return false
+ if(!v.enemies.every(e=>Object.hasOwn(ENEMY_DEFS,e.kind))||!v.loot.every(i=>Object.hasOwn(ITEM_DEFS,i.defId)))return false
+ const weapon=v.inventory.find(i=>i.instanceId===v.equippedWeaponId),charm=v.inventory.find(i=>i.instanceId===v.equippedCharmId)
+ const maximum=v.baseMaxSanity+(weapon?.maxSanityBonus??0)+(charm?.maxSanityBonus??0)
+ return Number.isFinite(maximum)&&v.sanity<=maximum
+}
 const isSaveData = (value) => {
     if (!isRecord(value) || value.version !== 5 || !['playing', 'ending'].includes(String(value.mode)))
         return false;
@@ -101,7 +115,7 @@ const isSaveData = (value) => {
         return false;
     if (typeof value.endingTitle !== 'string' || typeof value.endingText !== 'string' || !isRunStats(value.runStats))
         return false;
-    return true;
+    return semanticSave(value);
 };
 const EVENT_TEXT = [
     ['A voice behind the stone finishes a sentence you were thinking.', -2],
@@ -1044,6 +1058,7 @@ export class DungeonScene extends Phaser.Scene {
         this.mode = 'ending';
         this.endingTitle = 'THE HEART WAITS';
         this.endingText = 'With the Void Saint gone, the abyss is no longer an enemy. It is a possibility. The final choice belongs to the only witness still standing.';
+        this.saveGame(false);
         this.draw();
         this.emit();
     }
@@ -1136,11 +1151,16 @@ export class DungeonScene extends Phaser.Scene {
             this.emit();
             return;
         }
+        let d;
         try {
-            const parsed = JSON.parse(raw);
-            if (!isSaveData(parsed))
-                throw new Error('Unsupported or malformed save');
-            const d = parsed;
+            d = JSON.parse(raw);
+            if (!isSaveData(d)) throw new Error('Unsupported or malformed save');
+        } catch {
+            this.logLines = [...this.logLines, 'The local save was unreadable or unsupported. The checkpoint has been preserved.'].slice(-60);
+            this.emit();
+            return;
+        }
+        try {
             this.mode = d.mode;
             this.seed = d.seed;
             this.archetype = d.archetype;
@@ -1188,8 +1208,7 @@ export class DungeonScene extends Phaser.Scene {
             this.emit();
         }
         catch {
-            storageRemove(SAVE_KEY);
-            this.logLines = [...this.logLines, 'The local save was unreadable or unsupported and has been discarded to prevent a broken resume loop.'].slice(-60);
+            this.logLines = [...this.logLines, 'The expedition could not be displayed. The checkpoint has been preserved.'].slice(-60);
             this.emit();
         }
     }
