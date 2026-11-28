@@ -1,7 +1,7 @@
-import Phaser from '../phaser-lite.js?v=2.3.0-r5';
-import { architectureAction, bfsDistances, generateDungeon, seededRandom } from './generator.js?v=2.3.0-r5';
-import { ARCHETYPES, ENEMY_DEFS, FLOOR_DATA, ITEM_DEFS, SETPIECE_TEXT } from './content.js?v=2.3.0-r5';
-import { AbyssAudio } from './audio.js?v=2.3.0-r5';
+import Phaser from '../phaser-lite.js?v=2.3.0-r6';
+import { architectureAction, bfsDistances, generateDungeon, seededRandom } from './generator.js?v=2.3.0-r6';
+import { ARCHETYPES, ENEMY_DEFS, FLOOR_DATA, ITEM_DEFS, SETPIECE_TEXT } from './content.js?v=2.3.0-r6';
+import { AbyssAudio } from './audio.js?v=2.3.0-r6';
 const SAVE_KEY = 'abyssal-descent-save-v5';
 const SETTINGS_KEY = 'abyssal-descent-settings-v1';
 const DIRS = [
@@ -336,7 +336,11 @@ export class DungeonScene extends Phaser.Scene {
         this.floor = floor;
         this.audio.startDrone(floor);
         this.layout = generateDungeon(`${this.seed}:floor:${floor}`, 17, 13, floor);
-        this.player = { ...this.layout.start, dir: 1 };
+        this.player = { ...this.layout.start, dir: 1 }
+        if (this.relativeCell(0, 1) !== '.') {
+            const open = DIRS.findIndex(d => this.layout.map[this.player.y + d.y]?.[this.player.x + d.x] === '.')
+            if (open >= 0) this.player.dir = open
+        };
         this.discovered = new Set([key(this.player.x, this.player.y)]);
         this.discoverAround(this.player.x, this.player.y);
         this.triggeredEvents.clear();

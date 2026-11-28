@@ -342,6 +342,10 @@ export class DungeonScene extends Phaser.Scene {
     this.audio.startDrone(floor)
     this.layout = generateDungeon(`${this.seed}:floor:${floor}`, 17, 13, floor)
     this.player = { ...this.layout.start, dir: 1 }
+        if (this.relativeCell(0, 1) !== '.') {
+            const open = DIRS.findIndex(d => this.layout.map[this.player.y + d.y]?.[this.player.x + d.x] === '.')
+            if (open >= 0) this.player.dir = open as Dir
+        }
     this.discovered = new Set([key(this.player.x, this.player.y)])
     this.discoverAround(this.player.x, this.player.y)
     this.triggeredEvents.clear()

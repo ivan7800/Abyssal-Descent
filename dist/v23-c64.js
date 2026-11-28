@@ -1,4 +1,4 @@
-import { architecturePlan } from './game/generator.js?v=2.3.0-r5'
+import { architecturePlan } from './game/generator.js?v=2.3.0-r6'
 const api=window.__abyssal
 if(!api)throw new Error('Abyssal C64 layer could not find core runtime')
 const game=api.getGame?.();if(!game?.scene||!game?.ctx)throw new Error('Abyssal C64 layer could not find canvas runtime')
@@ -29,65 +29,47 @@ function zoneAt(p){
 function poly(points,color){
  c.fillStyle=color;c.beginPath();c.moveTo(...points[0]);for(const p of points.slice(1))c.lineTo(...p);c.closePath();c.fill()
 }
-function sideStone(side,n,f,pal,kind){
- const a=side<0?n.l:n.r,b=side<0?f.l:f.r,pts=[[a,n.t],[b,f.t],[b,f.b],[a,n.b]]
- poly(pts,pal[1])
- for(const t of [.22,.48,.74])ln(a,n.t+(n.b-n.t)*t,b,f.t+(f.b-f.t)*t,pal[0])
- const mid=(a+b)/2,top=(n.t+f.t)/2,bot=(n.b+f.b)/2
- ln(mid,top,mid,bot,pal[0]);ln(b,f.t,b,f.b,pal[2])
- if(kind==='cells'||kind==='guard'){
-  const q=(a+b)/2;ln(q,top+(bot-top)*.18,q,bot-(bot-top)*.13,pal[3]);ln(a,n.t+(n.b-n.t)*.3,b,f.t+(f.b-f.t)*.3,pal[2])
- }else if(kind==='mirror'||kind==='dream'){
-  poly([[mid,top+4],[b,f.t+7],[b,f.b-7],[mid,bot-4]],C.black);ln(mid,top+4,b,f.b-7,pal[3])
- }else if(kind==='market'||kind==='house'||kind==='bedroom'){
-  const y=top+(bot-top)*.35;ln(a,n.t+(n.b-n.t)*.35,b,f.t+(f.b-f.t)*.35,pal[3]);ln(mid,y,mid,bot-3,pal[2])
- }else if(['shrine','ritual','boss','observatory'].includes(kind)){
-  ln(mid,top+3,b,(f.t+f.b)/2,pal[3]);ln(b,(f.t+f.b)/2,mid,bot-3,pal[3])
+// Every projected wall corresponds to a solid map cell; open tiles cannot become false walls.
+function traceRay(column){
+ const d=DIRS[scene.player.dir],r=DIRS[(scene.player.dir+1)%4],camera=(column+.5-W/2)/(W/2)*1.18
+ const dx=d.x+r.x*camera,dy=d.y+r.y*camera,ox=scene.player.x+.5,oy=scene.player.y+.5
+ let x=scene.player.x,y=scene.player.y,dist=0,axis=0
+ const sx=dx<0?-1:1,sy=dy<0?-1:1,ix=dx===0?Infinity:Math.abs(1/dx),iy=dy===0?Infinity:Math.abs(1/dy)
+ let tx=dx<0?(ox-x)*ix:(x+1-ox)*ix,ty=dy<0?(oy-y)*iy:(y+1-oy)*iy
+ for(let n=0;n<64;n++){
+  if(tx<ty){dist=tx;tx+=ix;x+=sx;axis=0}else{dist=ty;ty+=iy;y+=sy;axis=1}
+  if(scene.layout.map[y]?.[x]!=='.'){const u=axis===0?oy+dy*dist:ox+dx*dist;return{x,y,dist,axis,u:u-Math.floor(u),near:{x:x-(axis===0?sx:0),y:y-(axis===1?sy:0)}}}
  }
+ return{x,y,dist:32,axis:0,u:0,near:{x:scene.player.x,y:scene.player.y}}
 }
-function arch(f,pal,kind){
- const w=f.r-f.l,h=f.b-f.t,t=Math.max(1,Math.round(w*.045)),rise=Math.max(2,Math.round(h*.17))
- if(w<40)return
- px(f.l,f.t,t,h,pal[2]);px(f.r-t,f.t,t,h,pal[2])
- ln(f.l,f.t+rise,f.l+w*.18,f.t,pal[3],t);ln(f.l+w*.18,f.t,f.r-w*.18,f.t,pal[3],t);ln(f.r-w*.18,f.t,f.r,f.t+rise,pal[3],t)
- if(kind==='boss'||kind==='shrine'||kind==='ritual'){ln(f.l+w*.5,f.t,f.l+w*.5,f.t+rise,pal[3],t);px(f.l+w*.5-t,f.t+rise,t*2,t*2,pal[3])}
-}
-function drawSegment(n,f,d,pal){
- const kind=zoneAt(atDepth(d))?.[4]||'entry'
- poly([[n.l,n.t],[n.r,n.t],[f.r,f.t],[f.l,f.t]],C.black)
- poly([[n.l,n.b],[n.r,n.b],[f.r,f.b],[f.l,f.b]],kind==='shore'?C.blue:pal[0])
- // Perspective paving converges toward the vanishing point.
- for(const t of [.25,.5,.75])ln(n.l+(n.r-n.l)*t,n.b,f.l+(f.r-f.l)*t,f.b,pal[1])
- ln(n.l,n.b,n.r,n.b,pal[2]);ln(f.l,f.b,f.r,f.b,pal[2])
- if(kind==='plaza'||kind==='ritual'||kind==='boss'||kind==='shrine'){
-  const mid=(n.l+n.r)/2,fmid=(f.l+f.r)/2;ln(mid-10,n.b,fmid-3,f.b,pal[3]);ln(mid+10,n.b,fmid+3,f.b,pal[3])
- }else if(kind==='shore'||kind==='dream')ln(n.l+(n.r-n.l)*.2,(n.b+f.b)/2,n.r-(n.r-n.l)*.2,(n.b+f.b)/2,pal[3])
- for(const side of [-1,1]){
-  if(cell(side,d)==='#')sideStone(side,n,f,pal,kind)
-  else {
-   const x=side<0?n.l:n.r,fx=side<0?f.l:f.r
-   // Open side of a chamber: no fake wall across walkable space.
-   poly([[x,n.t],[fx,f.t],[fx,f.b],[x,n.b]],pal[0])
-   ln(x,n.b,fx,f.b,pal[2]);ln(x,n.t,fx,f.t,pal[1])
-   if(cell(side,d-1)==='#')ln(x,n.t,x,n.b,pal[2],2)
-   if(cell(side,d+1)==='#')ln(fx,f.t,fx,f.b,pal[2],2)
+function drawWorld(pal){
+ px(0,9,W,91,pal[0]);px(0,100,W,91,C.black)
+ for(const y of [108,120,139,165,190])ln(0,y,W,y,pal[1])
+ for(const x of [0,80,160,240,319])ln(160,100,x,190,pal[1])
+ for(let x=0;x<W;x+=2){
+  const hit=traceRay(x+1),dist=Math.max(.12,hit.dist),h=Math.min(380,118/dist)
+  const top=Math.max(9,Math.floor(100-h/2)),bottom=Math.min(191,Math.ceil(100+h/2)),kind=zoneAt(hit.near)?.[4]||'entry'
+  const grout=hit.u<.045||hit.u>.955,side=hit.axis===(DIRS[scene.player.dir].x!==0?0:1)
+  px(x,top,2,bottom-top,grout?pal[0]:dist>5?pal[1]:side?pal[2]:pal[1])
+  if(dist<4&&!grout){
+   const y=100-h/2
+   for(const a of [.33,.66]){const yy=Math.floor(y+h*a);if(yy>top&&yy<bottom)px(x,yy,2,1,pal[0])}
+   if((kind==='cells'||kind==='guard')&&hit.u>.2&&hit.u<.8&&dist<2.5){
+    const t=Math.max(top,Math.floor(y+h*.19)),b=Math.min(bottom,Math.ceil(y+h*.65))
+    if(b>t)px(x,t,2,b-t,Math.floor(hit.u*9)%2===0?pal[3]:C.black)
+   }else if((kind==='mirror'||kind==='dream')&&hit.u>.25&&hit.u<.75){
+    const t=Math.max(top,Math.floor(y+h*.22)),b=Math.min(bottom,Math.ceil(y+h*.72));if(b>t)px(x,t,2,b-t,hit.u<.3||hit.u>.7?pal[3]:C.dgrey)
+   }else if(['shrine','ritual','boss','observatory'].includes(kind)&&Math.abs(hit.u-.5)<.13){
+    const yy=Math.floor(100-Math.abs(hit.u-.5)*h);if(yy>=top&&yy<bottom)px(x,yy,2,2,pal[3])
+   }
   }
+  if(dist<6){px(x,top,2,1,pal[3]);px(x,bottom-1,2,1,pal[2])}
  }
- const previous=zoneAt(atDepth(d-1)),next=zoneAt(atDepth(d))
- // Portals are architectural frames, not new collision gates.
- if(cell(0,d)!=='#'&&previous&&next&&previous!==next)arch(n,pal,kind)
 }
-function frontWall(f,d,pal){
- const kind=zoneAt(atDepth(Math.max(0,d-1)))?.[4]||'entry',w=f.r-f.l,h=f.b-f.t,cx=(f.l+f.r)/2,cy=(f.t+f.b)/2
- px(f.l,f.t,w,h,pal[1])
- for(let y=0;y<4;y++){const yy=f.t+h*y/4;ln(f.l,yy,f.r,yy,pal[0]);for(let x=0;x<4;x++){const xx=f.l+w*(x+(y%2)*.5)/4;if(xx<f.r)ln(xx,yy,xx,yy+h/4,pal[0])}}
- if(w<30)return
- campaignMap();if(mechanismPlan?.gate.some(p=>same(p,atDepth(d)))){ln(cx-w*.08,cy-h*.11,cx+w*.08,cy+h*.11,pal[3]);ln(cx+w*.08,cy-h*.11,cx-w*.08,cy+h*.11,pal[3]);return}
- if(kind==='cells'||kind==='guard'){const l=cx-w*.22,r=cx+w*.22,t=f.t+h*.18,b=f.b-h*.12;px(l,t,r-l,b-t,C.black);for(let i=0;i<=4;i++)ln(l+(r-l)*i/4,t,l+(r-l)*i/4,b,pal[2]);ln(l,cy,r,cy,pal[3])}
- else if(kind==='mirror'){px(cx-w*.23,f.t+h*.12,w*.46,h*.72,C.black);ln(cx-w*.2,f.b-h*.2,cx+w*.2,f.t+h*.16,pal[3]);ln(cx-w*.12,f.b-h*.2,cx+w*.2,f.t+h*.3,pal[2])}
- else if(kind==='house'||kind==='bedroom'||kind==='market'||kind==='theatre'){px(cx-w*.3,cy-h*.17,w*.6,h*.34,C.black);ln(cx-w*.3,cy+h*.17,cx+w*.3,cy+h*.17,pal[3]);ln(cx,cy-h*.17,cx,cy+h*.17,pal[2])}
- else if(['ritual','boss','shrine','observatory'].includes(kind)){const a=w*.19,b=h*.24;ln(cx,cy-b,cx+a,cy,pal[3]);ln(cx+a,cy,cx,cy+b,pal[3]);ln(cx,cy+b,cx-a,cy,pal[3]);ln(cx-a,cy,cx,cy-b,pal[3]);ln(cx,cy-b,cx,cy+b,pal[2])}
- else {px(cx-2,cy-2,5,5,pal[3])}
+function passageText(){
+ const es=api.getLanguage?.()==='es',options=[[-1,0,es?'IZQ':'LEFT'],[0,1,es?'FRENTE':'AHEAD'],[1,0,es?'DER':'RIGHT'],[0,-1,es?'ATRAS':'BACK']]
+ const open=options.filter(([s,d])=>cell(s,d)==='.').map(o=>o[2])
+ return (es?'PASOS: ':'WAYS: ')+(open.join(' / ')||(es?'NINGUNO':'NONE'))
 }
 function same(a,b){return a&&b&&a.x===b.x&&a.y===b.y}
 function landmark(depth,pal){
@@ -120,9 +102,9 @@ function atDepth(depth){const d=DIRS[scene.player.dir],x=scene.player.x+d.x*dept
 function enemySprite(kind,boss,depth,pal){const f=frames[Math.min(depth,MAX)],cx=(f.l+f.r)>>1,ground=f.b-2,s=Math.max(1,Math.round((f.r-f.l)/42));const h=(boss?36:24)*s,w=(boss?22:14)*s,y=ground-h;const dark=C.black,body=boss?pal[3]:pal[2],hi=boss?C.white:pal[3];px(cx-w/2,y+h*.28,w,h*.72,dark);px(cx-w*.36,y+h*.08,w*.72,h*.3,body);px(cx-w*.28,y,w*.56,h*.18,dark);px(cx-w*.18,y+h*.1,w*.12,Math.max(1,s),hi);px(cx+w*.06,y+h*.1,w*.12,Math.max(1,s),hi);if(kind.includes('moth')){px(cx-w,y+h*.3,w*.45,h*.45,body);px(cx+w*.55,y+h*.3,w*.45,h*.45,body)}if(kind.includes('leech')){px(cx-w*.55,y+h*.72,w*1.1,h*.18,body)}if(kind==='choir'){for(let i=-2;i<=2;i++)px(cx+i*4*s,y+h*.12+(Math.abs(i)%2)*3*s,3*s,4*s,hi)}if(boss){ln(cx-w*.7,y+h*.36,cx-w*.95,ground,pal[3],Math.max(1,s));ln(cx+w*.7,y+h*.36,cx+w*.95,ground,pal[3],Math.max(1,s))}}
 function drawEntity(depth,pal){landmark(depth,pal);const p=atDepth(depth);const e=scene.enemies?.find(x=>!x.defeated&&x.x===p.x&&x.y===p.y);if(e)enemySprite(e.kind,e.boss,depth,pal);const loot=scene.loot?.find(x=>!x.taken&&x.x===p.x&&x.y===p.y);if(loot){const f=frames[Math.min(depth,MAX)],cx=(f.l+f.r)>>1;px(cx-2,f.b-6,5,3,pal[3]);px(cx-1,f.b-7,3,1,C.white)}}
 function activeEnemy(pal){const e=scene.activeEnemy?.();if(e)enemySprite(e.kind,e.boss,1,pal)}
-function hud(pal){px(0,0,W,9,C.black);const name=String(scene.floorName||'ABYSS').toUpperCase().slice(0,24);c.fillStyle=pal[3];c.font='8px monospace';c.textBaseline='top';c.fillText(`ACT ${scene.floor||1}  ${name}`,4,1);c.fillStyle=C.lgrey;c.fillText(`HP ${Math.max(0,scene.hp|0)}/${scene.maxHp|0}  SAN ${Math.max(0,scene.sanity|0)}/${scene.effectiveMaxSanity?.()??scene.baseMaxSanity??0}`,168,1);px(0,191,W,9,C.black);c.fillStyle=pal[3];c.fillText('A/D TURN  W/S MOVE  E USE  F ATTACK',4,192)}
-function render(){if(scene.mode==='title'||!scene.layout){scene.__c64Legacy?.();return}const pal=ACT[scene.floor]||ACT[1];px(0,0,W,H,C.black);px(0,9,W,182,pal[0]);let wall=MAX+1;for(let d=1;d<=MAX;d++){if(cell(0,d)==='#'){wall=d;break}}for(let d=Math.min(MAX,wall);d>=1;d--)drawSegment(frames[d-1],frames[d],d,pal);if(wall<=MAX)frontWall(frames[wall],wall,pal);for(let d=Math.min(MAX,wall-1);d>=1;d--)drawEntity(d,pal);activeEnemy(pal);locationLabel(pal);hud(pal);screen.save();screen.imageSmoothingEnabled=false;screen.clearRect(0,0,800,500);screen.drawImage(low,0,0,800,500);screen.restore();scene.drawMinimap?.();scene.drawCompass?.();scene.drawCrosshair?.();scene.drawLocalSpecialMarker?.();scene.drawSetpieceAura?.();if(scene.hp<=0)scene.drawOverlay?.('LOST TO THE ABYSS','Load your save or begin another expedition');else if(scene.mode==='ending')scene.drawOverlay?.(scene.endingTitle,'The expedition is complete');else scene.clearOverlay?.();scene.emit?.()}
+function hud(pal){px(0,0,W,9,C.black);const name=String(scene.floorName||'ABYSS').toUpperCase().slice(0,24);c.fillStyle=pal[3];c.font='8px monospace';c.textBaseline='top';c.fillText(`ACT ${scene.floor||1}  ${name}`,4,1);c.fillStyle=C.lgrey;c.fillText(`HP ${Math.max(0,scene.hp|0)}/${scene.maxHp|0}  SAN ${Math.max(0,scene.sanity|0)}/${scene.effectiveMaxSanity?.()??scene.baseMaxSanity??0}`,168,1);px(0,191,W,9,C.black);c.fillStyle=pal[3];c.fillText(passageText(),4,192)}
+function render(){if(scene.mode==='title'||!scene.layout){scene.__c64Legacy?.();return}const pal=ACT[scene.floor]||ACT[1];px(0,0,W,H,C.black);px(0,9,W,182,pal[0]);drawWorld(pal);let wall=MAX+1;for(let d=1;d<=MAX;d++){if(cell(0,d)!=='.'){wall=d;break}}for(let d=Math.min(MAX,wall-1);d>=1;d--)drawEntity(d,pal);activeEnemy(pal);locationLabel(pal);hud(pal);screen.save();screen.imageSmoothingEnabled=false;screen.clearRect(0,0,800,500);screen.drawImage(low,0,0,800,500);screen.restore();scene.drawMinimap?.();scene.drawCompass?.();scene.drawCrosshair?.();scene.drawLocalSpecialMarker?.();scene.drawSetpieceAura?.();if(scene.hp<=0)scene.drawOverlay?.('LOST TO THE ABYSS','Load your save or begin another expedition');else if(scene.mode==='ending')scene.drawOverlay?.(scene.endingTitle,'The expedition is complete');else scene.clearOverlay?.();scene.emit?.()}
 scene.__c64Legacy=scene.draw.bind(scene);scene.draw=render;game.canvas.style.imageRendering='pixelated';game.canvas.style.background=C.black;document.body.classList.add('c64-mode');if(scene.mode!=='title'&&scene.layout)scene.draw()
-function stamp(){const b=document.getElementById('badge');if(b)b.textContent='C64 ARCHITECTURE · v2.3.0-r5';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'ARQUITECTURA C64 · v2.3.0-r5':'C64 EDITION · v2.3.0-r5'}
+function stamp(){const b=document.getElementById('badge');if(b)b.textContent='C64 ARCHITECTURE · v2.3.0-r6';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'ARQUITECTURA C64 · v2.3.0-r6':'C64 EDITION · v2.3.0-r6'}
 game.events.on('snapshot',stamp);setTimeout(stamp,0)
-window.__abyssalV23={version:'2.3.0-r5',renderer:'c64-architecture',redraw:render,internalResolution:[320,200]}
+window.__abyssalV23={version:'2.3.0-r6',renderer:'c64-raycast-architecture',redraw:render,internalResolution:[320,200],traceRay,passageText}

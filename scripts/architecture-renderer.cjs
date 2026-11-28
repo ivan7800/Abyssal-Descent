@@ -20,12 +20,16 @@ const path=require('node:path'),{pathToFileURL}=require('node:url')
   scene.layout=opened?{...layout,map:architectureAction(layout,f,new Set(['architecture-clue-'+f,...plan.need]),plan.switch).map}:layout
   for(let y=0;y<13;y++)for(let x=0;x<17;x++)if(scene.layout.map[y][x]==='.')for(let dir=0;dir<4;dir++){
    scene.player={x,y,dir};operations=0;labels=[];scene.draw()
-   assert.equal(labels.length,4,'expected location, act, status, controls')
+   assert.equal(labels.length,4,'expected location, act, status, directions')
+   const ray=window.__abyssalV23.traceRay(159.5)
+   assert.equal(ray.dist>.50001,scene.relativeCell(0,1)==='.', 'central ray must match forward movement')
+   assert(scene.layout.map[ray.y]?.[ray.x]!=='.')
+   assert(labels[3].startsWith('WAYS: '))
    names.add(labels[0]);maxOps=Math.max(maxOps,operations);views++
   }
   }
  }
- assert.equal(views,3196);assert.equal(names.size,32);assert.equal(invalid,0);assert(maxOps<900)
+ assert.equal(views,3196);assert.equal(names.size,32);assert.equal(invalid,0);assert(maxOps<1400)
  lang='es';scene.floor=2;scene.layout=generateDungeon('architecture',17,13,2);scene.player={x:7,y:2,dir:1};labels=[];scene.draw()
  assert(labels.includes('MERCADO DE NOMBRES'))
  scene.layout={...scene.layout,map:scene.layout.map.map((row,i)=>i===1?row.replace('.','#'):row)}

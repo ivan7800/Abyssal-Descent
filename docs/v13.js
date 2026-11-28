@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, DEFAULT_BINDINGS, achievementById, calculateDailyScore, codeLabel, dailySeed, evaluateAchievements, isDailySeed, loadAchievements, loadDaily, loadSettings, recordDaily, resetSettings, saveAchievements, saveSettings, sanitizeSettings } from './v13-meta.js?v=2.3.0-r5'
+import { ACHIEVEMENTS, DEFAULT_BINDINGS, achievementById, calculateDailyScore, codeLabel, dailySeed, evaluateAchievements, isDailySeed, loadAchievements, loadDaily, loadSettings, recordDaily, resetSettings, saveAchievements, saveSettings, sanitizeSettings } from './v13-meta.js?v=2.3.0-r6'
 
 let api=window.__abyssal
 if(!api)api=await new Promise((resolve,reject)=>{let tries=0;const poll=()=>{if(window.__abyssal)return resolve(window.__abyssal);if(++tries>300)return reject(new Error('Abyssal v1.3 layer could not find the core runtime'));setTimeout(poll,5)};poll()})
