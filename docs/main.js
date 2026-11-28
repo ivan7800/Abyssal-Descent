@@ -1,3 +1,4 @@
+import { installController } from './controller.js?v=2.3.0-r17'
 import { mapModel, itemComparison } from './expedition-view.js?v=2.3.0-r17'
 import { architecturePlan } from './game/generator.js?v=2.3.0-r17'
 import { itemIcon, portraitArt } from './pixel-art.js?v=2.3.0-r17'
@@ -87,4 +88,5 @@ try{
  game=new Phaser.Game({type:Phaser.AUTO,parent:$('game'),width:800,height:500,backgroundColor:'#070a08',pixelArt:true,scene:[DungeonScene],scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH}})
  game.events.on('snapshot',snapshot=>{state=snapshot;if(snapshot.seed)seed=snapshot.seed;if(snapshot.archetype)archetype=snapshot.archetype;render()})
  window.__abyssal={send,getState:()=>structuredClone(state),getGame:()=>game,setLanguage:changeLanguage,getLanguage:()=>lang,openGuide,openMap}
+ installController(window.__abyssal)
 }catch(err){showBootError(err)}

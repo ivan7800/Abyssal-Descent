@@ -57,7 +57,7 @@ function processDaily(snapshot){if(!isDailySeed(snapshot?.seed)||snapshot?.mode!
 
 const CORE_PRIMARY=new Set(Object.values(DEFAULT_BINDINGS))
 document.addEventListener('keydown',event=>{
- if(document.getElementById('expedition-map')?.open)return
+ if(document.querySelector('dialog[open]'))return
  const target=event.target,tag=target?.tagName?.toLowerCase();if(tag==='input'||tag==='textarea'||tag==='select'||target?.isContentEditable)return
  if(event.key==='Escape'&&modal){event.preventDefault();event.stopImmediatePropagation();closeModal();return}
  if(listening){event.preventDefault();event.stopImmediatePropagation();if(['ShiftLeft','ShiftRight','ControlLeft','ControlRight','AltLeft','AltRight','MetaLeft','MetaRight','Escape'].includes(event.code))return;rebind(listening,event.code);return}
