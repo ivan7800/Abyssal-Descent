@@ -1,6 +1,6 @@
-import { chapterArt } from './pixel-art.js?v=2.3.0-r10'
-import { localizeFloor, translateText } from './i18n.js?v=2.3.0-r10'
-import { ACHIEVEMENTS, calculateDailyScore, dailySeed, isDailySeed, loadDaily } from './v13-meta.js?v=2.3.0-r10'
+import { chapterArt } from './pixel-art.js?v=2.3.0-r11'
+import { localizeFloor, translateText } from './i18n.js?v=2.3.0-r11'
+import { ACHIEVEMENTS, calculateDailyScore, dailySeed, isDailySeed, loadDaily } from './v13-meta.js?v=2.3.0-r11'
 
 let api=window.__abyssal
 if(!api)api=await new Promise((resolve,reject)=>{let tries=0;const poll=()=>{if(window.__abyssal)return resolve(window.__abyssal);if(++tries>300)return reject(new Error('Abyssal v1.4 layer could not find the core runtime'));setTimeout(poll,5)};poll()})

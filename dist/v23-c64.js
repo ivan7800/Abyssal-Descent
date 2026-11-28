@@ -1,5 +1,5 @@
-import { makePixelArt, THEMES } from './pixel-art.js?v=2.3.0-r10'
-import { architecturePlan } from './game/generator.js?v=2.3.0-r10'
+import { makePixelArt, THEMES } from './pixel-art.js?v=2.3.0-r11'
+import { architecturePlan } from './game/generator.js?v=2.3.0-r11'
 const api=window.__abyssal
 if(!api)throw new Error('Abyssal C64 layer could not find core runtime')
 const game=api.getGame?.();if(!game?.scene||!game?.ctx)throw new Error('Abyssal C64 layer could not find canvas runtime')
@@ -97,9 +97,9 @@ function environmentItems(){
  const key=p=>p.x+','+p.y
  const reserve=p=>{if(p)occupied.add(key(p))}
  const add=(p,id,width,height)=>{if(p){reserve(p);items.push({x:p.x,y:p.y,id,width,height})}}
- // Interactables retain their actual coordinates. A small scroll identifies a descent,
+ // Interactables retain their actual coordinates. A small staircase marker identifies a descent,
  // rather than drawing a false doorway that fills a walkable tile.
- add(l.exit,'scroll',.27,.12);add(l.sanctuary,'candle',.16,.30)
+ add(l.exit,'stair',.24,.24);add(l.sanctuary,'candle',.16,.30)
  if(l.npc)add(l.npc,'npc',.31,.78)
  for(const p of l.altars||[])add(p,'altar',.33,.45)
  if(mechanismPlan&&!scene.questFlags?.has('architecture-clue-'+scene.floor))add(mechanismPlan.clue,'scroll',.24,.11)
@@ -264,7 +264,7 @@ if(previousDefeat)scene.defeatEnemy=function(enemy){
  return previousDefeat(enemy)
 }
 scene.__c64Legacy=scene.draw.bind(scene);scene.draw=render;game.canvas.style.imageRendering='pixelated';game.canvas.style.background=C.black;document.body.classList.add('c64-mode');if(scene.mode!=='title'&&scene.layout)scene.draw()
-function stamp(){const b=document.getElementById('badge');if(b)b.textContent='GOTHIC EDITION · v2.3.0-r10';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'GOTHIC EDITION · v2.3.0-r10':'GOTHIC EDITION · v2.3.0-r10'}
+function stamp(){const b=document.getElementById('badge');if(b)b.textContent='GOTHIC EDITION · v2.3.0-r11';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'GOTHIC EDITION · v2.3.0-r11':'GOTHIC EDITION · v2.3.0-r11'}
 game.events.on('snapshot',stamp);setTimeout(stamp,0)
 // Bounded redraws for atmosphere, combat and short effects; no repeated UI snapshots.
 if(typeof window.requestAnimationFrame==='function'){
@@ -278,4 +278,4 @@ if(typeof window.requestAnimationFrame==='function'){
  }
  window.requestAnimationFrame(tick)
 }
-window.__abyssalV23={version:'2.3.0-r10',renderer:'gothic-advanced-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText,dressingPlan,environmentItems}
+window.__abyssalV23={version:'2.3.0-r11',renderer:'gothic-advanced-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText,dressingPlan,environmentItems}
