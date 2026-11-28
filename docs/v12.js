@@ -1,4 +1,4 @@
-import { enemyArt, itemIcon, chapterArt } from './pixel-art.js?v=2.3.0-r18'
+import { enemyArt, itemIcon, chapterArt, endingArt } from './pixel-art.js?v=2.3.0-r18'
 import { ENEMY_DEFS, FLOOR_DATA, ITEM_DEFS, SETPIECE_TEXT } from './game/content.js?v=2.3.0-r18'
 import { getLanguage, localizeEnemy, localizeFloor, localizeItem, translateText } from './i18n.js?v=2.3.0-r18'
 import { CODEX_KEY, ENDING_TITLES, SAVE_KEY, loadCodex, makeExportBundle, parseImport, safeGet, safeRemove, safeSet, saveCodex, updateCodexFromSnapshot } from './meta.js?v=2.3.0-r18'
@@ -43,7 +43,7 @@ function codexEntries(){
  const itemCards=Object.entries(ITEM_DEFS).map(([id,d])=>{const open=items.has(id),loc=localizeItem(id,lang)??d;return `<article class="codex-entry ${open?'':'locked'}">${open?itemIcon(id):''}<strong>${open?esc(loc.name):'???'}</strong><p>${open?esc(loc.description):esc(t('locked'))}</p></article>`}).join('')
  const floorCards=[1,2,3,4].map(n=>{const open=floors.has(n),loc=localizeFloor(n,lang)??FLOOR_DATA[n];return `<article class="codex-entry ${open?'':'locked'}">${open?chapterArt(n):''}<strong>${open?esc(loc.name):`${esc(t('act'))} ${n} · ???`}</strong><p>${open?`${esc(t('objective'))}: ${esc(loc.objective)}`:esc(t('locked'))}</p>${open?`<small>${esc(loc.journal)}</small>`:''}</article>`}).join('')
  const secretCards=Object.entries(SETPIECE_TEXT).flatMap(([floor,pieces])=>pieces.map((piece,i)=>{const key=`setpiece-${floor}-${i}`,open=secrets.has(key);return `<article class="codex-entry ${open?'':'locked'}"><strong>${open?esc(tr(piece.title)):`${esc(t('secret'))} ${floor}.${i+1} · ???`}</strong><p>${open?esc(tr(piece.text)):esc(t('locked'))}</p></article>`})).join('')
- const endingCards=ENDING_TITLES.map(title=>`<article class="codex-entry ${endings.has(title)?'':'locked'}"><strong>${endings.has(title)?esc(tr(title)):'???'}</strong><p>${endings.has(title)?esc(tr(title)):esc(t('locked'))}</p></article>`).join('')
+ const endingCards=ENDING_TITLES.map(title=>`<article class="codex-entry ${endings.has(title)?'':'locked'}">${endings.has(title)?endingArt(title):''}<strong>${endings.has(title)?esc(tr(title)):'???'}</strong><p>${endings.has(title)?esc(tr(title)):esc(t('locked'))}</p></article>`).join('')
  const notes=(codex.notes||[]).slice().reverse().map(note=>`<article class="codex-note">${esc(tr(note))}</article>`).join('')||`<p class="codex-empty">${esc(t('none'))}</p>`
  return {enemyCards,itemCards,floorCards,secretCards,endingCards,notes}
 }

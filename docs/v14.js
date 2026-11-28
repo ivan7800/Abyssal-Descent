@@ -1,4 +1,4 @@
-import { chapterArt, guardianArt } from './pixel-art.js?v=2.3.0-r18'
+import { chapterArt, guardianArt, endingArt } from './pixel-art.js?v=2.3.0-r18'
 import { localizeFloor, translateText } from './i18n.js?v=2.3.0-r18'
 import { ACHIEVEMENTS, calculateDailyScore, dailySeed, isDailySeed, loadDaily } from './v13-meta.js?v=2.3.0-r18'
 
@@ -55,13 +55,13 @@ function showStage(kind,title,body='',stats='',art=''){
  const reduced=!!api.getState?.().reducedMotion;stageTimer=setTimeout(()=>{stage.hidden=true},reduced?900:2300)
 }
 function showAct(snapshot){const loc=localizeFloor(snapshot.floor,lang());showStage(`${t('act')} ${roman(snapshot.floor)}`,loc?.name??tr(snapshot.floorName),loc?.objective??tr(snapshot.objective),'',chapterArt(snapshot.floor))}
-function showBoss(snapshot){const e=snapshot.enemy;if(!e?.boss)return;showStage(t('guardian'),tr(e.name),`${t('phase')} ${e.phase}/${e.maxPhase}`,'',guardianArt(snapshot.floor))}
+function showBoss(snapshot){const e=snapshot.enemy;if(!e?.boss)return;showStage(t('guardian'),tr(e.name),`${t('phase')} ${e.phase}/${e.maxPhase}`,'',guardianArt(snapshot.floor,e.phase))}
 function maybeDailyResult(snapshot){
  if(!isDailySeed(snapshot?.seed)||snapshot?.mode!=='ending'||!snapshot?.endingTitle||snapshot.endingTitle==='THE HEART WAITS')return
  const key=`${snapshot.seed}|${snapshot.endingTitle}|${snapshot.steps}`;if(key===lastDailyKey)return;lastDailyKey=key
  const score=calculateDailyScore(snapshot),r=snapshot.runStats??{},best=todayBest(),outcome=v13.getLastDailyOutcome?.(),sameOutcome=outcome?.key===key,changed=sameOutcome?!!outcome.changed:best===score,previousBest=sameOutcome?outcome.previousScore:null,items=[[t('score'),score],[t('steps'),snapshot.steps||0],[t('damage'),r.damageTaken||0],[t('secrets'),snapshot.secretCount||0]]
  const stats=items.map(([a,b])=>`<div><span>${esc(a)}</span><strong>${esc(b)}</strong></div>`).join('')
- setTimeout(()=>showStage(changed?t('newBest'):t('dailyResult'),tr(snapshot.endingTitle),previousBest!==null&&previousBest!==undefined?`${t('previousBest')}: ${previousBest}`:(!changed&&best!==null?`${t('previousBest')}: ${best}`:''),stats),450)
+ setTimeout(()=>showStage(changed?t('newBest'):t('dailyResult'),tr(snapshot.endingTitle),previousBest!==null&&previousBest!==undefined?`${t('previousBest')}: ${previousBest}`:(!changed&&best!==null?`${t('previousBest')}: ${best}`:''),stats,endingArt(snapshot.endingTitle)),450)
 }
 function processSnapshot(snapshot){
  const was=previous||{},modeChanged=was.mode!==snapshot.mode,floorChanged=was.floor!==snapshot.floor
@@ -72,7 +72,7 @@ function processSnapshot(snapshot){
  const bossKey=snapshot.enemy?.boss?`${snapshot.floor}|${snapshot.enemy.name}|${snapshot.enemy.phase}`:''
  if(snapshot.enemy?.boss&&bossKey&&bossKey!==lastBossKey){lastBossKey=bossKey;showBoss(snapshot)}
  if(!snapshot.enemy)lastBossKey=''
- if(snapshot.mode==='ending'&&!snapshot.choices?.length&&snapshot.endingTitle&&snapshot.endingTitle!=='THE HEART WAITS'&&was.endingTitle!==snapshot.endingTitle&&!isDailySeed(snapshot.seed))showStage(lang()==='es'?'Epílogo':'Epilogue',tr(snapshot.endingTitle),tr(snapshot.endingText),'',chapterArt(4));
+ if(snapshot.mode==='ending'&&!snapshot.choices?.length&&snapshot.endingTitle&&snapshot.endingTitle!=='THE HEART WAITS'&&was.endingTitle!==snapshot.endingTitle&&!isDailySeed(snapshot.seed))showStage(lang()==='es'?'Epílogo':'Epilogue',tr(snapshot.endingTitle),tr(snapshot.endingText),'',endingArt(snapshot.endingTitle));
  maybeDailyResult(snapshot);previous=structuredClone(snapshot)
 }
 function openFromHome(action){if(action==='resume'){api.send('load');setHero(false)}else if(action==='new')setHero(false);else if(action==='daily'){v13.openDaily?.()}else if(action==='codex'){v12.openCodex?.()}else if(action==='achievements'){v13.openAchievements?.()}else if(action==='settings'){v13.openSettings?.()}else if(action==='guide'||action==='credits'){api.openGuide?.(action==='credits')}else if(action==='lang-en'||action==='lang-es'){api.setLanguage?.(action.slice(-2));renderHome();syncProfileBack();setBadge()}else if(action==='home')setHero(true)}

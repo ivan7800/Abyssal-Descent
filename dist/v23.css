@@ -221,3 +221,8 @@ body.c64-mode .codex-entry.locked{border-style:dashed}
 /* Class portraits retain crisp native pixels in the Golden Gothic profile grid. */
 body.c64-mode .archetype-card .gothic-portrait{width:96px;height:96px;max-width:100%;border:2px solid var(--gg-gold);box-shadow:0 0 0 3px var(--gg-recess);image-rendering:pixelated}
 @media(max-width:540px){body.c64-mode .archetype-card .gothic-portrait{width:72px;height:72px}}
+
+/* Persistent ending plate; no animation or flash, with compact mobile layout. */
+body.c64-mode .ending-panel .ending-art,body.c64-mode .dead-actions .defeat-art{display:block;width:100%;max-height:none;height:auto;margin:0 auto 12px;object-fit:contain;border:1px solid var(--gg-gold)}
+body.c64-mode .v14-stage-card .ending-art{width:min(100%,320px);max-height:min(200px,38vh)}
+body.c64-mode .codex-entry .ending-art{max-height:120px}

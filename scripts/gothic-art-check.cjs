@@ -87,7 +87,10 @@ function verify(g,a,defs,install,assert){
  const plates=Object.keys(defs.ENEMY_DEFS).map(a.enemyArt);assert(plates.every(p=>p.includes('<polygon'))&&new Set(plates).size===14,'unique bestiary plates');assert.equal(a.enemyArt('__proto__'),'');assert.equal(a.itemIcon('__proto__'),'');
  for(const id of Object.keys(defs.ARCHETYPES))assert(a.portraitArt(id).includes('<svg'),'portrait '+id);
  assert(new Set([1,2,3,4].map(i=>a.chapterArt(i))).size===4,'chapter illustrations');
- return {views,maxOps,fights,weaponChecks,ribs,ghosts,dressingCount,wallCount,floorCount,collisionChecks,textureVariants:textures,animations:Object.values(atlas.animations).flat().length,props:Object.keys(atlas.props).length,invalid};
+ const endingTitles=["ENDING — THE LAST SURVEY","ENDING — THE TRANSLATOR","ENDING — THE OPEN MOUTH","ENDING — BEYOND THE BLACK STAR","SECRET ENDING — THE FIFTH DIRECTION"];assert(new Set(endingTitles.map(a.endingArt)).size===5,'unique ending plates');assert(endingTitles.every(t=>a.endingArt(t).includes('ending-art')),'ending plate missing');assert.equal(a.endingArt('__proto__'),'');assert.equal(a.endingArt('THE HEART WAITS'),'');assert(a.defeatArt().includes('defeat-art'),'defeat plate');
+ let bossVariants=0;for(const [id,def] of Object.entries(defs.ENEMY_DEFS)){if(!def.boss)continue;for(let p=2;p<=def.phases;p++){for(let frame=0;frame<7;frame++){const s=atlas.bossSprite(id,p,frame);assert(s&&s!==atlas.animations[id][frame],'missing boss variant');assert(s===atlas.bossSprite(id,p,frame),'boss cache reuse');assert(s.width===100&&s.height===120,'boss dimensions');if(frame!==4)assert(s.hash!==atlas.animations[id][frame].hash,'phase artwork unchanged');bossVariants++}}}assert(bossVariants===42,'boss phase atlas coverage');
+ for(let i=1;i<=4;i++)assert(a.guardianArt(i,2)!==a.guardianArt(i,1),'guardian phase plate '+i);
+ return {views,maxOps,fights,weaponChecks,ribs,ghosts,dressingCount,wallCount,floorCount,collisionChecks,textureVariants:textures,animations:Object.values(atlas.animations).flat().length,props:Object.keys(atlas.props).length,bossVariants,endingPlates:5,invalid};
 }
 ;(async()=>{
  const base=path.resolve(__dirname,'../docs'),load=p=>import(pathToFileURL(path.join(base,p)).href)

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0-r18-art4 — Atmosphere and epilogues
+
+- Five original ending plates, persistent epilogue and discovery-gated Codex illustrations, plus defeat art.
+- Guardian phase-specific palettes and damage motifs, six additional phases and 42 lazy pose variants.
+- Depth-clipped local light, ground-level mist, grounded active enemy shadows and restrained guardian impact cues.
+- Extended automated art coverage and a Chromium contact-sheet capture; visual acceptance remains pending.
+
 ## 2.3.0-r18-art3 — Weapons and environment
 
 - Ten individually composed first-person weapon plates and ten distinct visual motion/impact profiles.

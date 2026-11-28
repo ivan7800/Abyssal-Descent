@@ -203,6 +203,20 @@ function drawWorld(pal){
   if(rib&&rib.bottom>rib.top){const energy=lights.get(rib.x+','+rib.y)||0;px(x,rib.top,2,rib.bottom-rib.top,theme.wall[energy?2:1]);px(x,rib.bottom-1,2,1,theme.wall[energy?4:2])}
  }
 }
+function drawLocalAtmosphere(){
+ const theme=THEMES[scene.floor]||THEMES[1],d=DIRS[scene.player.dir],r=DIRS[(scene.player.dir+1)%4],field=spatialLight()
+ const frame=scene.reducedMotion?0:animationFrame,room=zoneAt(scene.player)?.[4]||'entry'
+ const mist=scene.floor===3||scene.floor===4||room==='well'||room==='shore'
+ c.save()
+ for(let x=4;x<W-4;x+=8){
+  const depth=1.8,side=(x-160)/160*1.18*depth,wx=Math.floor(scene.player.x+.5+d.x*depth+r.x*side),wy=Math.floor(scene.player.y+.5+d.y*depth+r.y*side)
+  if(wallDepth[x]<=depth+.05||wallDepth[x+3]<=depth+.05||scene.layout.map[wy]?.[wx]!=='.')continue
+  const energy=field.get(wx+','+wy)||0
+  if(energy>=2){c.globalAlpha=.10+(scene.reducedMotion?0:(frame%4)*.012);px(x,132,4,2,theme.light);if(x%16===4)px(x,138,4,1,theme.light)}
+  if(mist){c.globalAlpha=.10;const y=142+(Math.floor(x/8)+frame)%3*2;px(x,y,4,1,theme.wall[3]);if(x%16===4)px(x,y+4,3,1,theme.wall[2])}
+ }
+ c.restore()
+}
 function passageText(){
  const es=api.getLanguage?.()==='es',options=[[-1,0,es?'IZQ':'LEFT'],[0,1,es?'FRENTE':'AHEAD'],[1,0,es?'DER':'RIGHT'],[0,-1,es?'ATRAS':'BACK']]
  const open=options.filter(([s,d])=>cell(s,d)==='.').map(o=>o[2])
@@ -239,7 +253,7 @@ function atDepth(depth){const d=DIRS[scene.player.dir],x=scene.player.x+d.x*dept
 // Sprites use the same camera transform as the walls, with per-column occlusion.
 function drawCreature(enemy,active=false){
  const frame=scene.reducedMotion?0:enemy===deathEnemy&&visualTime-deathAt<360?5:active&&visualTime-attackAt<105?4:active&&visualTime-enemyAttackAt>=105&&visualTime-enemyAttackAt<175?2:active&&visualTime-enemyAttackAt>=175&&visualTime-enemyAttackAt<295?3:active&&visualTime-enemyAttackAt>=295&&visualTime-enemyAttackAt<390?6:((animationFrame+(scene.turnSerial||0)+(enemy.phase||0))%2)
- const sprite=art.animations[enemy.kind]?.[frame]||art.sprites[enemy.kind];if(!sprite)return
+ const sprite=(enemy.boss?art.bossSprite(enemy.kind,enemy.phase||1,frame):art.animations[enemy.kind]?.[frame])||art.sprites[enemy.kind];if(!sprite)return
  const d=DIRS[scene.player.dir],r=DIRS[(scene.player.dir+1)%4]
  const dx=enemy.x-scene.player.x,dy=enemy.y-scene.player.y
  const depth=active?.74:dx*d.x+dy*d.y,side=active?0:dx*r.x+dy*r.y
@@ -252,9 +266,10 @@ function drawCreature(enemy,active=false){
  if(left>=W||left+width<=0)return
  if(active){
   // Grounded shadow and a restrained injury cue; no opaque full-screen overlay.
-  if(enemy.boss)px(Math.max(0,left-8),Math.min(187,ground-2),Math.min(W-left,width+16),3,'#21131e')
+  px(Math.max(0,left-3),Math.min(187,ground-2),Math.min(W-left,width+6),2,enemy.boss?'#21131e':'#211c23')
   c.drawImage(sprite,left,top,width,height)
   if(Number.isFinite(enemy.maxHp)&&enemy.hp>0&&enemy.hp/enemy.maxHp<.35){px(151,Math.min(184,ground-3),2,2,'#a35457');px(163,Math.min(185,ground-1),2,1,'#733b46')}
+  if(enemy.boss&&!scene.reducedMotion&&(frame===2||frame===3||frame===6)){const hue=({salt_knight:'#c2a06c',choir:'#c897ba',abyss_heart:'#a9a0d1',void_saint:'#e6b582'})[enemy.kind]||C.yellow;for(let i=0;i<6;i++){const sx=130+i*12,sy=183-((i*7+animationFrame*2)%14);px(sx,sy,2,1,hue)}}
   return
  }
  for(let x=Math.max(0,left);x<Math.min(W,left+width);x+=2){
@@ -337,7 +352,7 @@ function hud(pal){
 }
 
 let visualLayout=null
-function render(emit=true){if(scene.mode==='title'||!scene.layout){deathEnemy=null;attackAt=hurtAt=deathAt=enemyAttackAt=-10000;visualLayout=null;if(scene.compass&&!scene.compass.visible)scene.compass.setVisible(true);scene.__c64Legacy?.();return}if(visualLayout!==scene.layout){deathEnemy=null;attackAt=hurtAt=deathAt=enemyAttackAt=-10000;visualLayout=scene.layout}const pal=ACT[scene.floor]||ACT[1];px(0,0,W,H,C.black);px(0,9,W,182,pal[0]);drawWorld(pal);drawCreatures();drawAtmosphere();drawWeapon();locationLabel(pal);hud(pal);screen.save();screen.imageSmoothingEnabled=false;screen.clearRect(0,0,800,500);screen.drawImage(low,0,0,800,500);screen.restore();scene.drawMinimap?.();if(scene.compass?.visible)scene.compass.setVisible(false);scene.drawCrosshair?.();scene.drawLocalSpecialMarker?.();scene.drawSetpieceAura?.();if(scene.hp<=0)scene.drawOverlay?.('LOST TO THE ABYSS','Load your save or begin another expedition');else if(scene.mode==='ending')scene.drawOverlay?.(scene.endingTitle,'The expedition is complete');else scene.clearOverlay?.();if(emit)scene.emit?.()}
+function render(emit=true){if(scene.mode==='title'||!scene.layout){deathEnemy=null;attackAt=hurtAt=deathAt=enemyAttackAt=-10000;visualLayout=null;if(scene.compass&&!scene.compass.visible)scene.compass.setVisible(true);scene.__c64Legacy?.();return}if(visualLayout!==scene.layout){deathEnemy=null;attackAt=hurtAt=deathAt=enemyAttackAt=-10000;visualLayout=scene.layout}const pal=ACT[scene.floor]||ACT[1];px(0,0,W,H,C.black);px(0,9,W,182,pal[0]);drawWorld(pal);drawLocalAtmosphere();drawCreatures();drawAtmosphere();drawWeapon();locationLabel(pal);hud(pal);screen.save();screen.imageSmoothingEnabled=false;screen.clearRect(0,0,800,500);screen.drawImage(low,0,0,800,500);screen.restore();scene.drawMinimap?.();if(scene.compass?.visible)scene.compass.setVisible(false);scene.drawCrosshair?.();scene.drawLocalSpecialMarker?.();scene.drawSetpieceAura?.();if(scene.hp<=0)scene.drawOverlay?.('LOST TO THE ABYSS','Load your save or begin another expedition');else if(scene.mode==='ending')scene.drawOverlay?.(scene.endingTitle,'The expedition is complete');else scene.clearOverlay?.();if(emit)scene.emit?.()}
 // Read-only visual event hook; combat rules and RNG are untouched.
 const previousFeel=scene.gameFeel?.bind(scene)
 if(previousFeel)scene.gameFeel=function(kind){
@@ -380,7 +395,7 @@ game.events.on('snapshot',stamp);setTimeout(stamp,0)
 if(typeof window.requestAnimationFrame==='function'){
  const tick=now=>{
   visualTime=now
-  const combat=!!scene.activeEnemy?.(),effect=now-attackAt<320||now-hurtAt<320||now-deathAt<380
+  const combat=!!scene.activeEnemy?.(),effect=now-attackAt<400||now-hurtAt<400||now-deathAt<380
   if(scene.mode==='playing'&&scene.hp>0&&!scene.reducedMotion&&!document.hidden&&!document.getElementById('expedition-map')?.open&&!document.getElementById('player-guide')?.open&&now-lastAnimation>=(effect?66:combat?160:330)){
    lastAnimation=now;animationFrame=(animationFrame+1)%120;render(false)
   }

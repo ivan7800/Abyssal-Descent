@@ -12,6 +12,8 @@ Art revision 2 adds three redrawn class portraits, individually authored materia
 
 Art revision 3 replaces the ten first-person weapon plates with individually composed indexed silhouettes and material palettes, adds ten visual attack profiles, refines all 25 decorative atlas entries at 3× pixel scale (13 authored replacement patterns), and adds material-specific erosion and relief details. Existing 128×128 texture dimensions and placement logic are retained. No gameplay timing or statistics change. Visual quality in a real browser remains subject to review.
 
+Art revision 4 adds five distinct, discovery-gated epilogue illustrations to the stage, ending panel, daily result and Codex; a defeat illustration; six additional guardian phase palettes with authored deterioration clusters (42 lazily cached pose variants); and restrained depth-clipped local light/mist before creature drawing. Existing turn rules and save schema are unchanged. The browser smoke now captures an isolated epilogue art contact sheet; this is not a full campaign playthrough or an aesthetic certification.
+
 ## Complete game scope
 
 - Four authored 17×13 campaign maps with distinct architecture, quest gates, four optional environmental mechanisms and eight authored anomalies. Seeds vary optional loot, events and combat rolls rather than replacing the authored maps.
