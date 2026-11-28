@@ -1,3 +1,4 @@
+import { chapterArt } from './pixel-art.js?v=2.3.0-r9'
 import { localizeFloor, translateText } from './i18n.js?v=2.3.0-r9'
 import { ACHIEVEMENTS, calculateDailyScore, dailySeed, isDailySeed, loadDaily } from './v13-meta.js?v=2.3.0-r9'
 
@@ -49,12 +50,12 @@ function syncProfileBack(){
  if(api.getState?.().mode==='title'&&!heroVisible){if(!btn){btn=document.createElement('button');btn.id='v14-back';btn.className='v14-back';btn.dataset.v14='home';panel.prepend(btn)}const label=`← ${t('back')}`;if(btn.textContent!==label)btn.textContent=label;panel.classList.add('v14-profile-open')}
  else{btn?.remove();panel.classList.remove('v14-profile-open')}
 }
-function showStage(kind,title,body='',stats=''){
- clearTimeout(stageTimer);stage.hidden=false;stage.dataset.kind=kind;stage.innerHTML=`<div class="v14-stage-card"><span>${esc(kind)}</span><h2>${esc(title)}</h2>${body?`<p>${esc(body)}</p>`:''}${stats?`<div class="v14-stage-stats">${stats}</div>`:''}</div>`
+function showStage(kind,title,body='',stats='',art=''){
+ clearTimeout(stageTimer);stage.hidden=false;stage.dataset.kind=kind;stage.innerHTML=`<div class="v14-stage-card">${art}<span>${esc(kind)}</span><h2>${esc(title)}</h2>${body?`<p>${esc(body)}</p>`:''}${stats?`<div class="v14-stage-stats">${stats}</div>`:''}</div>`
  const reduced=!!api.getState?.().reducedMotion;stageTimer=setTimeout(()=>{stage.hidden=true},reduced?900:2300)
 }
-function showAct(snapshot){const loc=localizeFloor(snapshot.floor,lang());showStage(`${t('act')} ${roman(snapshot.floor)}`,loc?.name??tr(snapshot.floorName),loc?.objective??tr(snapshot.objective))}
-function showBoss(snapshot){const e=snapshot.enemy;if(!e?.boss)return;showStage(t('guardian'),tr(e.name),`${t('phase')} ${e.phase}/${e.maxPhase}`)}
+function showAct(snapshot){const loc=localizeFloor(snapshot.floor,lang());showStage(`${t('act')} ${roman(snapshot.floor)}`,loc?.name??tr(snapshot.floorName),loc?.objective??tr(snapshot.objective),'',chapterArt(snapshot.floor))}
+function showBoss(snapshot){const e=snapshot.enemy;if(!e?.boss)return;showStage(t('guardian'),tr(e.name),`${t('phase')} ${e.phase}/${e.maxPhase}`,'',chapterArt(snapshot.floor))}
 function maybeDailyResult(snapshot){
  if(!isDailySeed(snapshot?.seed)||snapshot?.mode!=='ending'||!snapshot?.endingTitle||snapshot.endingTitle==='THE HEART WAITS')return
  const key=`${snapshot.seed}|${snapshot.endingTitle}|${snapshot.steps}`;if(key===lastDailyKey)return;lastDailyKey=key

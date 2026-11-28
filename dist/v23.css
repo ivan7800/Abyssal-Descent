@@ -69,3 +69,5 @@ body.c64-mode .v14-stage-card{border:3px double #b1956c;background:#211b25}
 body.c64-mode .journal-entry{border-left:2px solid #9c805c;padding-left:10px}
 
 body.c64-mode .v14-stage-card{position:relative;overflow:hidden;background:linear-gradient(#211b25e8,#211b25f0),url('./assets/gothic-title.svg?v=2.3.0-r9') center/cover}body.c64-mode .v14-stage-card:before{content:'';position:absolute;top:6px;left:6px;right:6px;bottom:6px;border:1px solid #8d7454;pointer-events:none}body.c64-mode .v14-stage-card h2{color:#e2c294}body.c64-mode .game .abyssal-canvas{image-rendering:pixelated}
+
+body.c64-mode .gothic-portrait{width:72px;height:72px;max-width:100%;border:2px solid #a18a62;background:#19151e;image-rendering:pixelated;justify-self:center}.archetype-card .gothic-portrait+strong{text-align:center}.gothic-chapter-art{width:min(100%,320px);height:auto;max-height:170px;display:block;margin:0 auto 10px;border:1px solid #927751;image-rendering:pixelated}.v14-stage-card:has(.gothic-chapter-art){max-height:90vh;overflow:auto}@media(max-height:550px){.gothic-chapter-art{max-height:92px}}
