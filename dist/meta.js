@@ -71,6 +71,7 @@ export function validSaveEnvelope(v){
  if(v.equippedWeaponId!==null&&!v.inventory.some(i=>i.instanceId===v.equippedWeaponId&&i.kind==='weapon'))return false
  if(v.equippedCharmId!==null&&!v.inventory.some(i=>i.instanceId===v.equippedCharmId&&i.kind==='charm'))return false
  if(![v.guarded,v.counterReady,v.audioEnabled,v.reducedMotion].every(x=>typeof x==='boolean')||typeof v.endingTitle!=='string'||typeof v.endingText!=='string'||!runStats(v.runStats))return false
+ if(v.difficulty!==undefined&&!['story','normal','hard'].includes(v.difficulty))return false
  return semanticSave(v)
 }
 export function makeExportBundle(codex,language){

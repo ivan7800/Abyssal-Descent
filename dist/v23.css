@@ -208,3 +208,6 @@ body.c64-mode .map-warning{color:#f3c5a4;border-left:2px solid #d08c75;padding-l
 @media(max-width:440px){body.c64-mode .equipment-slots{grid-template-columns:1fr}body.c64-mode .expedition-map{padding:10px}}
 
 body.c64-mode .guardian-art{width:200px;max-height:180px;border:2px solid #b08a59;background:#21151f}
+
+/* Player-facing completion polish. */
+body.c64-mode .difficulty-picker{border:1px solid var(--gg-line);margin:12px 0;padding:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}body.c64-mode .difficulty-picker legend{color:var(--gg-bright)}body.c64-mode .difficulty-picker p{grid-column:1/-1;color:var(--gg-muted);font-size:.82rem;margin:3px 0}body.c64-mode .guide-copy{line-height:1.6;color:var(--gg-ink)}body.c64-mode .guide-copy h3{color:var(--gg-bright)}body.c64-mode .guide-copy a{color:var(--gg-bright)}body.c64-mode button:focus-visible{outline:2px solid var(--gg-bright);outline-offset:2px}body.c64-mode .ending-panel{border-color:var(--gg-gold)}

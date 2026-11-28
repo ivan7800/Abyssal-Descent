@@ -2,6 +2,7 @@ import Phaser from '../phaser-lite.js?v=2.3.0-r17';
 import { architectureAction, bfsDistances, generateDungeon, seededRandom } from './generator.js?v=2.3.0-r17';
 import { ARCHETYPES, ENEMY_DEFS, FLOOR_DATA, ITEM_DEFS, SETPIECE_TEXT } from './content.js?v=2.3.0-r17';
 import { AbyssAudio } from './audio.js?v=2.3.0-r17';
+const normalizeDifficulty = (value,seed) => /^ABYSS-DAILY-\d{4}-\d{2}-\d{2}$/.test(seed)?'normal':['story','normal','hard'].includes(value)?value:'normal';
 const SAVE_KEY = 'abyssal-descent-save-v5';
 const SETTINGS_KEY = 'abyssal-descent-settings-v1';
 const DIRS = [
@@ -115,6 +116,7 @@ const isSaveData = (value) => {
         return false;
     if (typeof value.endingTitle !== 'string' || typeof value.endingText !== 'string' || !isRunStats(value.runStats))
         return false;
+    if(value.difficulty!==undefined&&!['story','normal','hard'].includes(value.difficulty))return false;
     return semanticSave(value);
 };
 const EVENT_TEXT = [
@@ -143,6 +145,7 @@ export class DungeonScene extends Phaser.Scene {
     player = { x: 1, y: 1, dir: 1 };
     hp = 1;
     maxHp = 1;
+    difficulty = 'normal';
     baseMaxSanity = 1;
     sanity = 1;
     steps = 0;
@@ -235,11 +238,11 @@ export class DungeonScene extends Phaser.Scene {
     }
     onAction(action) {
         if (action.startsWith('start:')) {
-            const [, archetypeRaw, seedRaw = ''] = action.split(':');
+            const [, archetypeRaw, seedRaw = '', difficulty = 'normal'] = action.split(':');
             const archetype = archetypeRaw;
             if (!(archetype in ARCHETYPES))
                 return;
-            this.newCampaign(archetype, decodeURIComponent(seedRaw).trim() || this.dailySeed());
+            this.newCampaign(archetype, decodeURIComponent(seedRaw).trim() || this.dailySeed(), difficulty);
             return;
         }
         if (action === 'title') {
@@ -309,10 +312,11 @@ export class DungeonScene extends Phaser.Scene {
         if (action === 'interact')
             this.interact();
     }
-    newCampaign(archetype, seed) {
+    newCampaign(archetype, seed, difficulty = 'normal') {
         const a = ARCHETYPES[archetype];
         this.mode = 'playing';
         this.seed = seed.slice(0, 48);
+        this.difficulty = normalizeDifficulty(difficulty,this.seed);
         this.archetype = archetype;
         this.floor = 1;
         this.level = 1;
@@ -777,6 +781,7 @@ export class DungeonScene extends Phaser.Scene {
         const guardRate = this.archetype === 'veteran' ? .68 : .56;
         const guardBonus = telegraphedHeavy ? .10 : 0;
         damage = Math.max(0, damage - (charm?.defenseBonus ?? 0) - (this.guarded ? Math.ceil(damage * Math.min(.82, guardRate + guardBonus)) : 0));
+        damage = this.difficulty==='story'?Math.floor(damage*.65):this.difficulty==='hard'?Math.ceil(damage*1.2):damage;
         const hpBefore = this.hp;
         this.hp = Math.max(0, this.hp - damage);
         const actualDamage = hpBefore - this.hp;
@@ -1131,7 +1136,7 @@ export class DungeonScene extends Phaser.Scene {
             return;
         }
         const data = {
-            version: 5, mode: this.mode, seed: this.seed, archetype: this.archetype, floor: this.floor, level: this.level, xp: this.xp,
+            version: 5, difficulty: this.difficulty, mode: this.mode, seed: this.seed, archetype: this.archetype, floor: this.floor, level: this.level, xp: this.xp,
             layout: this.layout, player: this.player, hp: this.hp, maxHp: this.maxHp, baseMaxSanity: this.baseMaxSanity, sanity: this.sanity,
             steps: this.steps, log: this.logLines, journal: this.journalEntries, inventory: this.inventory, equippedWeaponId: this.equippedWeaponId,
             equippedCharmId: this.equippedCharmId, enemies: this.enemies, loot: this.loot, triggeredEvents: [...this.triggeredEvents], questFlags: [...this.questFlags],
@@ -1164,6 +1169,7 @@ export class DungeonScene extends Phaser.Scene {
         try {
             this.mode = d.mode;
             this.seed = d.seed;
+            this.difficulty = normalizeDifficulty(d.difficulty,d.seed);
             this.archetype = d.archetype;
             this.floor = d.floor;
             this.level = d.level;
@@ -1308,7 +1314,7 @@ export class DungeonScene extends Phaser.Scene {
         const archetype = this.archetype ? ARCHETYPES[this.archetype] : null;
         const walkable = this.layout?.map?.reduce((sum, row) => sum + [...row].filter(c => c === '.').length, 0) ?? 0;
         return {
-            mode: this.mode, hp: this.hp, maxHp: this.maxHp, sanity: this.sanity, maxSanity: this.maxSanity(), level: this.level, xp: this.xp, nextXp: this.nextXp(),
+            mode: this.mode, difficulty: this.difficulty, hp: this.hp, maxHp: this.maxHp, sanity: this.sanity, maxSanity: this.maxSanity(), level: this.level, xp: this.xp, nextXp: this.nextXp(),
             archetype: this.archetype, archetypeName: archetype?.name ?? '', abilityName: archetype?.abilityName ?? '', abilityReady: this.abilityCooldown === 0,
             passiveName: archetype?.passiveName ?? '', passiveDescription: archetype?.passiveDescription ?? '', guarded: this.guarded,
             log: this.logLines,
