@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { bfsDistances, generateDungeon, seededRandom } from './generator'
+import { architectureAction, bfsDistances, generateDungeon, seededRandom } from './generator'
 import { ARCHETYPES, ENEMY_DEFS, FLOOR_DATA, ITEM_DEFS, SETPIECE_TEXT, type EnemyKind } from './content'
 import { AbyssAudio } from './audio'
 import type { ArchetypeId, ChoiceView, Dir, DungeonLayout, GameMode, GameSnapshot, InventoryItem, RunStats, SanityState } from './types'
@@ -410,7 +410,7 @@ export class DungeonScene extends Phaser.Scene {
     const d = DIRS[this.player.dir]
     const nx = this.player.x + d.x * sign
     const ny = this.player.y + d.y * sign
-    if (this.layout.map[ny]?.[nx] === '#') {
+    if (this.layout.map[ny]?.[nx] !== '.') {
       this.log('Cold stone blocks the way.')
       this.draw(); return
     }
@@ -506,6 +506,23 @@ export class DungeonScene extends Phaser.Scene {
   }
 
   private interact() {
+        const mechanism = architectureAction(this.layout, this.floor, this.questFlags, this.player)
+        if (mechanism) {
+            if (mechanism.flag) {
+                this.questFlags.add(mechanism.flag)
+                if (mechanism.map && mechanism.reward) {
+                    this.layout = { ...this.layout, map: mechanism.map }
+                    this.loot.push(mechanism.reward)
+                    this.discoverAround(this.player.x, this.player.y)
+                    this.audio.cue('secret')
+                } else this.audio.cue('interact')
+                this.addJournalOnce(mechanism.message)
+            }
+            this.log(mechanism.message)
+            if (mechanism.flag) this.saveGame(false)
+            this.draw()
+            return
+        }
     const here = key(this.player.x, this.player.y)
     if (key(this.layout.sanctuary.x, this.layout.sanctuary.y) === here && !this.sanctuaryUsed.has(this.floor)) {
       if (this.hp >= this.maxHp && this.sanity >= this.maxSanity()) {
@@ -916,6 +933,8 @@ export class DungeonScene extends Phaser.Scene {
 
   private currentInteraction() {
     if (this.mode !== 'playing' || this.hp <= 0 || this.activeEnemy()) return null
+        const mechanism = architectureAction(this.layout, this.floor, this.questFlags, this.player)
+        if (mechanism) return { label: mechanism.label, hint: mechanism.hint }
     const here = key(this.player.x, this.player.y)
     if (key(this.layout.sanctuary.x, this.layout.sanctuary.y) === here && !this.sanctuaryUsed.has(this.floor)) {
       return { label: 'Rest at lamp', hint: 'Restore vitality and sanity. One use on this floor.' }

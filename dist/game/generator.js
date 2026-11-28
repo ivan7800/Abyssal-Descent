@@ -276,3 +276,145 @@ export function bfsDistances(grid, start) {
     }
     return result;
 }
+
+// Optional, authored environmental puzzles. Their state uses the existing v5 quest flags and map.
+const ARCHITECTURE = {
+  "1": {
+    "clue": {
+      "x": 4,
+      "y": 10
+    },
+    "switch": {
+      "x": 5,
+      "y": 10
+    },
+    "gate": [
+      {
+        "x": 6,
+        "y": 10
+      }
+    ],
+    "reward": "strong_dressing",
+    "need": [],
+    "title": "Prison service passage",
+    "label": "Read the jailer's mark",
+    "hint": "A scratched arrow points toward the storage wall.",
+    "read": "The jailer's mark: pull the iron ring beside the eastern wall to open the service passage.",
+    "operate": "Pull the iron ring",
+    "operateHint": "The ring releases the hidden service passage.",
+    "locked": "The ring is jammed. Read the scratched mark in the well first.",
+    "opened": "Stone slides aside. The prison service passage is open."
+  },
+  "2": {
+    "clue": {
+      "x": 8,
+      "y": 1
+    },
+    "switch": {
+      "x": 4,
+      "y": 11
+    },
+    "gate": [
+      {
+        "x": 5,
+        "y": 11
+      }
+    ],
+    "reward": "lucid_tonic",
+    "need": [],
+    "title": "Theatre service door",
+    "label": "Read the market inscription",
+    "hint": "The inscription describes the theatre's hidden service door.",
+    "read": "The market inscription: the lower latch is released by lifting the bronze ring in the western shrine.",
+    "operate": "Lift the bronze ring",
+    "operateHint": "The ring opens a passage from the shrine to the theatre.",
+    "locked": "The latch resists. Look for the market inscription first.",
+    "opened": "A bronze latch clicks. The shrine and theatre are connected."
+  },
+  "3": {
+    "clue": {
+      "x": 3,
+      "y": 10
+    },
+    "switch": {
+      "x": 13,
+      "y": 3
+    },
+    "gate": [
+      {
+        "x": 6,
+        "y": 1
+      },
+      {
+        "x": 7,
+        "y": 1
+      }
+    ],
+    "reward": "mirror_shard",
+    "need": [],
+    "title": "Memory cache",
+    "label": "Read the bedside scratches",
+    "hint": "The scratches describe a reflection facing the wrong way.",
+    "read": "The bedside scratches: turn the empty mirror in the eastern gallery. The first corridor conceals a memory cache.",
+    "operate": "Turn the empty mirror",
+    "operateHint": "The reflection points back toward the entrance.",
+    "locked": "The mirror will not turn. Search the impossible bedroom for a clue.",
+    "opened": "A distant wall unfolds near the entrance, revealing the memory cache."
+  },
+  "4": {
+    "clue": {
+      "x": 3,
+      "y": 9
+    },
+    "switch": {
+      "x": 12,
+      "y": 8
+    },
+    "gate": [
+      {
+        "x": 11,
+        "y": 9
+      }
+    ],
+    "reward": "black_draught",
+    "need": [
+      "altar-4-0",
+      "altar-4-1",
+      "altar-4-2"
+    ],
+    "title": "Pilgrim's shortcut",
+    "label": "Read the pilgrim's inscription",
+    "hint": "Three stabilized anchors can open a passage into the final sanctuary.",
+    "read": "The pilgrim's inscription: fix all three anchors, then touch the bronze seal in the eastern processional passage.",
+    "operate": "Touch the bronze seal",
+    "operateHint": "All three anchors must be stable before the seal responds.",
+    "locked": "The seal is inert. Read the pilgrim's inscription and stabilize all three anchors.",
+    "opened": "The bronze seal folds inward. A shortcut to the Void sanctuary opens."
+  }
+}
+const samePoint = (a, b) => a.x === b.x && a.y === b.y
+export function architecturePlan(layout, floor) {
+  const base = CAMPAIGN[floor], plan = ARCHITECTURE[floor]
+  if (!base || !plan || !layout || layout.map.length !== base.map.length) return null
+  // Accept only the exact authored topology, or that topology with the entire secret route opened.
+  const opened = plan.gate.every(p => layout.map[p.y]?.[p.x] === '.')
+  const closed = plan.gate.every(p => layout.map[p.y]?.[p.x] === '#')
+  if (!opened && !closed) return null
+  for (let y = 0; y < base.map.length; y++) {
+    const expected = opened ? plan.gate.filter(p => p.y === y).reduce((row,p)=>row.slice(0,p.x)+'.'+row.slice(p.x+1),base.map[y]) : base.map[y]
+    if (layout.map[y] !== expected) return null
+  }
+  return plan
+}
+export function architectureAction(layout, floor, flags, point) {
+  const plan = architecturePlan(layout,floor)
+  if (!plan) return null
+  const clueFlag = 'architecture-clue-'+floor, openFlag = 'architecture-open-'+floor
+  if (samePoint(point,plan.clue) && !flags.has(clueFlag)) return {label:plan.label,hint:plan.hint,message:plan.read,flag:clueFlag}
+  if (!samePoint(point,plan.switch) || flags.has(openFlag) || plan.gate.every(p=>layout.map[p.y][p.x]==='.')) return null
+  if (!flags.has(clueFlag) || !plan.need.every(f=>flags.has(f))) return {label:plan.operate,hint:plan.operateHint,message:plan.locked}
+  const map = [...layout.map]
+  for(const p of plan.gate) map[p.y]=map[p.y].slice(0,p.x)+'.'+map[p.y].slice(p.x+1)
+  const last=plan.gate[plan.gate.length-1]
+  return {label:plan.operate,hint:plan.operateHint,message:plan.opened,flag:openFlag,map,reward:{...last,defId:plan.reward,taken:false}}
+}

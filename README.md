@@ -30,3 +30,7 @@ The four campaign maps now use hand-designed 17×13 plans: prison cell blocks an
 ### Architectural renderer
 
 The C64 renderer now shows named bilingual locations, distinct masonry, prison grilles, mirror galleries, ritual geometry, paving, open chamber sides, framed transitions and visible altar, refuge, NPC and stair landmarks. These are decorative; no extra collision gates or puzzles are introduced. The renderer recognizes the four authored plans and falls back to generic geometry for older procedural saves. Still one 320×200 framebuffer, with bounded drawing operations rather than per-pixel dithering.
+
+### Environmental mechanisms
+
+Each authored floor contains a clue and an optional interactable mechanism. Read the clue, then operate the corresponding switch. Floor IV also requires its existing three anchors. The mechanisms open real walkable routes or a concealed memory cache, with one-time loot. The first shortcut cannot bypass the Salt Warden. These puzzles are optional and do not replace the existing mandatory quest gates. State is stored in the existing v5 save's map, quest flags and loot. Older procedural saves do not acquire mismatched mechanisms.

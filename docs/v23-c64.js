@@ -1,3 +1,4 @@
+import { architecturePlan } from './game/generator.js'
 const api=window.__abyssal
 if(!api)throw new Error('Abyssal C64 layer could not find core runtime')
 const game=api.getGame?.();if(!game?.scene||!game?.ctx)throw new Error('Abyssal C64 layer could not find canvas runtime')
@@ -13,13 +14,11 @@ function cell(side,forward){return scene.relativeCell?.(side,forward)??'#'}
 // Deliberate, bilingual landmarks tied to the authored campaign plans.
 // Old saves with procedural maps use topology-only rendering, never false room labels.
 const ZONES={"1":[[1,1,8,2,"entry","Watch corridor","Pasillo de vigilancia"],[2,3,8,4,"cells","Prison cells","Celdas"],[2,8,5,11,"well","Dry well","Pozo seco"],[7,8,9,10,"crypt","Storage crypt","Almacén funerario"],[11,3,15,7,"guard","Guard hall","Sala de guardia"],[11,9,15,11,"boss","Salt chapel","Capilla de sal"],[9,5,10,5,"guard","Warden gate","Paso del guardián"],[1,1,15,11,"cells","Cell galleries","Galerías de celdas"]],"2":[[1,1,5,2,"entry","Buried avenue","Avenida enterrada"],[2,3,4,6,"house","Cartographer's lodge","Casa de la cartógrafa"],[6,1,10,2,"market","Market of names","Mercado de nombres"],[6,4,10,8,"plaza","Central plaza","Plaza central"],[1,8,4,11,"shrine","Western shrine","Santuario oeste"],[12,1,15,4,"shrine","Eastern shrine","Santuario este"],[6,10,10,11,"theatre","Silent theatre","Teatro silencioso"],[12,8,15,11,"boss","Choir temple","Templo del coro"],[1,1,15,11,"plaza","Buried streets","Calles enterradas"]],"3":[[1,1,5,2,"entry","Threshold of memory","Umbral del recuerdo"],[4,3,7,4,"house","Broken vestibule","Vestíbulo quebrado"],[2,7,5,10,"bedroom","Wrong bedroom","Dormitorio imposible"],[10,2,14,4,"mirror","Mirror gallery","Galería de espejos"],[8,6,10,9,"dream","Dream crossing","Cruce onírico"],[12,8,15,11,"boss","Heart chamber","Cámara del corazón"],[1,1,15,11,"dream","Fractured corridors","Corredores fracturados"]],"4":[[1,1,4,3,"entry","Last threshold","Último umbral"],[2,6,5,9,"shore","Last shore","Última orilla"],[7,2,9,4,"shrine","Central anchor","Ancla central"],[12,2,15,5,"observatory","False observatory","Falso observatorio"],[7,6,9,8,"ritual","Convergence","Convergencia"],[12,8,15,9,"ritual","Processional wing","Ala procesional"],[5,10,11,11,"boss","Void sanctuary","Santuario del vacío"],[1,1,15,11,"ritual","Ritual passage","Pasaje ritual"]]}
-const MAP_SIGNATURES=[0,125861259,1631955917,3531301280,2974372903]
-let lastLayout=null,lastFloor=0,authored=false
+let lastLayout=null,lastFloor=0,authored=false,mechanismPlan=null
 function campaignMap(){
  if(lastLayout!==scene.layout||lastFloor!==scene.floor){
   lastLayout=scene.layout;lastFloor=scene.floor
-  let h=2166136261;for(const ch of (scene.layout?.map||[]).join('\n'))h=Math.imul(h^ch.charCodeAt(0),16777619)
-  authored=(h>>>0)===MAP_SIGNATURES[scene.floor]
+  mechanismPlan=architecturePlan(scene.layout,scene.floor);authored=!!mechanismPlan
  }
  return authored
 }
@@ -83,6 +82,7 @@ function frontWall(f,d,pal){
  px(f.l,f.t,w,h,pal[1])
  for(let y=0;y<4;y++){const yy=f.t+h*y/4;ln(f.l,yy,f.r,yy,pal[0]);for(let x=0;x<4;x++){const xx=f.l+w*(x+(y%2)*.5)/4;if(xx<f.r)ln(xx,yy,xx,yy+h/4,pal[0])}}
  if(w<30)return
+ campaignMap();if(mechanismPlan?.gate.some(p=>same(p,atDepth(d)))){ln(cx-w*.08,cy-h*.11,cx+w*.08,cy+h*.11,pal[3]);ln(cx+w*.08,cy-h*.11,cx-w*.08,cy+h*.11,pal[3]);return}
  if(kind==='cells'||kind==='guard'){const l=cx-w*.22,r=cx+w*.22,t=f.t+h*.18,b=f.b-h*.12;px(l,t,r-l,b-t,C.black);for(let i=0;i<=4;i++)ln(l+(r-l)*i/4,t,l+(r-l)*i/4,b,pal[2]);ln(l,cy,r,cy,pal[3])}
  else if(kind==='mirror'){px(cx-w*.23,f.t+h*.12,w*.46,h*.72,C.black);ln(cx-w*.2,f.b-h*.2,cx+w*.2,f.t+h*.16,pal[3]);ln(cx-w*.12,f.b-h*.2,cx+w*.2,f.t+h*.3,pal[2])}
  else if(kind==='house'||kind==='bedroom'||kind==='market'||kind==='theatre'){px(cx-w*.3,cy-h*.17,w*.6,h*.34,C.black);ln(cx-w*.3,cy+h*.17,cx+w*.3,cy+h*.17,pal[3]);ln(cx,cy-h*.17,cx,cy+h*.17,pal[2])}
@@ -92,7 +92,12 @@ function frontWall(f,d,pal){
 function same(a,b){return a&&b&&a.x===b.x&&a.y===b.y}
 function landmark(depth,pal){
  const p=atDepth(depth),l=scene.layout,f=frames[depth],w=f.r-f.l,h=f.b-f.t,cx=(f.l+f.r)/2,base=f.b-2,s=Math.max(1,Math.round(w/70))
- if(same(p,l.exit)){
+ campaignMap()
+ if(mechanismPlan&&same(p,mechanismPlan.clue)&&!scene.questFlags?.has('architecture-clue-'+scene.floor)){
+  px(cx-5*s,base-6*s,10*s,6*s,pal[1]);ln(cx-4*s,base-5*s,cx+4*s,base-5*s,pal[3]);ln(cx-2*s,base-3*s,cx+3*s,base-3*s,pal[3])
+ }else if(mechanismPlan&&same(p,mechanismPlan.switch)&&!scene.questFlags?.has('architecture-open-'+scene.floor)){
+  px(cx-5*s,base-8*s,10*s,8*s,pal[2]);ln(cx,base-8*s,cx+3*s,base-16*s,pal[3],s);px(cx+2*s,base-17*s,3*s,3*s,pal[3])
+ }else if(same(p,l.exit)){
   const a=Math.max(5,w*.22),hh=h*.72
   px(cx-a,base-hh,a*2,hh,C.black);ln(cx-a,base,cx-a,base-hh,pal[3],s);ln(cx+a,base,cx+a,base-hh,pal[3],s);ln(cx-a,base-hh,cx,base-hh-s*3,pal[3],s);ln(cx,base-hh-s*3,cx+a,base-hh,pal[3],s)
   for(let i=0;i<4;i++)ln(cx-a+i*s,base-i*s,cx+a-i*s,base-i*s,pal[2])
