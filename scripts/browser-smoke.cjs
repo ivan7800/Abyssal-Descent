@@ -43,7 +43,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  for(let floor=1;floor<=4;floor++){
   await artPage.evaluate(floor=>{const s=window.__abyssal.getGame().scene;s.setupFloor(floor,true);s.activeEnemyId=null;s.draw()},floor);
   await artPage.locator('#v14-stage').waitFor({state:'hidden'});
-  const canvas=artPage.locator('#game canvas');assert.equal(await canvas.count(),1);
+  const canvas=artPage.locator('#game canvas.abyssal-canvas');assert.equal(await canvas.count(),1);
   const ms=await artPage.evaluate(()=>{const rt=window.__abyssalV23;const t=performance.now();for(let i=0;i<20;i++)rt.redraw(false);return (performance.now()-t)/20});
   assert(Number.isFinite(ms)&&ms>=0,'draw timing');samples.push({floor,meanDrawMs:ms});
   await canvas.screenshot({path:'browser-act-'+floor+'.png'});
@@ -57,7 +57,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   const changed=await canvas.screenshot({path:'browser-guardian-'+floor+'-phase2.png'});assert(!initial.equals(changed),'boss phase should change rendered pixels');
  }
  await artPage.evaluate(async()=>{const s=window.__abyssal.getGame().scene,defs=await import('./game/content.js?v=2.3.0-r18');s.activeEnemyId=null;for(const id of Object.keys(defs.ITEM_DEFS))if(!s.inventory.some(i=>i.defId===id))s.addItem(id);s.draw()});
- assert.equal(await artPage.locator('.inventory .item .item-pixel-icon').count(),26);await artPage.locator('.collection-panel').screenshot({path:'browser-inventory.png'});
+ await artPage.locator('[data-tab="inventory"]').click();assert.equal(await artPage.locator('.inventory .item .item-pixel-icon').count(),26);await artPage.locator('.collection-panel').screenshot({path:'browser-inventory.png'});
  await artPage.evaluate(()=>window.__abyssalV12.openCodex());
  assert.equal(await artPage.locator('.codex-entry.locked svg').count(),0,'undiscovered art leak');
  assert.equal(await artPage.locator('.codex-entry .codex-creature-art').count(),4,'guardian discoveries');

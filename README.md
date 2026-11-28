@@ -16,6 +16,8 @@ Art revision 4 adds five distinct, discovery-gated epilogue illustrations to the
 
 Art revision 5 (audit) fixes the Playwright implicit-context failure by creating two explicit isolated contexts, adds representative real Chromium screenshots of four acts, guardian introductions and phases, the full inventory, discovered/locked Codex and five ending panels, and logs browser draw timing. These are isolated visual fixtures, not a second complete campaign playthrough. The desktop view is height-bounded and the mobile toolbar spacing is reduced. The r18-art4 run passed engine tests and npm audit (0 reported vulnerabilities), but failed at the supplementary screenshot context; r18-art5 requires CI verification.
 
+Art revision 6 adds responsive Expedition mode with collapsible tools, near-scene combat controls, quick map/inventory/journal access, safe-area padding and an iOS home-screen icon. The CI matrix exercises iPhone portrait/landscape and iPad portrait/landscape in WebKit, Android and small phones in Chromium, plus a 1280×800 Steam Deck layout. These are emulated device/browser checks, not physical hardware certification. The previous visual smoke failure counted both intended game canvases; it now selects the primary renderer.
+
 ## Complete game scope
 
 - Four authored 17×13 campaign maps with distinct architecture, quest gates, four optional environmental mechanisms and eight authored anomalies. Seeds vary optional loot, events and combat rolls rather than replacing the authored maps.

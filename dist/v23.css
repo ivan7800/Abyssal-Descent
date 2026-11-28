@@ -230,3 +230,51 @@ body.c64-mode .codex-entry .ending-art{max-height:120px}
 /* Audit: keep the desktop scene and navigation in the first viewport where possible. */
 @media(min-width:1001px) and (max-height:1050px){body.c64-mode .viewport-card .game{max-width:max(480px,calc((100dvh - 390px) * 1.6));margin-inline:auto}}
 @media(max-width:680px){body.c64-mode .shell{padding-top:5px}body.c64-mode .shell>header{padding:7px 9px;margin-bottom:5px}body.c64-mode .shell>header .eyebrow{margin-bottom:3px}body.c64-mode .runbar{gap:4px;margin-bottom:4px}body.c64-mode .v12-tools,body.c64-mode .v13-tools{padding:4px 6px;gap:4px;margin-bottom:4px}body.c64-mode .runbar button,body.c64-mode .v12-tools button,body.c64-mode .v13-tools button{padding:7px 8px;min-height:36px}body.c64-mode .controls button{min-height:44px}}
+
+/* Responsive Expedition mode: shared controls, no device sniffing or forced orientation. */
+.compact-tools-toggle,.touch-status,.touch-combat,.touch-shortcuts,.touch-terminal{display:none}
+body.c64-mode .shell{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:max(20px,env(safe-area-inset-bottom,0px))}
+body.c64-mode .shell{padding-top:max(12px,env(safe-area-inset-top,0px))}
+body.c64-mode .v14-home{padding:max(20px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+body.c64-mode .v14-stage,body.c64-mode .codex-modal,body.c64-mode .v13-modal{padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+@media(max-width:1000px),(pointer:coarse) and (max-width:1400px),(max-height:850px) and (max-width:1400px){
+ body.c64-mode:not([data-expedition-mode="title"]) .compact-tools-toggle{display:block;width:100%;min-height:44px;text-align:left;margin:0 0 5px;border-color:var(--gg-line);touch-action:manipulation}
+ body.c64-mode:not([data-expedition-mode="title"]) #expedition-tools:not(.tools-expanded){display:none}
+ body.c64-mode .controls{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ body.c64-mode .controls button,body.c64-mode .combat-actions button,body.c64-mode .runbar button,body.c64-mode .v12-tools button,body.c64-mode .v13-tools button{min-height:44px;touch-action:manipulation}
+ body.c64-mode .controls button{padding:7px 4px;overflow-wrap:anywhere;letter-spacing:0}
+ body.c64-mode .touch-status{display:flex;grid-column:1/-1;flex-wrap:wrap;justify-content:space-between;gap:4px;padding:7px;color:var(--gg-bright);font-size:.75rem;grid-row:1;background:var(--gg-recess)}
+ body.c64-mode .touch-shortcuts,body.c64-mode .touch-combat,body.c64-mode .touch-terminal{display:grid;grid-column:1/-1;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ body.c64-mode .touch-combat .touch-enemy{grid-column:1/-1;color:var(--gg-bright);font-size:.85rem;margin:2px 0}
+ body.c64-mode .touch-combat [data-touch-action="attack"]{background:#6d402d;color:#fff1cc;border-color:var(--gg-gold)}
+ body.c64-mode .controls:not([data-state="explore"])>button[data-action]{display:none}
+ body.c64-mode .viewport-card .game{max-width:none;margin-inline:auto}
+ body.c64-mode .collection-panel,body.c64-mode .ending-panel{scroll-margin-top:12px}
+ body.c64-mode .seed-row input{font-size:16px}
+ body.c64-mode #sidebar{min-width:0}
+}
+@media(max-width:680px){
+ body.c64-mode .shell{padding-top:max(5px,env(safe-area-inset-top,0px))}
+ body.c64-mode .viewport-card{padding:5px}
+ body.c64-mode .game-grid{gap:7px}
+ body.c64-mode .controls .interact{grid-column:1/-1}
+ body.c64-mode .controls button{font-size:.7rem}
+ body.c64-mode .v12-tools{flex-wrap:wrap}
+ body.c64-mode .v12-actions{justify-content:flex-start}
+ body.c64-mode .inventory{max-height:50dvh}
+}
+@media(min-width:700px) and (max-width:1400px) and (orientation:landscape) and (min-height:500px){
+ body.c64-mode .game-grid{grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr)}
+ body.c64-mode #sidebar{grid-template-columns:minmax(0,1fr)}
+ body.c64-mode .viewport-card{position:sticky;top:max(8px,env(safe-area-inset-top,0px))}
+ body.c64-mode .viewport-card .game{max-width:max(340px,calc((100dvh - 300px) * 1.6))}
+}
+@media(max-height:499px) and (orientation:landscape){
+ body.c64-mode .game-grid{grid-template-columns:minmax(0,1.3fr) minmax(240px,1fr)}
+ body.c64-mode #sidebar{grid-template-columns:minmax(0,1fr)}
+ body.c64-mode .viewport-card .game{max-width:calc(100dvh * 1.35)}
+ body.c64-mode .viewport-card{position:relative;top:auto}
+ body.c64-mode .shell>header h1{font-size:1.3rem}
+ body.c64-mode .touch-status{font-size:.69rem}
+}
+@media(max-width:680px){body.c64-mode .ending-panel .ending-art{max-height:220px}}

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.0-r18-art6 — Adaptive device edition
+
+- Compact expedition tools, touch combat and quick navigation without altering game actions.
+- Safe-area layout, iOS home-screen icon, landscape/tablet layout and 44 px touch targets.
+- WebKit and Chromium device matrix with screenshots and interaction assertions.
+- Fix visual smoke primary canvas selector; new CI validation pending.
+
+
 ## 2.3.0-r18-art5 — Audit and visual QA
 
 - Fix explicit Playwright browser contexts and extend real-browser visual fixtures across acts, guardians, inventory, Codex and all ending panels.
