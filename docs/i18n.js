@@ -1,10 +1,10 @@
-import { ARCHETYPES, ENEMY_DEFS, FLOOR_DATA, ITEM_DEFS, SETPIECE_TEXT } from './game/content.js?v=2.3.0-r15'
-import { UI_ES, UI_EN } from './i18n/ui.js?v=2.3.0-r15'
-import { ARCH_ES, ENEMY_ES } from './i18n/actors.js?v=2.3.0-r15'
-import { ITEM_ES } from './i18n/items.js?v=2.3.0-r15'
-import { FLOOR_ES, SETPIECE_ES } from './i18n/world.js?v=2.3.0-r15'
-import { FIXED_ES_A } from './i18n/fixed-a.js?v=2.3.0-r15'
-import { FIXED_ES_B } from './i18n/fixed-b.js?v=2.3.0-r15'
+import { ARCHETYPES, ENEMY_DEFS, FLOOR_DATA, ITEM_DEFS, SETPIECE_TEXT } from './game/content.js?v=2.3.0-r16'
+import { UI_ES, UI_EN } from './i18n/ui.js?v=2.3.0-r16'
+import { ARCH_ES, ENEMY_ES } from './i18n/actors.js?v=2.3.0-r16'
+import { ITEM_ES } from './i18n/items.js?v=2.3.0-r16'
+import { FLOOR_ES, SETPIECE_ES } from './i18n/world.js?v=2.3.0-r16'
+import { FIXED_ES_A } from './i18n/fixed-a.js?v=2.3.0-r16'
+import { FIXED_ES_B } from './i18n/fixed-b.js?v=2.3.0-r16'
 
 export const LANGUAGE_KEY = 'abyssal-descent-language-v1'
 const FIXED_ES = { ...FIXED_ES_A, ...FIXED_ES_B }

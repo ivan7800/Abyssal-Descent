@@ -1,10 +1,10 @@
-import { mapModel, itemComparison } from './expedition-view.js?v=2.3.0-r15'
-import { architecturePlan } from './game/generator.js?v=2.3.0-r15'
-import { itemIcon, portraitArt } from './pixel-art.js?v=2.3.0-r15'
-import Phaser from './phaser-lite.js?v=2.3.0-r15'
-import { DungeonScene } from './game/DungeonScene.js?v=2.3.0-r15'
-import { ARCHETYPES } from './game/content.js?v=2.3.0-r15'
-import { getLanguage, localizeArchetype, localizeItem, sanityLabel, setLanguage, translateText, ui } from './i18n.js?v=2.3.0-r15'
+import { mapModel, itemComparison } from './expedition-view.js?v=2.3.0-r16'
+import { architecturePlan } from './game/generator.js?v=2.3.0-r16'
+import { itemIcon, portraitArt } from './pixel-art.js?v=2.3.0-r16'
+import Phaser from './phaser-lite.js?v=2.3.0-r16'
+import { DungeonScene } from './game/DungeonScene.js?v=2.3.0-r16'
+import { ARCHETYPES } from './game/content.js?v=2.3.0-r16'
+import { getLanguage, localizeArchetype, localizeItem, sanityLabel, setLanguage, translateText, ui } from './i18n.js?v=2.3.0-r16'
 
 const initial={mode:'title',hp:1,maxHp:1,sanity:1,maxSanity:1,sanityState:'Stable',level:1,xp:0,nextXp:34,archetype:null,archetypeName:'',abilityName:'',abilityReady:true,passiveName:'',passiveDescription:'',guarded:false,log:['Choose an expedition profile to begin.'],enemy:null,dead:false,seed:'',floor:1,floorName:'The Drowned Observatory',objective:'Begin an expedition.',steps:0,position:'-',inventory:[],equippedWeaponId:null,equippedCharmId:null,hasSave:false,interaction:null,endingTitle:'',endingText:'',choices:[],journal:[],discovered:0,totalWalkable:0,audioEnabled:true,reducedMotion:false,secretCount:0,runStats:{kills:0,bossesDefeated:0,elitesDefeated:0,damageDealt:0,damageTaken:0,itemsUsed:0,retreats:0,rests:0}}
 let state=structuredClone(initial), seed='', archetype='surveyor', tab='inventory', game=null, lang=getLanguage()
