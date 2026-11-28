@@ -48,3 +48,7 @@ Four expanded original boss silhouettes (50×60 indexed pixels), refined regular
 ### Gothic Edition — r9
 
 Original programmatic 16-bit-inspired art within the established 320×200 framebuffer: 128×128 wall textures, perspective ceiling masonry, room-specific paving, 14 refined creatures with six generated poses each (84 total), 10 first-person weapon assets, animated torch light, 25 prop types and 74 authored placements, sparse act-specific particles, a new title illustration, brass UI framing and illustrated stage panels. Existing three-voice act ambience remains. All effects respect reduced motion and stop rendering when the tab is hidden; the movement grid and v5 save schema are unchanged. Automated checks cover all 3,196 closed/open map camera views and 14 combat sprite types, 10 equipment selections, and a full campaign route using combat fixtures. Programmatically refined poses are not hand-drawn bespoke animations. Real browser visual/audio playtesting and performance measurements remain necessary.
+
+### Gothic Bestiary — r10
+
+Fourteen individually authored native-resolution raster illustrations (76×104 regulars, 100×120 bosses), 231 explicitly authored polygon layers, and six generated combat poses per creature replace the enlarged glyphs. Adds three class portraits and four act-specific illustrated transition panels. All assets are original programmatic pixel art, not commissioned hand-painted production assets. Maps, collisions, balance and save format remain unchanged. Real-browser visual playtesting remains pending.

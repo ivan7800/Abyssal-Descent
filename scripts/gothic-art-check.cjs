@@ -17,7 +17,7 @@ function verify(g,a,defs,install,assert){
  assert(Object.keys(atlas.weapons).length===10,"weapon count");
  assert(new Set(Object.values(atlas.weapons).map(s=>s.hash)).size===10,"distinct weapons");
  assert(new Set(atlas.torches.map(s=>s.hash)).size===3,"torch frames");
- for(const [id,frames] of Object.entries(atlas.animations)){assert(frames.length===6,"frames "+id);assert(new Set(frames.map(s=>s.hash)).size===6,"frame differentiation "+id);assert(frames[0].width>=(a.BOSS_ART[id]?100:51),"sprite resolution")}
+ for(const [id,frames] of Object.entries(atlas.animations)){assert(frames.length===6,"frames "+id);assert(new Set(frames.map(s=>s.hash)).size===6,"frame differentiation "+id);assert(frames[0].width>=(a.BOSS_ART[id]?100:76),"sprite resolution")}
  let textures=0;const variants=new Set();
  for(let floor=1;floor<=4;floor++)for(const k of ["entry","cells","crypt","market","plaza","mirror","ritual","shore","boss"])for(let shade=0;shade<3;shade++){const t=atlas.wall(floor,k,shade);assert(t.width===128&&t.height===128,"texture dimensions");assert(t===atlas.wall(floor,k,shade),"cache reuse");assert(t.pixels?.length===128*128*4,"texture image data");variants.add(t);textures++}
  assert(variants.size===108,"texture count");
@@ -27,6 +27,8 @@ function verify(g,a,defs,install,assert){
  for(const [kind,e] of Object.entries(defs.ENEMY_DEFS)){scene.enemies=[{kind,boss:!!e.boss,x:1,y:1,hp:10,phase:1}];scene.activeEnemy=()=>scene.enemies[0];scene.draw();clock+=500;raf(clock);scene.gameFeel("attack");scene.gameFeel("hurt");fullBlits=[];const oldEmits=emits;raf(clock+80);assert(fullBlits.some(p=>p[0].width===64&&p[1]<242),"attack animation");raf(clock+200);assert(emits===oldEmits,"animation emitted snapshot");scene.defeatEnemy(scene.enemies[0]);raf(clock+280);assert(fullBlits.length>0,"death effect");fights++}
  scene.reducedMotion=true;let before=blits;raf(clock+1000);assert(before===blits,"reduced motion");scene.reducedMotion=false;doc.hidden=true;raf(clock+2000);assert(before===blits,"hidden tab redraw");assert(!invalid,"invalid render arguments");
  for(const id of Object.keys(defs.ITEM_DEFS))assert(a.itemIcon(id).includes("<rect"),"inventory icon "+id);
+ for(const id of Object.keys(defs.ARCHETYPES))assert(a.portraitArt(id).includes('<svg'),'portrait '+id);
+ assert(new Set([1,2,3,4].map(i=>a.chapterArt(i))).size===4,'chapter illustrations');
  return {views,maxOps,fights,weaponChecks,textureVariants:textures,animations:Object.values(atlas.animations).flat().length,props:Object.keys(atlas.props).length,invalid};
 }
 ;(async()=>{

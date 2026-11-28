@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
-const root=path.resolve(__dirname,'..'),release='2.3.0-r9'
+const root=path.resolve(__dirname,'..'),release='2.3.0-r10'
 for(const dir of ['docs','dist']){
  const base=path.join(root,dir),read=p=>fs.readFileSync(path.join(base,p),'utf8')
  const html=read('index.html'),boot=read('bootstrap.js'),sw=read('sw.js')
