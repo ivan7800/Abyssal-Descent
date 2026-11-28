@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0-r18-art2 — Portraits and creature detailing
+
+- Three original expanded class portraits with distinct profession, costume and face details.
+- 14 individually composed creature detail layers, including four guardian designs; shared with discovery-gated Codex and guardian presentation.
+- Seven animation frames per creature, including a recovery pose, preserving combat timing and reduced motion.
+- Updated visual regression expectations and PWA cache revision; browser and human visual evaluation pending.
+
 ## 2.3.0-r18-art1 — Premium art, inventory and Codex
 
 - 26 original indexed inventory glyphs, each with its own silhouette and material palette.

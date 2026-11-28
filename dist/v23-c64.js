@@ -238,7 +238,7 @@ function locationLabel(pal){
 function atDepth(depth){const d=DIRS[scene.player.dir],x=scene.player.x+d.x*depth,y=scene.player.y+d.y*depth;return{x,y}}
 // Sprites use the same camera transform as the walls, with per-column occlusion.
 function drawCreature(enemy,active=false){
- const frame=scene.reducedMotion?0:enemy===deathEnemy&&visualTime-deathAt<360?5:active&&visualTime-attackAt<105?4:active&&visualTime-enemyAttackAt>=105&&visualTime-enemyAttackAt<175?2:active&&visualTime-enemyAttackAt>=175&&visualTime-enemyAttackAt<295?3:((animationFrame+(scene.turnSerial||0)+(enemy.phase||0))%2)
+ const frame=scene.reducedMotion?0:enemy===deathEnemy&&visualTime-deathAt<360?5:active&&visualTime-attackAt<105?4:active&&visualTime-enemyAttackAt>=105&&visualTime-enemyAttackAt<175?2:active&&visualTime-enemyAttackAt>=175&&visualTime-enemyAttackAt<295?3:active&&visualTime-enemyAttackAt>=295&&visualTime-enemyAttackAt<390?6:((animationFrame+(scene.turnSerial||0)+(enemy.phase||0))%2)
  const sprite=art.animations[enemy.kind]?.[frame]||art.sprites[enemy.kind];if(!sprite)return
  const d=DIRS[scene.player.dir],r=DIRS[(scene.player.dir+1)%4]
  const dx=enemy.x-scene.player.x,dy=enemy.y-scene.player.y

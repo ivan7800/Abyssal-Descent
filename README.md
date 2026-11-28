@@ -8,6 +8,8 @@ Original MIT-licensed cosmic-horror grid dungeon crawler for the browser.
 
 This incremental art pass introduces 26 individually authored 12×12 indexed inventory icons, ten distinct weapon silhouettes and discovery-gated Codex plates for 14 creatures, 26 items and four acts. Creature plates reuse the current combat silhouettes; this is not a replacement of the full combat sprite atlas. No campaign, combat, save or controller logic is changed. The r18 module graph is retained and the offline cache has a new art revision. Full browser and visual quality verification is pending CI and human review.
 
+Art revision 2 adds three redrawn class portraits, individually authored material/anatomical clusters for all 14 creatures (including the four guardians), matching Codex and guardian plates, and a seventh recovery frame per creature. Existing body silhouettes are refined rather than wholly replaced; poses remain programmatically rasterized from authored layers. No combat, map or save logic changes.
+
 ## Complete game scope
 
 - Four authored 17×13 campaign maps with distinct architecture, quest gates, four optional environmental mechanisms and eight authored anomalies. Seeds vary optional loot, events and combat rolls rather than replacing the authored maps.

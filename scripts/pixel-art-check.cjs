@@ -13,7 +13,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  const art=a.makePixelArt(surface),variants=new Set()
  assert.equal(Object.keys(a.BOSS_ART).length,4)
  assert.equal(Object.keys(art.props).length,25)
- for(const id of Object.keys(ENEMY_DEFS)){assert.equal(art.animations[id].length,6);assert(art.sprites[id].width>=51&&art.sprites[id].height>=60)}
+ for(const id of Object.keys(ENEMY_DEFS)){assert.equal(art.animations[id].length,7);assert(art.sprites[id].width>=51&&art.sprites[id].height>=60)}
  for(const id of Object.keys(ITEM_DEFS))assert(a.itemIcon(id).includes('<rect'),id)
  for(let f=1;f<=4;f++)for(const k of ['entry','cells','crypt','market','plaza','mirror','ritual','shore','boss'])for(let shade=0;shade<3;shade++){
   const tex=art.wall(f,k,shade);assert.equal(tex.width,128);assert.equal(tex.height,128);assert.equal(tex,art.wall(f,k,shade));variants.add(tex)

@@ -18,7 +18,7 @@ function verify(g,a,defs,install,assert){
  assert(Object.keys(atlas.weapons).length===10,"weapon count");
  assert(new Set(Object.values(atlas.weapons).map(s=>s.hash)).size===10,"distinct weapons");
  assert(new Set(atlas.torches.map(s=>s.hash)).size===3,"torch frames");
- for(const [id,frames] of Object.entries(atlas.animations)){assert(frames.length===6,"frames "+id);assert(new Set(frames.map(s=>s.hash)).size===6,"frame differentiation "+id);assert(frames[0].width>=(a.BOSS_ART[id]?100:76),"sprite resolution")}
+ for(const [id,frames] of Object.entries(atlas.animations)){assert(frames.length===7,"frames "+id);assert(new Set(frames.map(s=>s.hash)).size===7,"frame differentiation "+id);assert(frames[0].width>=(a.BOSS_ART[id]?100:76),"sprite resolution")}
  let textures=0;const variants=new Set();
  for(let floor=1;floor<=4;floor++)for(const k of ["entry","cells","crypt","market","plaza","mirror","ritual","shore","boss"])for(let shade=0;shade<3;shade++){const t=atlas.wall(floor,k,shade);assert(t.width===128&&t.height===128,"texture dimensions");assert(t===atlas.wall(floor,k,shade),"cache reuse");assert(t.pixels?.length===128*128*4,"texture image data");variants.add(t);textures++}
  assert(variants.size===108,"texture count");
