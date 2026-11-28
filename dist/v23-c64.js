@@ -1,5 +1,5 @@
-import { makePixelArt, THEMES } from './pixel-art.js?v=2.3.0-r13'
-import { architecturePlan } from './game/generator.js?v=2.3.0-r13'
+import { makePixelArt, THEMES } from './pixel-art.js?v=2.3.0-r14'
+import { architecturePlan } from './game/generator.js?v=2.3.0-r14'
 const api=window.__abyssal
 if(!api)throw new Error('Abyssal C64 layer could not find core runtime')
 const game=api.getGame?.();if(!game?.scene||!game?.ctx)throw new Error('Abyssal C64 layer could not find canvas runtime')
@@ -285,10 +285,10 @@ function apparition(){
  if(ratio>.35||steps<8||steps%11!==0)return null
  const dir=(steps+scene.floor)%4
  if(scene.player.dir!==dir)return null
- const d=DIRS[dir],r=DIRS[(dir+1)%4],l=scene.layout
+ const d=DIRS[dir],l=scene.layout
  for(let z=1;z<=3;z++){const x=scene.player.x+d.x*z,y=scene.player.y+d.y*z;if(l.map[y]?.[x]!=='.')return null}
  const x=scene.player.x+d.x*3,y=scene.player.y+d.y*3
- if([l.exit,l.sanctuary,l.npc,...(l.altars||[]),...(l.setpieces||[])].some(p=>p&&p.x===x&&p.y===y))return null
+ if([l.exit,l.sanctuary,l.npc,mechanismPlan?.clue,mechanismPlan?.switch,...(l.altars||[]),...(l.setpieces||[])].some(p=>p&&p.x===x&&p.y===y))return null
  if(scene.enemies?.some(e=>!e.defeated&&e.x===x&&e.y===y)||scene.loot?.some(e=>!e.taken&&e.x===x&&e.y===y))return null
  return {kind:scene.floor===3?'mirror_stalker':'listener',x,y,phase:1}
 }
@@ -365,7 +365,7 @@ function ambientEcho(){
 const previousMove=scene.move?.bind(scene)
 if(previousMove)scene.move=function(sign){const old=this.steps;const result=previousMove(sign);if(this.steps!==old)ambientEcho();return result}
 scene.__c64Legacy=scene.draw.bind(scene);scene.draw=render;game.canvas.style.imageRendering='pixelated';game.canvas.style.background=C.black;document.body.classList.add('c64-mode');if(scene.mode!=='title'&&scene.layout)scene.draw()
-function stamp(){const b=document.getElementById('badge');if(b)b.textContent='DEFINITIVE GOTHIC · v2.3.0-r13';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'DEFINITIVE GOTHIC · v2.3.0-r13':'DEFINITIVE GOTHIC · v2.3.0-r13'}
+function stamp(){const b=document.getElementById('badge');if(b)b.textContent='DEFINITIVE GOTHIC · v2.3.0-r14';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'DEFINITIVE GOTHIC · v2.3.0-r14':'DEFINITIVE GOTHIC · v2.3.0-r14'}
 game.events.on('snapshot',stamp);setTimeout(stamp,0)
 // Bounded redraws for atmosphere, combat and short effects; no repeated UI snapshots.
 if(typeof window.requestAnimationFrame==='function'){
@@ -379,4 +379,4 @@ if(typeof window.requestAnimationFrame==='function'){
  }
  window.requestAnimationFrame(tick)
 }
-window.__abyssalV23={version:'2.3.0-r13',renderer:'gothic-advanced-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText,dressingPlan,environmentItems,spatialLight,vaultRib,apparition}
+window.__abyssalV23={version:'2.3.0-r14',renderer:'gothic-advanced-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText,dressingPlan,environmentItems,spatialLight,vaultRib,apparition}
