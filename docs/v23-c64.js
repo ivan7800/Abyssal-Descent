@@ -186,7 +186,7 @@ function landmark(depth,pal){
 function locationLabel(pal){
  const z=zoneAt(scene.player);if(!z)return
  px(4,11,Math.min(210,6*z[api.getLanguage?.()==='es'?6:5].length+8),10,C.black)
- c.fillStyle=pal[3];c.font='8px monospace';c.textBaseline='top';c.fillText(z[api.getLanguage?.()==='es'?6:5].toUpperCase(),7,12)
+ c.fillStyle='#e4c17e';c.font='8px monospace';c.textBaseline='top';c.fillText(z[api.getLanguage?.()==='es'?6:5].toUpperCase(),7,12)
 }
 function atDepth(depth){const d=DIRS[scene.player.dir],x=scene.player.x+d.x*depth,y=scene.player.y+d.y*depth;return{x,y}}
 // Sprites use the same camera transform as the walls, with per-column occlusion.
@@ -245,7 +245,16 @@ function drawWeapon(){
  if(progress>.25){for(let i=0;i<7;i++)px(Math.round(155+progress*18+i*4),Math.round(105-progress*30-i*3),3,2,i%2?C.white:C.yellow)}
  if(visualTime-hurtAt<140&&!scene.reducedMotion){px(0,22,2,168,C.red);px(318,22,2,168,C.red)}
 }
-function hud(pal){px(0,0,W,9,C.black);const name=String(scene.floorName||['','FORGOTTEN CELLS','CITY BELOW','DREAMING DEPTHS','GREAT ABYSS'][scene.floor]||'ABYSS').toUpperCase().slice(0,24);c.fillStyle=pal[3];c.font='8px monospace';c.textBaseline='top';c.fillText(`ACT ${scene.floor||1}  ${name}`,4,1);c.fillStyle=C.lgrey;c.fillText(`HP ${Math.max(0,scene.hp|0)}/${scene.maxHp|0}  SAN ${Math.max(0,scene.sanity|0)}/${scene.effectiveMaxSanity?.()??scene.baseMaxSanity??0}`,168,1);px(0,191,W,9,C.black);c.fillStyle=pal[3];c.fillText(passageText(),4,192)}
+function hud(pal){
+ const es=api.getLanguage?.()==='es'
+ const names=es?['','CELDAS OLVIDADAS','CIUDAD ENTERRADA','PROFUNDIDADES ONIRICAS','GRAN ABISMO']:['','FORGOTTEN CELLS','BURIED CITY','DREAMING DEPTHS','GREAT ABYSS']
+ const maxSan=typeof scene.maxSanity==='function'?scene.maxSanity():scene.baseMaxSanity??0
+ px(0,0,W,9,'#140e15');c.font='8px monospace';c.textBaseline='top'
+ c.fillStyle='#e4c17e';c.fillText((es?'ACTO ':'ACT ')+(scene.floor||1)+'  '+(names[scene.floor]||'ABYSS'),4,1)
+ c.fillStyle='#f1dbbb';c.fillText(`HP ${Math.max(0,scene.hp|0)}/${scene.maxHp|0}  SAN ${Math.max(0,scene.sanity|0)}/${maxSan}`,168,1)
+ px(0,191,W,9,'#140e15');c.fillStyle='#e4c17e';c.fillText(passageText(),4,192)
+}
+
 let visualLayout=null
 function render(emit=true){if(scene.mode==='title'||!scene.layout){deathEnemy=null;attackAt=hurtAt=deathAt=enemyAttackAt=-10000;visualLayout=null;scene.__c64Legacy?.();return}if(visualLayout!==scene.layout){deathEnemy=null;attackAt=hurtAt=deathAt=enemyAttackAt=-10000;visualLayout=scene.layout}const pal=ACT[scene.floor]||ACT[1];px(0,0,W,H,C.black);px(0,9,W,182,pal[0]);drawWorld(pal);drawCreatures();drawAtmosphere();drawWeapon();locationLabel(pal);hud(pal);screen.save();screen.imageSmoothingEnabled=false;screen.clearRect(0,0,800,500);screen.drawImage(low,0,0,800,500);screen.restore();scene.drawMinimap?.();scene.drawCompass?.();scene.drawCrosshair?.();scene.drawLocalSpecialMarker?.();scene.drawSetpieceAura?.();if(scene.hp<=0)scene.drawOverlay?.('LOST TO THE ABYSS','Load your save or begin another expedition');else if(scene.mode==='ending')scene.drawOverlay?.(scene.endingTitle,'The expedition is complete');else scene.clearOverlay?.();if(emit)scene.emit?.()}
 // Read-only visual event hook; combat rules and RNG are untouched.
