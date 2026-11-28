@@ -8,7 +8,7 @@
     "build": "node scripts/build-static.cjs",
     "preview": "node scripts/serve-static.cjs dist 4173",
     "typecheck": "tsc -b --pretty false",
-    "validate": "node scripts/validate.cjs && node scripts/campaign-architecture.cjs && npm run architecture-renderer && npm run architecture-puzzles",
+    "validate": "node scripts/validate.cjs && node scripts/campaign-architecture.cjs && npm run architecture-renderer && npm run architecture-puzzles && npm run architecture-runtime",
     "check": "npm run test && npm run v12-runtime && npm run static-check && npm run runtime-smoke && npm run v13-runtime && npm run v14-runtime && npm run button-matrix && npm run v23-renderer && npm run build",
     "balance": "node scripts/balance.cjs",
     "ui-regression": "node scripts/ui-regression.cjs",
@@ -31,7 +31,8 @@
     "v22-renderer": "node scripts/v22-renderer-regression.cjs",
     "v23-renderer": "node scripts/v23-renderer-regression.cjs",
     "architecture-renderer": "node scripts/architecture-renderer.cjs",
-    "architecture-puzzles": "node scripts/architecture-puzzles.cjs"
+    "architecture-puzzles": "node scripts/architecture-puzzles.cjs",
+    "architecture-runtime": "node scripts/architecture-runtime.cjs"
   },
   "dependencies": {
     "phaser": "3.90.0",

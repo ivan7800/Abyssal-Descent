@@ -34,3 +34,5 @@ The C64 renderer now shows named bilingual locations, distinct masonry, prison g
 ### Environmental mechanisms
 
 Each authored floor contains a clue and an optional interactable mechanism. Read the clue, then operate the corresponding switch. Floor IV also requires its existing three anchors. The mechanisms open real walkable routes or a concealed memory cache, with one-time loot. The first shortcut cannot bypass the Salt Warden. These puzzles are optional and do not replace the existing mandatory quest gates. State is stored in the existing v5 save's map, quest flags and loot. Older procedural saves do not acquire mismatched mechanisms.
+
+Regression coverage includes the real scene's clue/switch/save/load/reward methods using simulated storage, and every view of the four closed and opened maps (3,196 camera positions/orientations). A real browser visual playthrough remains necessary.
