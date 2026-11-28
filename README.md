@@ -64,3 +64,7 @@ Antique-gold/oxblood interface, ivory text, differentiated vitality/sanity/exper
 ### Definitive Gothic development — r13
 
 Adds a discovered-only parchment map with known objectives, a low-sanity warning (the existing minimap can still lie), actual weapon/charm equipment slots and stat comparisons, cached wall-aware light propagation, shallow pilaster reliefs on solid faces, guardian illustrations and low-health visual cues, and rare stereo ambient tones after movement. No new collisions, combat rules, save schema or RNG changes. Tests cover the 3,196 simulated camera views, 64 decorative anchors, four map states and a campaign route with combat fixtures. The label describes an art direction, not a certified final release; visual, audio, balance and real-browser QA remain pending.
+
+### Definitive Gothic development — r14
+
+Adds projected corridor vault ribs (decorative upper geometry), 14 creature-specific generated motion profiles, low-sanity peripheral apparitions, and modal input isolation. No combat stats or map collisions changed. The automated strategic player uses normal movement, combat, equipment, consumables, rest, save/load and ending actions; it knows the map and uses a deterministic policy, but never modifies health, damage, RNG or enemy stats. 60/60 runs reached and persisted a selected ending; 69,320 input actions; three distinct endings observed. This does not measure first-time player difficulty. Actual browser, device and audio QA still pending.

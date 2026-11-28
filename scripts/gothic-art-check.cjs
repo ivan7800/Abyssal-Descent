@@ -63,6 +63,17 @@ function verify(g,a,defs,install,assert){
   assert(field.size>0,'no light sources');
   for(const [key,energy] of field){const [x,y]=key.split(',').map(Number);assert(scene.layout.map[y]?.[x]==='.'&&energy>=1&&energy<=3,'light crosses solid wall')}
  }
+ let ribs=0,ghosts=0
+ for(let floor=1;floor<=4;floor++){
+  scene.floor=floor;scene.layout=g.generateDungeon('vaults',17,13,floor);scene.enemies=[];scene.loot=[];scene.questFlags=new Set();scene.sanity=4;scene.steps=11
+  for(let y=0;y<13;y++)for(let x=0;x<17;x++)if(scene.layout.map[y][x]==='.')for(let dir=0;dir<4;dir++){
+   scene.player={x,y,dir};scene.draw()
+   for(let col=0;col<320;col+=8){const wall=rt.traceRay(col+.5),rib=rt.vaultRib(col+.5,wall.dist);if(rib){assert(rib.z<wall.dist&&rib.top>=9&&rib.bottom<=73&&scene.layout.map[rib.y]?.[rib.x]==='.', 'vault occludes route');ribs++}}
+   const ghost=rt.apparition();if(ghost){assert(scene.layout.map[ghost.y]?.[ghost.x]==='.'&&Math.abs(ghost.x-x)+Math.abs(ghost.y-y)===3,'invalid apparition');scene.reducedMotion=true;assert(rt.apparition()===null,'reduced motion apparition');scene.reducedMotion=false;ghosts++}
+  }
+ }
+ assert(ribs>0&&ghosts>0,'new visual effects not exercised')
+ assert(Object.keys(atlas.motion).length===14,'individual creature profiles')
  let fights=0,weaponChecks=0,clock=1000;
  scene.floor=1;scene.layout=g.generateDungeon("battle",17,13,1);scene.player={x:1,y:1,dir:1};scene.draw();
  for(const id of a.WEAPON_IDS){scene.inventory=[{defId:id,instanceId:id}];scene.equippedWeaponId=id;fullBlits=[];scene.draw();assert(fullBlits.some(p=>p[0].width===64&&p[0].height===64),"equipped weapon missing "+id);weaponChecks++}
@@ -71,7 +82,7 @@ function verify(g,a,defs,install,assert){
  for(const id of Object.keys(defs.ITEM_DEFS))assert(a.itemIcon(id).includes("<rect"),"inventory icon "+id);
  for(const id of Object.keys(defs.ARCHETYPES))assert(a.portraitArt(id).includes('<svg'),'portrait '+id);
  assert(new Set([1,2,3,4].map(i=>a.chapterArt(i))).size===4,'chapter illustrations');
- return {views,maxOps,fights,weaponChecks,dressingCount,wallCount,floorCount,collisionChecks,textureVariants:textures,animations:Object.values(atlas.animations).flat().length,props:Object.keys(atlas.props).length,invalid};
+ return {views,maxOps,fights,weaponChecks,ribs,ghosts,dressingCount,wallCount,floorCount,collisionChecks,textureVariants:textures,animations:Object.values(atlas.animations).flat().length,props:Object.keys(atlas.props).length,invalid};
 }
 ;(async()=>{
  const base=path.resolve(__dirname,'../docs'),load=p=>import(pathToFileURL(path.join(base,p)).href)
