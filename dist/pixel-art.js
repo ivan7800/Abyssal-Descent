@@ -197,7 +197,7 @@ export function makePixelArt(make){
  for(const [id,pattern] of Object.entries(PROP_ART))props[id]=indexedSprite(make,pattern,PROP_COLORS[id],2)
  for(const id of WEAPON_IDS)weapons[id]=makeWeapon(make,id)
  for(let i=0;i<3;i++)torches.push(makeFlame(make,i))
- return{sprites,animations,props,weapons,torches,wall(floor,kind,shade){const m=materialFor(kind),k=floor+':'+m+':'+shade;if(!walls.has(k))walls.set(k,texture(make,floor,m,shade));return walls.get(k)}}
+ return{sprites,animations,props,weapons,torches,motion:CREATURE_MOTION,wall(floor,kind,shade){const m=materialFor(kind),k=floor+':'+m+':'+shade;if(!walls.has(k))walls.set(k,texture(make,floor,m,shade));return walls.get(k)}}
 }
 // Expanded original boss silhouettes and small decorative sprites.
 export const BOSS_ART={
@@ -309,8 +309,15 @@ function paintBestiary(make,id,palette,frame){
  // Rasterize scanline spans, not antialiased canvas paths.
  for(let layer=0;layer<layers.length;layer++){
   const {tone,points}=layers[layer]
-  const bend=frame===2?3:frame===3?-5:0
-  const v=points.map(([x,y])=>[(x+bend*(1-y/120))*sx,(frame===5?15+y*.86:y+(frame===1&&y<70?1:0))*sy])
+  const profile=CREATURE_MOTION[id],bend=frame===2?profile[3]:frame===3?profile[4]:0
+  const v=points.map(([x,y])=>{
+   let dx=x+bend*(1-y/120),dy=frame===5?15+y*.86:y+(frame===1&&y<70?Math.max(1,profile[2]):0)
+   if(id==='moth'&&(frame===1||frame===3)){dx=50+(dx-50)*(frame===3?1.10:.86);dy+=Math.abs(x-50)*.09}
+   if(id==='abyss_heart'&&(frame===1||frame===3)){dx=50+(dx-50)*(frame===3?1.08:.94);dy=68+(dy-68)*(frame===3?1.07:.95)}
+   if(id==='choir'&&frame===3&&y<60)dx+=x<50?-3:3
+   if(id==='bell_devourer'&&frame===3&&y>55&&y<85)dy+=4
+   return [dx*sx,dy*sy]
+  })
   const top=Math.max(0,Math.floor(Math.min(...v.map(p=>p[1])))),bottom=Math.min(h-1,Math.ceil(Math.max(...v.map(p=>p[1]))))
   for(let y=top;y<=bottom;y++){
    const intersections=[]
@@ -338,3 +345,5 @@ export function portraitArt(id){const body=PORTRAIT_ART[id];return body?'<svg cl
 export function chapterArt(floor){const body=SCENE_ART[floor];return body?'<svg class="gothic-chapter-art" aria-hidden="true" viewBox="0 0 320 200" shape-rendering="crispEdges"><rect width="320" height="200" fill="#16121d"/>'+body+'</svg>':''}
 
 export function guardianArt(floor){const id=['','salt_knight','choir','abyss_heart','void_saint'][floor],paths=BESTIARY[id],palette=CREATURE_PALETTES[id];if(!paths||!palette)return chapterArt(floor);const body=paths.map(p=>{const [tone,...points]=p.split(' ');return '<polygon fill="'+palette[+tone]+'" points="'+points.join(' ')+'"/>'}).join('');return '<svg class="gothic-chapter-art guardian-art" aria-hidden="true" viewBox="0 0 160 120" shape-rendering="crispEdges"><rect width="160" height="120" fill="#1c141f"/><path d="M8 120V37L80 3 152 37V120H142V42L80 15 18 42V120Z" fill="#96714b"/><g transform="translate(30 0)">'+body+'</g></svg>'}
+
+export const CREATURE_MOTION={"listener":[1.08,0.9,2,5,-7],"leech":[0.78,1.25,1,8,-12],"warden":[1,1.05,0,2,-3],"bent":[1.16,0.86,2,7,-9],"moth":[0.9,1.3,4,1,-2],"pilgrim":[1.04,1.03,1,2,-5],"oracle":[0.96,1.12,0,0,-2],"husk":[1.14,1,3,8,-10],"mirror_stalker":[1.06,0.98,2,-5,7],"bell_devourer":[0.91,1.14,1,1,-2],"salt_knight":[1.04,1.08,0,3,-4],"choir":[0.96,1.14,1,2,-2],"abyss_heart":[0.86,1.22,0,1,-1],"void_saint":[1.11,0.92,3,4,-5]}

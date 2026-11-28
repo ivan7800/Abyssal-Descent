@@ -134,6 +134,27 @@ function spatialLight(){
  }
  return lightField
 }
+// Project the upper cross-section of real corridor bays. Ribs occupy only headroom;
+// the movement grid and the wall-depth buffer remain authoritative.
+function vaultRib(column,wallDistance){
+ const d=DIRS[scene.player.dir],r=DIRS[(scene.player.dir+1)%4]
+ const lateral=(column+.5-W/2)/(W/2)*1.18,ox=scene.player.x+.5,oy=scene.player.y+.5
+ const l=scene.layout
+ for(let k=1;k<=3;k++){
+  const z=k-.5
+  if(z>=wallDistance)break
+  const wx=ox+d.x*(z+.001)+r.x*lateral*z,wy=oy+d.y*(z+.001)+r.y*lateral*z
+  const x=Math.floor(wx),y=Math.floor(wy)
+  if(l.map[y]?.[x]!=='.'||l.map[y-d.y]?.[x-d.x]!=='.')continue
+  if(l.map[y+r.y]?.[x+r.x]!=='#'||l.map[y-r.y]?.[x-r.x]!=='#')continue
+  const u=d.x?wy-y:wx-x
+  const rise=Math.sqrt(Math.max(0,1-(2*u-1)**2)),inner=.36+.13*rise
+  const top=Math.round(100-59/z),bottom=Math.round(100-118*inner/z)
+  if(bottom<=9||top>=73)continue
+  return {x,y,z,top:Math.max(9,top),bottom:Math.min(73,bottom)}
+ }
+ return null
+}
 function drawWorld(pal){
  const theme=THEMES[scene.floor]||THEMES[1]
  px(0,9,W,91,theme.ceiling);px(0,100,W,91,theme.floor[0])
@@ -178,6 +199,8 @@ function drawWorld(pal){
    if(hit.u<.02||hit.u>.98)px(x,top,2,height,theme.wall[0])
   }
   drawWallMount(hit,x,dist,plan)
+  const rib=vaultRib(x+.5,dist)
+  if(rib&&rib.bottom>rib.top){const energy=lights.get(rib.x+','+rib.y)||0;px(x,rib.top,2,rib.bottom-rib.top,theme.wall[energy?2:1]);px(x,rib.bottom-1,2,1,theme.wall[energy?4:2])}
  }
 }
 function passageText(){
@@ -222,8 +245,9 @@ function drawCreature(enemy,active=false){
  const depth=active?.74:dx*d.x+dy*d.y,side=active?0:dx*r.x+dy*r.y
  if(depth<=0||depth>8)return
  const center=160+side/depth*135.6
- const h=Math.min(active?(enemy.boss?152:122):155,Math.max(3,(enemy.boss?132:92)/depth))*(frame===3?1.06:frame===5?.86:1)
- const w=h*sprite.width/sprite.height,ground=active?181+(scene.reducedMotion?0:frame*2):Math.min(184,100+59/depth)
+ const motion=art.motion?.[enemy.kind]||[1,1,1]
+ const h=Math.min(active?(enemy.boss?152:122):155,Math.max(3,(enemy.boss?132:92)/depth))*(frame===3?motion[0]:frame===5?.86:1)
+ const w=h*sprite.width/sprite.height*(frame===3?motion[1]:1),ground=active?181+(scene.reducedMotion?0:frame%2*motion[2]):Math.min(184,100+59/depth)
  const left=Math.floor(center-w/2),top=Math.floor(ground-h),width=Math.max(1,Math.ceil(w)),height=Math.max(1,Math.ceil(h))
  if(left>=W||left+width<=0)return
  if(active){
@@ -253,7 +277,25 @@ function drawCreatures(){
  for(const entry of visible){if(entry.enemy)drawCreature(entry.p);else drawProp(entry.p)}
  if(active)drawCreature(active,true);else if(deathEnemy&&deathEnemy.floor===scene.floor&&visualTime-deathAt<360&&!scene.reducedMotion)drawCreature(deathEnemy,true)
 }
+// A peripheral apparition is visual only. It never becomes an entity, blocks a route,
+ // reveals an unexplored tile on the map, or consumes a gameplay random number.
+function apparition(){
+ if(scene.reducedMotion||scene.mode!=='playing'||scene.hp<=0||scene.activeEnemy?.())return null
+ const steps=scene.steps||0,ratio=scene.sanity/Math.max(1,scene.maxSanity?.()||scene.baseMaxSanity||1)
+ if(ratio>.35||steps<8||steps%11!==0)return null
+ const dir=(steps+scene.floor)%4
+ if(scene.player.dir!==dir)return null
+ const d=DIRS[dir],r=DIRS[(dir+1)%4],l=scene.layout
+ for(let z=1;z<=3;z++){const x=scene.player.x+d.x*z,y=scene.player.y+d.y*z;if(l.map[y]?.[x]!=='.')return null}
+ const x=scene.player.x+d.x*3,y=scene.player.y+d.y*3
+ if([l.exit,l.sanctuary,l.npc,...(l.altars||[]),...(l.setpieces||[])].some(p=>p&&p.x===x&&p.y===y))return null
+ if(scene.enemies?.some(e=>!e.defeated&&e.x===x&&e.y===y)||scene.loot?.some(e=>!e.taken&&e.x===x&&e.y===y))return null
+ return {kind:scene.floor===3?'mirror_stalker':'listener',x,y,phase:1}
+}
 function drawAtmosphere(){
+ const ghost=apparition()
+ if(ghost&&animationFrame%6<2){c.save();c.globalAlpha=.26;drawCreature(ghost);c.restore()}
+
  const theme=THEMES[scene.floor]||THEMES[1],frame=scene.reducedMotion?0:animationFrame
  // Few subtle, bounded particles; no opaque fog covering routes.
  for(let i=0;i<13;i++){
@@ -337,4 +379,4 @@ if(typeof window.requestAnimationFrame==='function'){
  }
  window.requestAnimationFrame(tick)
 }
-window.__abyssalV23={version:'2.3.0-r13',renderer:'gothic-advanced-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText,dressingPlan,environmentItems,spatialLight}
+window.__abyssalV23={version:'2.3.0-r13',renderer:'gothic-advanced-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText,dressingPlan,environmentItems,spatialLight,vaultRib,apparition}
