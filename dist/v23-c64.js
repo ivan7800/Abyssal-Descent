@@ -116,13 +116,31 @@ function environmentItems(){
  }
  return items
 }
+// Light travels along open tiles, not through stone. Cached per layout identity.
+let lightLayout=null,lightField=new Map()
+function spatialLight(){
+ if(lightLayout===scene.layout)return lightField
+ lightLayout=scene.layout;lightField=new Map()
+ const l=scene.layout
+ const sources=[...dressingPlan().lights,...(l.altars||[]),l.sanctuary].filter(Boolean)
+ for(const p of sources){
+  const queue=[{x:p.x,y:p.y,energy:3}],visited=new Set()
+  for(let i=0;i<queue.length;i++){
+   const q=queue[i],key=q.x+','+q.y
+   if(visited.has(key)||l.map[q.y]?.[q.x]!=='.'||q.energy<1)continue
+   visited.add(key);lightField.set(key,Math.max(lightField.get(key)||0,q.energy))
+   for(const d of DIRS)queue.push({x:q.x+d.x,y:q.y+d.y,energy:q.energy-1})
+  }
+ }
+ return lightField
+}
 function drawWorld(pal){
  const theme=THEMES[scene.floor]||THEMES[1]
  px(0,9,W,91,theme.ceiling);px(0,100,W,91,theme.floor[0])
  // Perspective tiles sample world coordinates; paving follows movement and turns.
  const d=DIRS[scene.player.dir],r=DIRS[(scene.player.dir+1)%4]
  const ox=scene.player.x+.5,oy=scene.player.y+.5
- const plan=dressingPlan(),lights=plan.lights
+ const plan=dressingPlan(),lights=spatialLight()
  for(let y=106;y<191;y+=4){
   const z=59/(y-100),step=2*z*1.18/W
   for(let x=0;x<W;){
@@ -133,8 +151,8 @@ function drawWorld(pal){
    const tile=(Math.floor(wx)+Math.floor(wy))&1,room=zoneAt({x:Math.floor(wx),y:Math.floor(wy)})?.[4]||'entry'
    const ornament=['shrine','ritual','boss','observatory','plaza'].includes(room)
    const fx=wx-Math.floor(wx),fy=wy-Math.floor(wy),inlay=ornament&&Math.abs(Math.abs(fx-.5)+Math.abs(fy-.5)-.31)<.075
-   const wet=room==='shore'||room==='well'
-   px(x,y,span,4,inlay?theme.wall[3]:wet&&tile?theme.wall[1]:theme.floor[1+tile])
+   const wet=room==='shore'||room==='well',energy=lights.get(Math.floor(wx)+','+Math.floor(wy))||0
+   px(x,y,span,4,inlay?theme.wall[energy?3:2]:wet&&tile?theme.wall[energy?2:1]:theme.floor[energy?1+tile:tile])
    if(span>3)px(x,y,1,4,theme.floor[0])
    // Mirrored projection for masonry courses overhead. The walls occlude these strips.
    const cy=196-y,beam=Math.floor((d.x?wx:wy)*2)%4===0
@@ -148,11 +166,17 @@ function drawWorld(pal){
   wallDepth[x]=wallDepth[x+1]=dist
   const kind=zoneAt(hit.near)?.[4]||'entry'
   const front=hit.axis===(d.x!==0?0:1)
-  const lit=lights.some(p=>Math.abs(p.x-hit.near.x)+Math.abs(p.y-hit.near.y)<=1)
+  const energy=lights.get(hit.near.x+','+hit.near.y)||0,lit=energy>=2
   const shade=Math.max(0,Math.min(2,(dist>2.7?1:0)+(dist>5.2||!front?1:0)-(lit&&dist<5?(scene.reducedMotion||animationFrame%3!==2?1:0):0)))
   const tex=art.wall(scene.floor,kind,shade)
   const top=Math.floor(100-h/2),height=Math.max(1,Math.ceil(h)),u=Math.min(tex.width-1,Math.floor(hit.u*tex.width))
   c.drawImage(tex,u,0,1,tex.height,x,top,2,height)
+  // Shallow architectural pilasters on existing solid faces; never cover a passage.
+  if(['boss','shrine','ritual','plaza','guard','crypt'].includes(kind)&&(hit.u<.065||hit.u>.935)){
+   const col=theme.wall[shade===0?3:2]
+   px(x,top,2,height,col)
+   if(hit.u<.02||hit.u>.98)px(x,top,2,height,theme.wall[0])
+  }
   drawWallMount(hit,x,dist,plan)
  }
 }
@@ -197,12 +221,18 @@ function drawCreature(enemy,active=false){
  const dx=enemy.x-scene.player.x,dy=enemy.y-scene.player.y
  const depth=active?.74:dx*d.x+dy*d.y,side=active?0:dx*r.x+dy*r.y
  if(depth<=0||depth>8)return
- const center=160+(side/depth)/1.18*160
+ const center=160+side/depth*135.6
  const h=Math.min(active?(enemy.boss?152:122):155,Math.max(3,(enemy.boss?132:92)/depth))*(frame===3?1.06:frame===5?.86:1)
  const w=h*sprite.width/sprite.height,ground=active?181+(scene.reducedMotion?0:frame*2):Math.min(184,100+59/depth)
  const left=Math.floor(center-w/2),top=Math.floor(ground-h),width=Math.max(1,Math.ceil(w)),height=Math.max(1,Math.ceil(h))
  if(left>=W||left+width<=0)return
- if(active){c.drawImage(sprite,left,top,width,height);return}
+ if(active){
+  // Grounded shadow and a restrained injury cue; no opaque full-screen overlay.
+  if(enemy.boss)px(Math.max(0,left-8),Math.min(187,ground-2),Math.min(W-left,width+16),3,'#21131e')
+  c.drawImage(sprite,left,top,width,height)
+  if(Number.isFinite(enemy.maxHp)&&enemy.hp>0&&enemy.hp/enemy.maxHp<.35){px(151,Math.min(184,ground-3),2,2,'#a35457');px(163,Math.min(185,ground-1),2,1,'#733b46')}
+  return
+ }
  for(let x=Math.max(0,left);x<Math.min(W,left+width);x+=2){
   if(wallDepth[x]+.01<depth)continue
   const u=Math.min(sprite.width-1,Math.floor((x-left)*sprite.width/width))
@@ -256,7 +286,7 @@ function hud(pal){
 }
 
 let visualLayout=null
-function render(emit=true){if(scene.mode==='title'||!scene.layout){deathEnemy=null;attackAt=hurtAt=deathAt=enemyAttackAt=-10000;visualLayout=null;scene.__c64Legacy?.();return}if(visualLayout!==scene.layout){deathEnemy=null;attackAt=hurtAt=deathAt=enemyAttackAt=-10000;visualLayout=scene.layout}const pal=ACT[scene.floor]||ACT[1];px(0,0,W,H,C.black);px(0,9,W,182,pal[0]);drawWorld(pal);drawCreatures();drawAtmosphere();drawWeapon();locationLabel(pal);hud(pal);screen.save();screen.imageSmoothingEnabled=false;screen.clearRect(0,0,800,500);screen.drawImage(low,0,0,800,500);screen.restore();scene.drawMinimap?.();scene.drawCompass?.();scene.drawCrosshair?.();scene.drawLocalSpecialMarker?.();scene.drawSetpieceAura?.();if(scene.hp<=0)scene.drawOverlay?.('LOST TO THE ABYSS','Load your save or begin another expedition');else if(scene.mode==='ending')scene.drawOverlay?.(scene.endingTitle,'The expedition is complete');else scene.clearOverlay?.();if(emit)scene.emit?.()}
+function render(emit=true){if(scene.mode==='title'||!scene.layout){deathEnemy=null;attackAt=hurtAt=deathAt=enemyAttackAt=-10000;visualLayout=null;if(scene.compass&&!scene.compass.visible)scene.compass.setVisible(true);scene.__c64Legacy?.();return}if(visualLayout!==scene.layout){deathEnemy=null;attackAt=hurtAt=deathAt=enemyAttackAt=-10000;visualLayout=scene.layout}const pal=ACT[scene.floor]||ACT[1];px(0,0,W,H,C.black);px(0,9,W,182,pal[0]);drawWorld(pal);drawCreatures();drawAtmosphere();drawWeapon();locationLabel(pal);hud(pal);screen.save();screen.imageSmoothingEnabled=false;screen.clearRect(0,0,800,500);screen.drawImage(low,0,0,800,500);screen.restore();scene.drawMinimap?.();if(scene.compass?.visible)scene.compass.setVisible(false);scene.drawCrosshair?.();scene.drawLocalSpecialMarker?.();scene.drawSetpieceAura?.();if(scene.hp<=0)scene.drawOverlay?.('LOST TO THE ABYSS','Load your save or begin another expedition');else if(scene.mode==='ending')scene.drawOverlay?.(scene.endingTitle,'The expedition is complete');else scene.clearOverlay?.();if(emit)scene.emit?.()}
 // Read-only visual event hook; combat rules and RNG are untouched.
 const previousFeel=scene.gameFeel?.bind(scene)
 if(previousFeel)scene.gameFeel=function(kind){
@@ -287,4 +317,4 @@ if(typeof window.requestAnimationFrame==='function'){
  }
  window.requestAnimationFrame(tick)
 }
-window.__abyssalV23={version:'2.3.0-r12',renderer:'gothic-advanced-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText,dressingPlan,environmentItems}
+window.__abyssalV23={version:'2.3.0-r12',renderer:'gothic-advanced-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText,dressingPlan,environmentItems,spatialLight}
