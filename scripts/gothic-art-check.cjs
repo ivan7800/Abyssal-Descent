@@ -9,6 +9,7 @@ function verify(g,a,defs,install,assert){
  let n=0;const doc={hidden:false,createElement:()=>++n===1?{getContext:()=>ctx}:atlasSurface(),body:{classList:{add(){}}},getElementById:()=>null,querySelector:()=>null};
  install(win,doc);
  const rt=win.__abyssalV23;
+ scene.sanity=23;scene.baseMaxSanity=21;scene.maxSanity=()=>23;labels=[];scene.draw();assert(labels.some(t=>t.includes("SAN 23/23")),"HUD effective sanity");assert(labels.some(t=>t.startsWith("ACTO 1")),"localized HUD");
  let views=0,maxOps=0;
  for(let floor=1;floor<=4;floor++){scene.floor=floor;const l=g.generateDungeon("r9",17,13,floor),p=g.architecturePlan(l,floor);for(const opened of [false,true]){scene.layout=opened?{...l,map:g.architectureAction(l,floor,new Set(["architecture-clue-"+floor,...p.need]),p.switch).map}:l;for(let y=0;y<13;y++)for(let x=0;x<17;x++)if(scene.layout.map[y][x]===".")for(let dir=0;dir<4;dir++){scene.player={x,y,dir};ops=0;labels=[];fullBlits=[];scene.draw();assert((rt.traceRay(159.5).dist>.50001)===(scene.relativeCell(0,1)==="."),"ray mismatch");assert(labels.some(t=>t.startsWith("PASOS: ")), "navigation indicator");views++;maxOps=Math.max(maxOps,ops)}}}
  assert(views===3196,"view count");assert(maxOps<1400,"operation limit");

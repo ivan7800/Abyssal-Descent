@@ -56,3 +56,7 @@ Fourteen individually authored native-resolution raster illustrations (76×104 r
 ### Architectural dressing — r11
 
 64 deliberately placed permanent-wall anchors (15/17/15/17 per act). Wall fixtures use the exact ray-hit face, not a billboard; side furniture respects its wall-side footprint and is suppressed when an enemy or loot occupies its tile. Interactable positions remain unchanged. Removes camera-relative boss furnishings; objects and creatures share a depth-sorted pass with wall occlusion. Checks include open and closed secret doors, all 3,196 camera views, anchor footprints, reserved cells and occupied-cell suppression. Visual composition still requires real-browser review.
+
+### Golden Gothic — r12
+
+Antique-gold/oxblood interface, ivory text, differentiated vitality/sanity/experience meters, class portrait in the character panel, themed codex/options/daily/achievements dialogs and more legible responsive controls. The dungeon artwork, geometry, mechanics and save data remain unchanged. Corrects the viewport sanity denominator to use the engine's maxSanity() including equipment, and localizes the act heading. Main palette pairs are checked for text contrast; real browser visual and responsive testing is still required.
