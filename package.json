@@ -40,7 +40,8 @@
     "expedition-check": "node scripts/expedition-check.cjs",
     "campaign-real": "node scripts/campaign-real.cjs",
     "save-recovery": "node scripts/save-recovery.cjs",
-    "release-check": "npm run static-check && npm run release-cache-check && npm run gothic-art-check && npm run expedition-check && npm run campaign-real && npm run save-recovery"
+    "release-check": "npm run static-check && npm run release-cache-check && npm run gothic-art-check && npm run expedition-check && npm run campaign-real && npm run save-recovery && npm run audio-lifecycle",
+    "audio-lifecycle": "node scripts/audio-lifecycle.cjs"
   },
   "dependencies": {
     "phaser": "3.90.0",

@@ -74,3 +74,7 @@ Adds projected corridor vault ribs (decorative upper geometry), 14 creature-spec
 Preserves the original local checkpoint if parsing, validation or presentation fails; applies semantic checks to local and imported saves; checkpoints the final decision before choosing an ending. A deterministic strategic player reached all five endings across 73 successful expeditions (85,605 actions), with 5 selected high-sanity seeds and 8 secret-ending routes. This is not a human difficulty assessment. Added save-recovery and Chromium smoke scripts; browser QA is not yet verified.
 
 Run `npm run release-check` for the focused static/engine suite.
+
+### Release polish — r16
+
+Feature freeze: no campaign, art or balance changes. Immediately mute and release transient audio nodes, close audio context on shutdown, avoid unchanged text-layer redraws, refresh localized HUD even with reduced motion. Added audio lifecycle checks and stronger Chromium assertions. The previous r15 Release QA and Pages deployment both succeeded. The r16 browser workflow must pass before declaring the new revision verified. Prior npm installation reported one high-severity advisory; collect audit details separately, rather than applying an unreviewed force upgrade.
