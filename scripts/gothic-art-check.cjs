@@ -1,0 +1,39 @@
+const assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url')
+function verify(g,a,defs,install,assert){
+ const atlasSurface=()=>{const can={};let hash=2166136261;const c={fillStyle:"",fillRect(x,y,w,h){assert([x,y,w,h].every(Number.isFinite),"asset coordinates");const s=[x,y,w,h,this.fillStyle].join(":");for(let i=0;i<s.length;i++)hash=Math.imul(hash^s.charCodeAt(i),16777619)},createImageData(w,h){return{data:new Uint8ClampedArray(w*h*4)}},putImageData(im){can.pixels=im.data}};can.getContext=()=>c;Object.defineProperty(can,"hash",{get:()=>hash>>>0});return can};
+ let ops=0,invalid=0,labels=[],raf,blits=0,emits=0,fullBlits=[];
+ const ctx=new Proxy({fillText(t){labels.push(t);ops++},drawImage(...p){ops++;blits++;if(!p[0]||p.slice(1).some(v=>typeof v==="number"&&!Number.isFinite(v)))invalid++;if(p.length===5)fullBlits.push(p)}},{get(o,k){if(k in o)return o[k];return(...p)=>{ops++;if(p.some(v=>typeof v==="number"&&!Number.isFinite(v)))invalid++}},set(o,k,v){o[k]=v;return true}});
+ const dirs=[[0,-1],[1,0],[0,1],[-1,0]];
+ const scene={mode:"playing",floor:1,layout:g.generateDungeon("r9",17,13,1),player:{x:1,y:1,dir:1},enemies:[],loot:[],hp:20,maxHp:20,sanity:20,baseMaxSanity:20,inventory:[],draw(){},emit(){emits++},gameFeel(){},defeatEnemy(e){e.defeated=true;this.enemies=[]},relativeCell(side,forward){const [dx,dy]=dirs[this.player.dir],[rx,ry]=dirs[(this.player.dir+1)%4];return this.layout.map[this.player.y+dy*forward+ry*side]?.[this.player.x+dx*forward+rx*side]??"#"}};
+ const win={__abyssal:{getGame:()=>({scene,ctx,canvas:{style:{}},events:{on(){}}}),getLanguage:()=>"es"},requestAnimationFrame:fn=>{raf=fn}};
+ let n=0;const doc={hidden:false,createElement:()=>++n===1?{getContext:()=>ctx}:atlasSurface(),body:{classList:{add(){}}},getElementById:()=>null,querySelector:()=>null};
+ install(win,doc);
+ const rt=win.__abyssalV23;
+ let views=0,maxOps=0;
+ for(let floor=1;floor<=4;floor++){scene.floor=floor;const l=g.generateDungeon("r9",17,13,floor),p=g.architecturePlan(l,floor);for(const opened of [false,true]){scene.layout=opened?{...l,map:g.architectureAction(l,floor,new Set(["architecture-clue-"+floor,...p.need]),p.switch).map}:l;for(let y=0;y<13;y++)for(let x=0;x<17;x++)if(scene.layout.map[y][x]===".")for(let dir=0;dir<4;dir++){scene.player={x,y,dir};ops=0;labels=[];fullBlits=[];scene.draw();assert((rt.traceRay(159.5).dist>.50001)===(scene.relativeCell(0,1)==="."),"ray mismatch");assert(labels.some(t=>t.startsWith("PASOS: ")), "navigation indicator");views++;maxOps=Math.max(maxOps,ops)}}}
+ assert(views===3196,"view count");assert(maxOps<1400,"operation limit");
+ const atlas=a.makePixelArt(atlasSurface);
+ assert(Object.keys(atlas.props).length===25,"prop count");
+ assert(Object.keys(atlas.weapons).length===10,"weapon count");
+ assert(new Set(Object.values(atlas.weapons).map(s=>s.hash)).size===10,"distinct weapons");
+ assert(new Set(atlas.torches.map(s=>s.hash)).size===3,"torch frames");
+ for(const [id,frames] of Object.entries(atlas.animations)){assert(frames.length===6,"frames "+id);assert(new Set(frames.map(s=>s.hash)).size===6,"frame differentiation "+id);assert(frames[0].width>=(a.BOSS_ART[id]?100:51),"sprite resolution")}
+ let textures=0;const variants=new Set();
+ for(let floor=1;floor<=4;floor++)for(const k of ["entry","cells","crypt","market","plaza","mirror","ritual","shore","boss"])for(let shade=0;shade<3;shade++){const t=atlas.wall(floor,k,shade);assert(t.width===128&&t.height===128,"texture dimensions");assert(t===atlas.wall(floor,k,shade),"cache reuse");assert(t.pixels?.length===128*128*4,"texture image data");variants.add(t);textures++}
+ assert(variants.size===108,"texture count");
+ let fights=0,weaponChecks=0,clock=1000;
+ scene.floor=1;scene.layout=g.generateDungeon("battle",17,13,1);scene.player={x:1,y:1,dir:1};scene.draw();
+ for(const id of a.WEAPON_IDS){scene.inventory=[{defId:id,instanceId:id}];scene.equippedWeaponId=id;fullBlits=[];scene.draw();assert(fullBlits.some(p=>p[0].width===64&&p[0].height===64),"equipped weapon missing "+id);weaponChecks++}
+ for(const [kind,e] of Object.entries(defs.ENEMY_DEFS)){scene.enemies=[{kind,boss:!!e.boss,x:1,y:1,hp:10,phase:1}];scene.activeEnemy=()=>scene.enemies[0];scene.draw();clock+=500;raf(clock);scene.gameFeel("attack");scene.gameFeel("hurt");fullBlits=[];const oldEmits=emits;raf(clock+80);assert(fullBlits.some(p=>p[0].width===64&&p[1]<242),"attack animation");raf(clock+200);assert(emits===oldEmits,"animation emitted snapshot");scene.defeatEnemy(scene.enemies[0]);raf(clock+280);assert(fullBlits.length>0,"death effect");fights++}
+ scene.reducedMotion=true;let before=blits;raf(clock+1000);assert(before===blits,"reduced motion");scene.reducedMotion=false;doc.hidden=true;raf(clock+2000);assert(before===blits,"hidden tab redraw");assert(!invalid,"invalid render arguments");
+ for(const id of Object.keys(defs.ITEM_DEFS))assert(a.itemIcon(id).includes("<rect"),"inventory icon "+id);
+ return {views,maxOps,fights,weaponChecks,textureVariants:textures,animations:Object.values(atlas.animations).flat().length,props:Object.keys(atlas.props).length,invalid};
+}
+;(async()=>{
+ const base=path.resolve(__dirname,'../docs'),load=p=>import(pathToFileURL(path.join(base,p)).href)
+ const g=await load('game/generator.js'),a=await load('pixel-art.js'),defs=await load('game/content.js')
+ // The renderer is synchronous after its imports; install an explicit test browser.
+ const source=require('node:fs').readFileSync(path.join(base,'v23-c64.js'),'utf8').replace(/^import.*\n/gm,'')
+ const result=verify(g,a,defs,(win,doc)=>new Function('architecturePlan','makePixelArt','THEMES','window','document','setTimeout',source)(g.architecturePlan,a.makePixelArt,a.THEMES,win,doc,()=>{}),assert)
+ console.log('Gothic art checks:',result)
+})().catch(e=>{console.error(e);process.exit(1)})

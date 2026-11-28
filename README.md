@@ -4,7 +4,7 @@ Abyssal Descent is an original open-source cosmic-horror grid dungeon crawler fo
 
 ## Current release
 
-**v2.3.0 — C64 Edition**
+**v2.3.0-r9 — Gothic Edition**
 
 This release replaces the stacked cinematic renderer chain with one lightweight 320×200 C64-style renderer scaled pixel-perfect to the game viewport. It keeps the existing campaign, classes, combat, saves, Codex, Daily Descent, achievements, bilingual UI and offline/PWA support.
 
@@ -44,3 +44,7 @@ Four muted horror palettes, 14 original 17×20 indexed creature silhouettes, nin
 ### Gothic Pixel Art — r8
 
 Four expanded original boss silhouettes (50×60 indexed pixels), refined regular enemies (34×40), 28 combat animation frames, 17 prop types, 44 deliberately placed room furnishings, distinct boss-wall reliefs, localized light levels and illustrated inventory entries. Combat-only idle animation is capped at 5 Hz, paused when hidden and disabled by reduced motion. Four act-specific three-voice synthesized ambient chords use the existing audio controls. The map, collision grid and save schema are unchanged. These are programmatically authored pixel assets, not hand-painted production-grade artwork. Simulated rendering checks cover 3,196 camera views and all 14 enemies; real-browser visual/audio quality and balance still require playtesting.
+
+### Gothic Edition — r9
+
+Original programmatic 16-bit-inspired art within the established 320×200 framebuffer: 128×128 wall textures, perspective ceiling masonry, room-specific paving, 14 refined creatures with six generated poses each (84 total), 10 first-person weapon assets, animated torch light, 25 prop types and 74 authored placements, sparse act-specific particles, a new title illustration, brass UI framing and illustrated stage panels. Existing three-voice act ambience remains. All effects respect reduced motion and stop rendering when the tab is hidden; the movement grid and v5 save schema are unchanged. Automated checks cover all 3,196 closed/open map camera views and 14 combat sprite types, 10 equipment selections, and a full campaign route using combat fixtures. Programmatically refined poses are not hand-drawn bespoke animations. Real browser visual/audio playtesting and performance measurements remain necessary.
