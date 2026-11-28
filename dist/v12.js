@@ -1,6 +1,6 @@
-import { ENEMY_DEFS, FLOOR_DATA, ITEM_DEFS, SETPIECE_TEXT } from './game/content.js?v=2.3.0-r17'
-import { getLanguage, localizeEnemy, localizeFloor, localizeItem, translateText } from './i18n.js?v=2.3.0-r17'
-import { CODEX_KEY, ENDING_TITLES, SAVE_KEY, loadCodex, makeExportBundle, parseImport, safeGet, safeRemove, safeSet, saveCodex, updateCodexFromSnapshot } from './meta.js?v=2.3.0-r17'
+import { ENEMY_DEFS, FLOOR_DATA, ITEM_DEFS, SETPIECE_TEXT } from './game/content.js?v=2.3.0-r18'
+import { getLanguage, localizeEnemy, localizeFloor, localizeItem, translateText } from './i18n.js?v=2.3.0-r18'
+import { CODEX_KEY, ENDING_TITLES, SAVE_KEY, loadCodex, makeExportBundle, parseImport, safeGet, safeRemove, safeSet, saveCodex, updateCodexFromSnapshot } from './meta.js?v=2.3.0-r18'
 
 let api=window.__abyssal
 if(!api)api=await new Promise((resolve,reject)=>{let tries=0;const poll=()=>{if(window.__abyssal)return resolve(window.__abyssal);if(++tries>200)return reject(new Error('Abyssal v1.2 layer could not find the core runtime'));setTimeout(poll,5)};poll()})
@@ -30,7 +30,7 @@ function showToast(message,type='ok'){
 }
 function totalProgress(c=codex){const got=c.enemies.length+c.items.length+c.floors.length+c.endings.length+c.secrets.length,total=Object.keys(ENEMY_DEFS).length+Object.keys(ITEM_DEFS).length+4+ENDING_TITLES.length+8;return {got,total,pct:Math.round(got/total*100)}}
 function renderTools(){
- const p=totalProgress();const badge=document.getElementById('badge');if(badge&&!window.__abyssalV14&&!window.__abyssalV13)badge.textContent='DEFINITIVE GOTHIC · v2.3.0-r17'
+ const p=totalProgress();const badge=document.getElementById('badge');if(badge&&!window.__abyssalV14&&!window.__abyssalV13)badge.textContent='DEFINITIVE GOTHIC · v2.3.0-r18'
  tools.setAttribute('aria-label',t('tools'))
  tools.innerHTML=`<div class="v12-copy"><strong>${esc(t('tools'))}</strong><span>${esc(t('portable'))}</span></div><div class="v12-actions">${installPrompt?`<button data-v12="install">${esc(t('install'))}</button>`:''}<button data-v12="export">${esc(t('export'))}</button><button data-v12="import">${esc(t('import'))}</button><button class="v12-codex-button" data-v12="codex">${esc(t('codex'))} <span>${p.pct}%</span></button></div>`
  if(modal)renderCodex()

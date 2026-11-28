@@ -1,4 +1,4 @@
-import { getLanguage, translateText } from './i18n.js?v=2.3.0-r17'
+import { getLanguage, translateText } from './i18n.js?v=2.3.0-r18'
 
 class Emitter {
   constructor(){ this.map=new Map() }

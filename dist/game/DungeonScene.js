@@ -1,7 +1,7 @@
-import Phaser from '../phaser-lite.js?v=2.3.0-r17';
-import { architectureAction, bfsDistances, generateDungeon, seededRandom } from './generator.js?v=2.3.0-r17';
-import { ARCHETYPES, ENEMY_DEFS, FLOOR_DATA, ITEM_DEFS, SETPIECE_TEXT } from './content.js?v=2.3.0-r17';
-import { AbyssAudio } from './audio.js?v=2.3.0-r17';
+import Phaser from '../phaser-lite.js?v=2.3.0-r18';
+import { architectureAction, bfsDistances, generateDungeon, seededRandom } from './generator.js?v=2.3.0-r18';
+import { ARCHETYPES, ENEMY_DEFS, FLOOR_DATA, ITEM_DEFS, SETPIECE_TEXT } from './content.js?v=2.3.0-r18';
+import { AbyssAudio } from './audio.js?v=2.3.0-r18';
 const normalizeDifficulty = (value,seed) => /^ABYSS-DAILY-\d{4}-\d{2}-\d{2}$/.test(seed)?'normal':['story','normal','hard'].includes(value)?value:'normal';
 const SAVE_KEY = 'abyssal-descent-save-v5';
 const SETTINGS_KEY = 'abyssal-descent-settings-v1';
@@ -211,6 +211,7 @@ export class DungeonScene extends Phaser.Scene {
         return `ABYSS-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
     onKey(event) {
+        if (typeof document!=='undefined' && document.querySelector('dialog[open],.v13-modal,.codex-modal')) return;
         const target = event.target;
         const tag = target?.tagName?.toLowerCase();
         if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable)

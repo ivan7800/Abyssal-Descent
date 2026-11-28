@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, DEFAULT_BINDINGS, achievementById, calculateDailyScore, codeLabel, dailySeed, evaluateAchievements, isDailySeed, loadAchievements, loadDaily, loadSettings, recordDaily, resetSettings, saveAchievements, saveSettings, sanitizeSettings } from './v13-meta.js?v=2.3.0-r17'
+import { ACHIEVEMENTS, DEFAULT_BINDINGS, achievementById, calculateDailyScore, codeLabel, dailySeed, evaluateAchievements, isDailySeed, loadAchievements, loadDaily, loadSettings, recordDaily, resetSettings, saveAchievements, saveSettings, sanitizeSettings } from './v13-meta.js?v=2.3.0-r18'
 
 let api=window.__abyssal
 if(!api)api=await new Promise((resolve,reject)=>{let tries=0;const poll=()=>{if(window.__abyssal)return resolve(window.__abyssal);if(++tries>300)return reject(new Error('Abyssal v1.3 layer could not find the core runtime'));setTimeout(poll,5)};poll()})
@@ -22,7 +22,7 @@ function applySettings(){settings=sanitizeSettings(settings);document.documentEl
 function todayRecord(){return loadDaily()[dailySeed().slice('ABYSS-DAILY-'.length)]??null}
 function renderTools(){
  const state=api.getState?.()??{},daily=isDailySeed(state.seed),score=daily?calculateDailyScore(state):null,unlocked=achievements.unlocked.length
- const badge=document.getElementById('badge');if(badge){if(!window.__abyssalV14)badge.textContent='DEFINITIVE GOTHIC · v2.3.0-r17';badge.classList.toggle('v13-badge-daily',daily)}
+ const badge=document.getElementById('badge');if(badge){if(!window.__abyssalV14)badge.textContent='DEFINITIVE GOTHIC · v2.3.0-r18';badge.classList.toggle('v13-badge-daily',daily)}
  tools.innerHTML=`${daily?`<span class="daily-mark">${esc(t('dailyActive'))} · ${esc(state.seed)} · ${esc(t('currentScore'))} ${score}</span>`:`<span class="daily-mark">v1.3 · ${esc(t('arrowHint'))}</span>`}<button data-v13="settings">${esc(t('settings'))}</button><button data-v13="daily">${esc(t('daily'))}</button><button data-v13="achievements">${esc(t('achievements'))} <span>${unlocked}/${ACHIEVEMENTS.length}</span></button>`
  syncKeyLabels();augmentCodex()
 }
@@ -51,7 +51,7 @@ function syncKeyLabels(){
  if(ability){const next=ability.textContent.replace(/^.*? · /,`${codeLabel(settings.bindings.ability,lang())} · `);if(next!==ability.textContent)ability.textContent=next}
  if(interact&&interact.textContent.includes(' · ')){const next=interact.textContent.replace(/^.*? · /,`${codeLabel(settings.bindings.interact,lang())} · `);if(next!==interact.textContent)interact.textContent=next}
 }
-function syncDecorations(){const badge=document.getElementById('badge'),state=api.getState?.()??{};if(badge){if(!window.__abyssalV14&&badge.textContent!=='DEFINITIVE GOTHIC · v2.3.0-r17')badge.textContent='DEFINITIVE GOTHIC · v2.3.0-r17';badge.classList.toggle('v13-badge-daily',isDailySeed(state.seed))}syncKeyLabels();augmentCodex()}
+function syncDecorations(){const badge=document.getElementById('badge'),state=api.getState?.()??{};if(badge){if(!window.__abyssalV14&&badge.textContent!=='DEFINITIVE GOTHIC · v2.3.0-r18')badge.textContent='DEFINITIVE GOTHIC · v2.3.0-r18';badge.classList.toggle('v13-badge-daily',isDailySeed(state.seed))}syncKeyLabels();augmentCodex()}
 function processAchievements(snapshot){const codex=v12.getCodex?.()??{},result=evaluateAchievements(achievements,snapshot,codex);if(result.newly.length){achievements=result.state;saveAchievements(achievements);for(const id of result.newly){const a=achievementById(id);if(a)showToast(t('achievementUnlocked'),a.name[lang()]??a.name.en)}renderTools();if(modal?.dataset.kind==='achievements')renderAchievements()}else achievements=result.state}
 function processDaily(snapshot){if(!isDailySeed(snapshot?.seed)||snapshot?.mode!=='ending'||!snapshot?.endingTitle||snapshot.endingTitle==='THE HEART WAITS')return;const key=`${snapshot.seed}|${snapshot.endingTitle}|${snapshot.steps}`;if(key===lastDailyRecordKey)return;lastDailyRecordKey=key;const result=recordDaily(snapshot);lastDailyOutcome={key,changed:!!result.changed,score:calculateDailyScore(snapshot),previousScore:result.previous?.score??null};showToast(result.changed?t('dailyBest'):t('dailyComplete'),`${t('score')}: ${result.record?.score??lastDailyOutcome.score}`);if(modal?.dataset.kind==='daily')renderDaily()}
 

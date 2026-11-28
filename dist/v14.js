@@ -1,6 +1,6 @@
-import { chapterArt, guardianArt } from './pixel-art.js?v=2.3.0-r17'
-import { localizeFloor, translateText } from './i18n.js?v=2.3.0-r17'
-import { ACHIEVEMENTS, calculateDailyScore, dailySeed, isDailySeed, loadDaily } from './v13-meta.js?v=2.3.0-r17'
+import { chapterArt, guardianArt } from './pixel-art.js?v=2.3.0-r18'
+import { localizeFloor, translateText } from './i18n.js?v=2.3.0-r18'
+import { ACHIEVEMENTS, calculateDailyScore, dailySeed, isDailySeed, loadDaily } from './v13-meta.js?v=2.3.0-r18'
 
 let api=window.__abyssal
 if(!api)api=await new Promise((resolve,reject)=>{let tries=0;const poll=()=>{if(window.__abyssal)return resolve(window.__abyssal);if(++tries>300)return reject(new Error('Abyssal v1.4 layer could not find the core runtime'));setTimeout(poll,5)};poll()})
@@ -23,7 +23,7 @@ let heroVisible=true,stageTimer=null,previous=api.getState?.()??{},lastBossKey='
 function codexProgress(){const c=v12.getCodex?.()??{},got=(c.enemies?.length||0)+(c.items?.length||0)+(c.floors?.length||0)+(c.endings?.length||0)+(c.secrets?.length||0),total=14+26+4+5+8;return Math.round(got/total*100)}
 function achievementProgress(){return v13.getAchievements?.().unlocked?.length||0}
 function todayBest(){const key=dailySeed().slice('ABYSS-DAILY-'.length),r=loadDaily()[key];return r?.score??null}
-function setBadge(){const badge=document.getElementById('badge');if(badge){badge.textContent='DEFINITIVE GOTHIC · v2.3.0-r17';badge.classList.toggle('v13-badge-daily',isDailySeed(api.getState?.().seed))}}
+function setBadge(){const badge=document.getElementById('badge');if(badge){badge.textContent='DEFINITIVE GOTHIC · v2.3.0-r18';badge.classList.toggle('v13-badge-daily',isDailySeed(api.getState?.().seed))}}
 function applyHeroVisibility(show){
  heroVisible=!!show
  home.hidden=!heroVisible
@@ -75,7 +75,7 @@ function processSnapshot(snapshot){
  if(snapshot.mode==='ending'&&!snapshot.choices?.length&&snapshot.endingTitle&&snapshot.endingTitle!=='THE HEART WAITS'&&was.endingTitle!==snapshot.endingTitle&&!isDailySeed(snapshot.seed))showStage(lang()==='es'?'Epílogo':'Epilogue',tr(snapshot.endingTitle),tr(snapshot.endingText),'',chapterArt(4));
  maybeDailyResult(snapshot);previous=structuredClone(snapshot)
 }
-function openFromHome(action){if(action==='resume'){api.send('load');setHero(false)}else if(action==='new')setHero(false);else if(action==='daily'){v13.openDaily?.()}else if(action==='codex'){v12.openCodex?.()}else if(action==='achievements'){v13.openAchievements?.()}else if(action==='settings'){v13.openSettings?.()}else if(action==='lang-en'||action==='lang-es'){api.setLanguage?.(action.slice(-2));renderHome();syncProfileBack();setBadge()}else if(action==='home')setHero(true)}
+function openFromHome(action){if(action==='resume'){api.send('load');setHero(false)}else if(action==='new')setHero(false);else if(action==='daily'){v13.openDaily?.()}else if(action==='codex'){v12.openCodex?.()}else if(action==='achievements'){v13.openAchievements?.()}else if(action==='settings'){v13.openSettings?.()}else if(action==='guide'||action==='credits'){api.openGuide?.(action==='credits')}else if(action==='lang-en'||action==='lang-es'){api.setLanguage?.(action.slice(-2));renderHome();syncProfileBack();setBadge()}else if(action==='home')setHero(true)}
 
 document.addEventListener('click',event=>{const b=event.target.closest?.('[data-v14]');if(b){event.preventDefault();openFromHome(b.dataset.v14);return}if(event.target.closest?.('[data-lang],[data-archetype]'))setTimeout(()=>{renderHome();syncProfileBack();setBadge()},0)})
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&api.getState?.().mode==='title'&&!heroVisible){setHero(true);event.preventDefault();event.stopImmediatePropagation()}},true)
