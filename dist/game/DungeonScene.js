@@ -181,7 +181,7 @@ export class DungeonScene extends Phaser.Scene {
         this.game.events.on('ui-action', this.onAction, this);
         this.loadPreferences();
         this.audio.setEnabled(this.audioEnabled);
-        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.game.events.off('ui-action', this.onAction, this); this.audio.stopDrone(); });
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.game.events.off('ui-action', this.onAction, this); this.audio.dispose(); });
         this.drawTitle();
         this.emit();
     }
@@ -1109,6 +1109,7 @@ export class DungeonScene extends Phaser.Scene {
         this.endingTitle = '';
         this.endingText = '';
         this.audio.stopDrone();
+        this.audio.stopTransients();
         this.drawTitle();
         this.emit();
     }

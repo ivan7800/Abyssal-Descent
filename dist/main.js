@@ -63,7 +63,7 @@ function renderSidebar(){
 }
 function render(){renderChrome();renderRunbar();renderStart();renderSidebar()}
 function send(action){if($('expedition-map')?.open)return;game?.events.emit('ui-action',action)}
-function changeLanguage(next){if(next!=='en'&&next!=='es')return;lang=next;setLanguage(lang);game?.renderTexts?.();render()}
+function changeLanguage(next){if(next!=='en'&&next!=='es')return;lang=next;setLanguage(lang);game?.renderTexts?.();if(game?.scene?.mode==='playing'||game?.scene?.mode==='ending')game.scene.draw();else render()}
 root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.hasAttribute('data-open-map')){openMap();return}if(b.hasAttribute('data-close-map')){$('expedition-map').close();return}if(b.dataset.lang){changeLanguage(b.dataset.lang);return}if(b.dataset.archetype){archetype=b.dataset.archetype;renderStart();return}if(b.dataset.tab){tab=b.dataset.tab;renderSidebar();return}if(b.dataset.start){const s=seed.trim()||`ABYSS-${Date.now().toString(36).toUpperCase()}`;send(`start:${archetype}:${encodeURIComponent(s)}`);return}if(b.dataset.action)send(b.dataset.action)})
 // A modal map must not send keyboard movement to the document-level engine listener.
 $('expedition-map').addEventListener('keydown',e=>e.stopPropagation())

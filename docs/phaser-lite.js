@@ -38,10 +38,10 @@ function wrapLines(ctx,text,maxWidth){
 }
 class TextObj {
   constructor(game,x,y,text,style={}){ this.game=game; this.x=x; this.y=y; this.text=String(text??''); this.style=style; this.visible=true; this.originX=0; this.originY=0; this.depth=0; game.texts.push(this); game.renderTexts() }
-  setDepth(v){this.depth=v;this.game.renderTexts();return this}
-  setOrigin(x,y=x){this.originX=x;this.originY=y;this.game.renderTexts();return this}
-  setText(t){this.text=String(t??'');this.game.renderTexts();return this}
-  setVisible(v){this.visible=!!v;this.game.renderTexts();return this}
+  setDepth(v){if(this.depth!==v){this.depth=v;this.game.renderTexts()}return this}
+  setOrigin(x,y=x){if(this.originX!==x||this.originY!==y){this.originX=x;this.originY=y;this.game.renderTexts()}return this}
+  setText(t){const next=String(t??'');if(this.text!==next){this.text=next;this.game.renderTexts()}return this}
+  setVisible(v){const next=!!v;if(this.visible!==next){this.visible=next;this.game.renderTexts()}return this}
 }
 class Line { constructor(x1,y1,x2,y2){Object.assign(this,{x1,y1,x2,y2})} }
 class Scene { constructor(key){ this.sys={settings:{key}}; this.events=new Emitter() } }

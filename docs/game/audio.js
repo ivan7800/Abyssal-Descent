@@ -4,6 +4,7 @@ export class AbyssAudio {
     drone = null;
     droneGain = null;
     ambientVoices = [];
+    transientVoices = new Set();
     sfxMaster = null;
     ambienceMaster = null;
     sfxVolume = .85;
@@ -49,8 +50,11 @@ export class AbyssAudio {
     }
     setEnabled(enabled) {
         this.enabled = enabled;
-        if (!enabled)
+        if (this.master) this.master.gain.value = enabled ? .17 : 0;
+        if (!enabled) {
             this.stopDrone();
+            this.stopTransients();
+        }
     }
     startDrone(floor) {
         const ctx = this.ensure();
@@ -84,6 +88,31 @@ export class AbyssAudio {
         this.drone = null;
         this.droneGain = null;
     }
+    trackTransient(osc, nodes) {
+        const voice = { osc, nodes };
+        this.transientVoices.add(voice);
+        osc.onended = () => this.releaseTransient(voice);
+    }
+    releaseTransient(voice) {
+        if (!this.transientVoices.delete(voice)) return;
+        voice.osc.onended = null;
+        for (const node of [voice.osc, ...voice.nodes]) {
+            try { node.disconnect(); } catch { /* already disconnected */ }
+        }
+    }
+    stopTransients() {
+        for (const voice of [...this.transientVoices]) {
+            try { voice.osc.stop(); } catch { /* already ended */ }
+            this.releaseTransient(voice);
+        }
+    }
+    dispose() {
+        this.stopDrone();
+        this.stopTransients();
+        const ctx = this.ctx;
+        this.ctx = this.master = this.sfxMaster = this.ambienceMaster = null;
+        if (ctx && ctx.state !== 'closed') void ctx.close().catch(() => undefined);
+    }
     cue(cue, intensity = 1) {
         const ctx = this.ensure();
         if (!ctx || !this.master)
@@ -98,7 +127,9 @@ export class AbyssAudio {
             attack: [150, .08, .09], critical: [620, .17, .11], hurt: [68, .12, .12], sanity: [47, .26, .08],
             boss: [55, .52, .13], victory: [330, .42, .09], rest: [220, .38, .05], secret: [510, .32, .08],
         };
+        if (!Object.hasOwn(spec, cue)) return;
         const [freq, duration, volume] = spec[cue];
+        intensity = Math.max(.01, Math.min(2, Number(intensity) || 1));
         osc.frequency.setValueAtTime(freq, now);
         if (cue === 'critical' || cue === 'victory' || cue === 'secret')
             osc.frequency.exponentialRampToValueAtTime(freq * 1.7, now + duration);
@@ -108,7 +139,8 @@ export class AbyssAudio {
         gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
         osc.connect(gain);
         gain.connect(this.sfxMaster ?? this.master);
-        osc.start(now);
-        osc.stop(now + duration + .02);
+        this.trackTransient(osc, [gain]);
+        try { osc.start(now); osc.stop(now + duration + .02); }
+        catch { this.stopTransients(); }
     }
 }

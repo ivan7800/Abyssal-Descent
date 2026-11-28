@@ -358,7 +358,7 @@ function ambientEcho(){
   osc.frequency.exponentialRampToValueAtTime((tones[scene.floor]||70)*.63,now+duration)
   gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.04,now+.045);gain.gain.exponentialRampToValueAtTime(.0001,now+duration)
   osc.connect(gain);if(pan){pan.pan.value=steps%2?.68:-.68;gain.connect(pan);pan.connect(audio.ambienceMaster)}else gain.connect(audio.ambienceMaster)
-  osc.onended=()=>{osc.disconnect();gain.disconnect();pan?.disconnect()}
+  audio.trackTransient(osc,pan?[gain,pan]:[gain])
   osc.start(now);osc.stop(now+duration+.02)
  }catch{/* ambience is optional and never interrupts movement */}
 }
