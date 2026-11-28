@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0-r18 — Player experience
+
+- Standard gamepad mapping, edge-triggered input, inventory/menu navigation and map access.
+- Story, Normal and Nightmare difficulty; legacy v5 saves and daily scoring retain Normal.
+- Bilingual manual, existing contextual combat/exploration guidance, MIT credits, illustrated epilogue.
+- Added persistent difficulty and gamepad mapping tests; expanded browser smoke with synthetic controller and modal isolation. Physical controllers and human playtesting remain pending.
+
 ## 2.3.0-r17 — Definitive Gothic Edition
 
 - Complete four-act authored campaign, three classes, five endings, optional environmental puzzles and eight anomalies.

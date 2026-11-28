@@ -26,7 +26,7 @@ export function installController(api,win=window,doc=document){
  }
  function tick(){
   frame=win.requestAnimationFrame(tick)
-  const pads=Array.from(win.navigator.getGamepads?.()||[]),pad=pads.find(p=>p?.connected&&p.mapping==='standard')
+  let pads;try{pads=Array.from(win.navigator.getGamepads?.()||[])}catch{return}const pad=pads.find(p=>p?.connected&&p.mapping==='standard')
   if(!pad){previous=null;connected=-1;navigation=false;return}
   const s=api.getGame()?.scene;if(!s)return;const modal=scope(),menu=!!modal||s.mode!=='playing'||s.hp<=0||navigation
   const next=padIntent(pad,previous,!!s.activeEnemy?.(),menu)

@@ -782,7 +782,7 @@ export class DungeonScene extends Phaser.Scene {
         const guardRate = this.archetype === 'veteran' ? .68 : .56;
         const guardBonus = telegraphedHeavy ? .10 : 0;
         damage = Math.max(0, damage - (charm?.defenseBonus ?? 0) - (this.guarded ? Math.ceil(damage * Math.min(.82, guardRate + guardBonus)) : 0));
-        damage = this.difficulty==='story'?Math.floor(damage*.65):this.difficulty==='hard'?Math.ceil(damage*1.2):damage;
+        damage = this.difficulty==='story'?Math.floor(damage*.65):this.difficulty==='hard'?Math.round(damage*1.1):damage;
         const hpBefore = this.hp;
         this.hp = Math.max(0, this.hp - damage);
         const actualDamage = hpBefore - this.hp;

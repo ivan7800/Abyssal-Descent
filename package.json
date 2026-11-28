@@ -33,10 +33,11 @@
     "expedition-check": "node scripts/expedition-check.cjs",
     "campaign-real": "node scripts/campaign-real.cjs",
     "save-recovery": "node scripts/save-recovery.cjs",
-    "release-check": "npm run static-check && npm run release-cache-check && npm run gothic-art-check && npm run expedition-check && npm run campaign-real && npm run save-recovery && npm run audio-lifecycle",
+    "release-check": "npm run static-check && npm run release-cache-check && npm run gothic-art-check && npm run expedition-check && npm run campaign-real && npm run save-recovery && npm run audio-lifecycle && npm run player-experience",
     "audio-lifecycle": "node scripts/audio-lifecycle.cjs",
     "test:legacy": "npm run validate && npm run balance && npm run ui-regression && npm run i18n-check && npm run v13-check && npm run v14-check",
-    "browser-smoke": "node scripts/browser-smoke.cjs"
+    "browser-smoke": "node scripts/browser-smoke.cjs",
+    "player-experience": "node scripts/player-experience.cjs"
   },
   "dependencies": {
     "phaser": "3.90.0",

@@ -2,7 +2,7 @@
 
 Original MIT-licensed cosmic-horror grid dungeon crawler for the browser.
 
-**Current playable release: v2.3.0-r17.** [Play online](https://ivan7800.github.io/Abyssal-Descent/) · [Release QA](https://github.com/ivan7800/Abyssal-Descent/actions/runs/46167238617) · [Pages deployment](https://github.com/ivan7800/Abyssal-Descent/actions/runs/46167237692)
+**Current release candidate: v2.3.0-r18.** [Play online](https://ivan7800.github.io/Abyssal-Descent/) · [Release QA](https://github.com/ivan7800/Abyssal-Descent/actions/runs/46167238617) · [Pages deployment](https://github.com/ivan7800/Abyssal-Descent/actions/runs/46167237692)
 
 ## Complete game scope
 
@@ -26,7 +26,7 @@ Choose New Expedition, select an archetype and optionally enter a seed. Explore 
 | Retreat | X (not against major guardians) |
 | Toggle sound | M |
 
-On-screen buttons provide the equivalent primary game actions. Advanced options allow rebinding gameplay keys. Native gamepad support is not implemented. Daily scores and achievements are stored locally; there is no online multiplayer or global leaderboard. The game has one campaign balance, not selectable difficulty modes.
+On-screen buttons provide the equivalent primary game actions. Advanced options allow rebinding gameplay keys. Standard Gamepad API controllers support exploration, combat, menu navigation and map access (Start/Options toggles button navigation). Physical controller testing remains pending. Daily scores and achievements are stored locally; there is no online multiplayer or global leaderboard. New expeditions offer Story (incoming attack damage ×0.65, rounded down), Normal (original balance), and Nightmare (×1.10, rounded to nearest). Daily runs and legacy saves without a difficulty field default to Normal.
 
 ## Release validation
 
@@ -40,7 +40,7 @@ npm run dev
 
 The static browser release lives in `docs/`; `dist/` mirrors it. `src/` is a separate legacy/source development path. Run `npm run release-check` for the maintained automated static and engine suite. For Chromium smoke, install the locked Playwright browser with `npx playwright install chromium`, run the static dev server and then `npm run browser-smoke` in another terminal.
 
-The campaign content is complete; further changes should target reproducible defects. Human difficulty, subjective art/audio quality and compatibility with devices beyond the tested Chromium configurations remain unverified. See the release history below for the evolution of the game.
+The campaign content is complete; r18 adds a bilingual manual, credits and an illustrated epilogue. The r18 automated engine matrix passed 73/73 Normal runs, 15/15 Story runs and 12/15 Nightmare runs (at least one win for every class); three Nightmare losses are retained as meaningful difficulty outcomes. The new browser/CI checks still require a successful run. Further changes should target reproducible defects. Human difficulty, subjective art/audio quality and compatibility with devices beyond the tested Chromium configurations remain unverified. See the release history below for the evolution of the game.
 
 ## Authored campaign (C64 architecture revision)
 
