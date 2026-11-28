@@ -14,6 +14,8 @@ Art revision 3 replaces the ten first-person weapon plates with individually com
 
 Art revision 4 adds five distinct, discovery-gated epilogue illustrations to the stage, ending panel, daily result and Codex; a defeat illustration; six additional guardian phase palettes with authored deterioration clusters (42 lazily cached pose variants); and restrained depth-clipped local light/mist before creature drawing. Existing turn rules and save schema are unchanged. The browser smoke now captures an isolated epilogue art contact sheet; this is not a full campaign playthrough or an aesthetic certification.
 
+Art revision 5 (audit) fixes the Playwright implicit-context failure by creating two explicit isolated contexts, adds representative real Chromium screenshots of four acts, guardian introductions and phases, the full inventory, discovered/locked Codex and five ending panels, and logs browser draw timing. These are isolated visual fixtures, not a second complete campaign playthrough. The desktop view is height-bounded and the mobile toolbar spacing is reduced. The r18-art4 run passed engine tests and npm audit (0 reported vulnerabilities), but failed at the supplementary screenshot context; r18-art5 requires CI verification.
+
 ## Complete game scope
 
 - Four authored 17×13 campaign maps with distinct architecture, quest gates, four optional environmental mechanisms and eight authored anomalies. Seeds vary optional loot, events and combat rolls rather than replacing the authored maps.

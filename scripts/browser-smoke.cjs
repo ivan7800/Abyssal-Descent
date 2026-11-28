@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict')
 ;(async()=>{const browser=await chromium.launch({headless:true});try{
- const page=await browser.newPage({viewport:{width:1440,height:900},locale:'es-ES'}),errors=[]
+ const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'}),page=await context.newPage(),errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())})
  await page.addInitScript(()=>{window.__qaPad={index:0,connected:true,mapping:'standard',buttons:Array.from({length:17},()=>({pressed:false})),axes:[0,0]};Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[window.__qaPad]});window.__qaRuntimeErrors=[];window.addEventListener('abyssal-runtime-error',e=>window.__qaRuntimeErrors.push(String(e.detail?.message||e.detail)))})
@@ -29,8 +29,49 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  await page.locator('[data-v14="resume"]').click();await page.waitForFunction(()=>window.__abyssal.getState().mode==='playing');
  assert.equal(await page.evaluate(()=>JSON.stringify(window.__abyssal.getGame().scene.player)),pos,'offline resume');assert.equal(await page.evaluate(()=>window.__abyssal.getState().difficulty),'story');await page.locator('#v14-stage').waitFor({state:'hidden'});assert.equal(await page.locator('#badge').textContent(),'DEFINITIVE GOTHIC · v2.3.0-r18');
  await page.context().setOffline(false);
- const artPage=await page.context().newPage();await artPage.goto('http://127.0.0.1:5173/');await artPage.waitForFunction(()=>window.__abyssalRelease==='2.3.0-r18');
+ const artContext=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'}),artPage=await artContext.newPage();artPage.on('pageerror',e=>errors.push(e.message));artPage.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())});await artPage.goto('http://127.0.0.1:5173/');await artPage.waitForFunction(()=>window.__abyssalRelease==='2.3.0-r18');
  await artPage.evaluate(async()=>{const art=await import('./pixel-art.js?v=2.3.0-r18'),meta=await import('./meta.js?v=2.3.0-r18');const section=document.createElement('section');section.id='qa-ending-plates';section.style.cssText='position:fixed;inset:0;z-index:2147483647;overflow:auto;background:#19131d;color:#e4c394;padding:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-content:start';for(const title of meta.ENDING_TITLES){const card=document.createElement('article'),h=document.createElement('h3');h.textContent=title;card.innerHTML=art.endingArt(title);card.prepend(h);section.append(card)}document.body.append(section)});
- assert.equal(await artPage.locator('#qa-ending-plates svg.ending-art').count(),5);await artPage.locator('#qa-ending-plates').screenshot({path:'browser-ending-plates.png'});await artPage.close();
+ assert.equal(await artPage.locator('#qa-ending-plates svg.ending-art').count(),5);await artPage.locator('#qa-ending-plates').screenshot({path:'browser-ending-plates.png'});await artPage.locator('#qa-ending-plates').evaluate(el=>el.remove());
+ // Isolated visual fixtures, not a simulated claim of completing the campaign in Chromium.
+ await artPage.locator('[data-v14="new"]').click();assert.equal(await artPage.locator('.archetype-card .gothic-portrait').count(),3);
+ await artPage.locator('#start-panel').screenshot({path:'browser-class-portraits.png'});
+ await artPage.locator('[data-archetype="surveyor"]').click();await artPage.locator('#seed-input').fill('ART-QA');await artPage.locator('[data-start]').click();
+ await artPage.waitForFunction(()=>window.__abyssal.getState().mode==='playing');
+ await artPage.evaluate(()=>{const s=window.__abyssal.getGame().scene;s.reducedMotion=true;s.audio.setEnabled(false);s.draw()});
+ await artPage.locator('#v14-stage').waitFor({state:'hidden'});
+ const samples=[],bosses=['salt_knight','choir','abyss_heart','void_saint'];
+ for(let floor=1;floor<=4;floor++){
+  await artPage.evaluate(floor=>{const s=window.__abyssal.getGame().scene;s.setupFloor(floor,true);s.activeEnemyId=null;s.draw()},floor);
+  await artPage.locator('#v14-stage').waitFor({state:'hidden'});
+  const canvas=artPage.locator('#game canvas');assert.equal(await canvas.count(),1);
+  const ms=await artPage.evaluate(()=>{const rt=window.__abyssalV23;const t=performance.now();for(let i=0;i<20;i++)rt.redraw(false);return (performance.now()-t)/20});
+  assert(Number.isFinite(ms)&&ms>=0,'draw timing');samples.push({floor,meanDrawMs:ms});
+  await canvas.screenshot({path:'browser-act-'+floor+'.png'});
+  await artPage.evaluate(({kind,floor})=>{const s=window.__abyssal.getGame().scene;const e=s.makeEnemy('qa-boss-'+floor,kind,s.player.x,s.player.y,true);s.enemies.push(e);s.activeEnemyId=e.id;s.draw()},{kind:bosses[floor-1],floor});
+  await artPage.locator('#v14-stage .guardian-art').waitFor({state:'visible'});
+  await artPage.locator('#v14-stage .v14-stage-card').screenshot({path:'browser-guardian-'+floor+'-intro.png'});
+  await artPage.locator('#v14-stage').waitFor({state:'hidden'});
+  const initial=await canvas.screenshot({path:'browser-guardian-'+floor+'-phase1.png'});
+  await artPage.evaluate(()=>{const s=window.__abyssal.getGame().scene,e=s.activeEnemy();e.phase=2;e.hp=Math.ceil(e.maxHp*.32);s.draw()});
+  await artPage.locator('#v14-stage').waitFor({state:'hidden'});
+  const changed=await canvas.screenshot({path:'browser-guardian-'+floor+'-phase2.png'});assert(!initial.equals(changed),'boss phase should change rendered pixels');
+ }
+ await artPage.evaluate(async()=>{const s=window.__abyssal.getGame().scene,defs=await import('./game/content.js?v=2.3.0-r18');s.activeEnemyId=null;for(const id of Object.keys(defs.ITEM_DEFS))if(!s.inventory.some(i=>i.defId===id))s.addItem(id);s.draw()});
+ assert.equal(await artPage.locator('.inventory .item .item-pixel-icon').count(),26);await artPage.locator('.collection-panel').screenshot({path:'browser-inventory.png'});
+ await artPage.evaluate(()=>window.__abyssalV12.openCodex());
+ assert.equal(await artPage.locator('.codex-entry.locked svg').count(),0,'undiscovered art leak');
+ assert.equal(await artPage.locator('.codex-entry .codex-creature-art').count(),4,'guardian discoveries');
+ await artPage.locator('.codex-dialog').screenshot({path:'browser-codex.png'});await artPage.evaluate(()=>window.__abyssalV12.closeCodex());
+ const routes=[['seal',true],['listen',true],['listen',false],['enter',true],['refuse',true]];
+ const endingTitles=[];
+ for(let i=0;i<routes.length;i++){
+  const title=await artPage.evaluate(([choice,stable])=>{const s=window.__abyssal.getGame().scene;s.mode='ending';s.endingTitle='THE HEART WAITS';s.secretCount=5;s.sanity=stable?s.maxSanity():1;s.chooseEnding(choice);s.draw();return s.endingTitle},routes[i]);
+  endingTitles.push(title);assert.notEqual(title,'THE HEART WAITS');await artPage.locator('#v14-stage').waitFor({state:'hidden'});
+  assert.equal(await artPage.locator('.ending-panel .ending-art').count(),1);await artPage.locator('.ending-panel').screenshot({path:'browser-ending-'+(i+1)+'.png'});
+ }
+ assert.equal(new Set(endingTitles).size,5);
+ await artPage.evaluate(()=>window.__abyssalV12.openCodex());assert.equal(await artPage.locator('.codex-entry .ending-art').count(),5);assert.equal(await artPage.locator('.codex-entry.locked svg').count(),0);await artPage.evaluate(()=>window.__abyssalV12.closeCodex());
+ console.log('Chromium visual fixtures:',JSON.stringify({acts:4,guardians:4,endingTitles,samples,items:26,lockedArt:0}));
+ await artContext.close();
  assert.deepEqual(await page.evaluate(()=>window.__qaRuntimeErrors),[]);assert.equal(errors.length,0,errors.join('\n'));console.log('Chromium smoke: start, move, map isolation, save, reload, resume, two viewport sizes, offline resume')
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)})

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0-r18-art5 — Audit and visual QA
+
+- Fix explicit Playwright browser contexts and extend real-browser visual fixtures across acts, guardians, inventory, Codex and all ending panels.
+- Compact top bars on narrow screens; bound the desktop scene height without changing aspect ratio.
+- Record the previous run's successful campaign/security gates and supplementary screenshot failure; new browser run pending.
+
+
 ## 2.3.0-r18-art4 — Atmosphere and epilogues
 
 - Five original ending plates, persistent epilogue and discovery-gated Codex illustrations, plus defeat art.

@@ -226,3 +226,7 @@ body.c64-mode .archetype-card .gothic-portrait{width:96px;height:96px;max-width:
 body.c64-mode .ending-panel .ending-art,body.c64-mode .dead-actions .defeat-art{display:block;width:100%;max-height:none;height:auto;margin:0 auto 12px;object-fit:contain;border:1px solid var(--gg-gold)}
 body.c64-mode .v14-stage-card .ending-art{width:min(100%,320px);max-height:min(200px,38vh)}
 body.c64-mode .codex-entry .ending-art{max-height:120px}
+
+/* Audit: keep the desktop scene and navigation in the first viewport where possible. */
+@media(min-width:1001px) and (max-height:1050px){body.c64-mode .viewport-card .game{max-width:max(480px,calc((100dvh - 390px) * 1.6));margin-inline:auto}}
+@media(max-width:680px){body.c64-mode .shell{padding-top:5px}body.c64-mode .shell>header{padding:7px 9px;margin-bottom:5px}body.c64-mode .shell>header .eyebrow{margin-bottom:3px}body.c64-mode .runbar{gap:4px;margin-bottom:4px}body.c64-mode .v12-tools,body.c64-mode .v13-tools{padding:4px 6px;gap:4px;margin-bottom:4px}body.c64-mode .runbar button,body.c64-mode .v12-tools button,body.c64-mode .v13-tools button{padding:7px 8px;min-height:36px}body.c64-mode .controls button{min-height:44px}}
