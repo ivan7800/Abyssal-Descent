@@ -27,8 +27,148 @@ function shuffle<T>(items: T[], rnd: () => number) {
 
 const key = (p: Point) => `${p.x},${p.y}`
 
+// Authored campaign: observatory prison, buried city, memory galleries, ritual abyss.
+// Coordinates are deliberate; the seed varies only optional event slots and extra loot order.
+// Keep the original 17x13 footprint, east-facing entry and the v5 save schema.
+const CAMPAIGN: Record<number, DungeonLayout & { eventCount: number }> = {
+  1: {
+    map: [
+      "#################",
+      "#........########",
+      "###.###.#########",
+      "##...#...##.....#",
+      "##...#...##.....#",
+      "##..............#",
+      "####.###.##.....#",
+      "####.###.##.....#",
+      "##....#...###.###",
+      "##....#...#.....#",
+      "##....#...#.....#",
+      "##....#####.....#",
+      "#################"
+    ],
+    start: {"x":1,"y":1},
+    exit: {"x":13,"y":11},
+    sanctuary: {"x":2,"y":3},
+    npc: null,
+    altars: [],
+    miniboss: {"x":10,"y":5},
+    setpieces: [{"x":4,"y":4},{"x":3,"y":10}],
+    enemySpawns: [{"x":7,"y":3},{"x":5,"y":5},{"x":12,"y":4},{"x":14,"y":6},{"x":8,"y":9},{"x":4,"y":8}],
+    lootSpawns: [{"x":3,"y":3},{"x":7,"y":4},{"x":2,"y":9},{"x":5,"y":11},{"x":9,"y":10},{"x":12,"y":6},{"x":15,"y":10}],
+    eventSpawns: [{"x":4,"y":1},{"x":8,"y":1},{"x":6,"y":4},{"x":3,"y":8},{"x":5,"y":9},{"x":7,"y":9},{"x":11,"y":4},{"x":14,"y":10}],
+    eventCount: 6,
+  },
+  2: {
+    map: [
+      "#################",
+      "#..........#....#",
+      "###.##.....#....#",
+      "##...###.###....#",
+      "##...#..........#",
+      "##.........######",
+      "##...#.....######",
+      "###.##.....######",
+      "#....#..........#",
+      "#....###.###....#",
+      "#....#.....#....#",
+      "#....#.....#....#",
+      "#################"
+    ],
+    start: {"x":1,"y":1},
+    exit: {"x":14,"y":10},
+    sanctuary: {"x":2,"y":4},
+    npc: {"x":4,"y":5},
+    altars: [{"x":2,"y":10},{"x":14,"y":2}],
+    miniboss: null,
+    setpieces: [{"x":7,"y":2},{"x":9,"y":11}],
+    enemySpawns: [{"x":3,"y":6},{"x":2,"y":8},{"x":7,"y":4},{"x":9,"y":2},{"x":12,"y":3},{"x":7,"y":10},{"x":13,"y":8},{"x":15,"y":10}],
+    lootSpawns: [{"x":6,"y":4},{"x":4,"y":9},{"x":9,"y":1},{"x":10,"y":7},{"x":1,"y":11},{"x":13,"y":1},{"x":6,"y":11},{"x":12,"y":11}],
+    eventSpawns: [{"x":4,"y":1},{"x":2,"y":5},{"x":1,"y":9},{"x":3,"y":11},{"x":6,"y":6},{"x":10,"y":5},{"x":8,"y":2},{"x":12,"y":2},{"x":15,"y":4},{"x":8,"y":10},{"x":10,"y":11},{"x":13,"y":9}],
+    eventCount: 8,
+  },
+  3: {
+    map: [
+      "#################",
+      "#.....###########",
+      "#####.####.....##",
+      "####...........##",
+      "####....##.....##",
+      "####.######.#####",
+      "####.###....#####",
+      "##....##...######",
+      "##..............#",
+      "##....##...#....#",
+      "##....######....#",
+      "############....#",
+      "#################"
+    ],
+    start: {"x":1,"y":1},
+    exit: {"x":14,"y":11},
+    sanctuary: {"x":5,"y":3},
+    npc: null,
+    altars: [{"x":3,"y":9},{"x":11,"y":3}],
+    miniboss: {"x":14,"y":2},
+    setpieces: [{"x":2,"y":10},{"x":13,"y":4}],
+    enemySpawns: [{"x":6,"y":4},{"x":4,"y":6},{"x":2,"y":8},{"x":5,"y":10},{"x":8,"y":8},{"x":10,"y":3},{"x":12,"y":4},{"x":12,"y":9},{"x":15,"y":10}],
+    lootSpawns: [{"x":4,"y":3},{"x":5,"y":7},{"x":2,"y":7},{"x":7,"y":8},{"x":9,"y":6},{"x":13,"y":2},{"x":10,"y":9},{"x":15,"y":11}],
+    eventSpawns: [{"x":3,"y":1},{"x":7,"y":3},{"x":4,"y":7},{"x":3,"y":8},{"x":4,"y":10},{"x":5,"y":9},{"x":8,"y":7},{"x":9,"y":9},{"x":10,"y":2},{"x":12,"y":2},{"x":14,"y":4},{"x":11,"y":6},{"x":13,"y":8},{"x":15,"y":9}],
+    eventCount: 10,
+  },
+  4: {
+    map: [
+      "#################",
+      "#....############",
+      "#.........##....#",
+      "#....##.........#",
+      "####.##...##....#",
+      "####.###.###....#",
+      "##....#...###.###",
+      "##....#...###.###",
+      "##..............#",
+      "##....##.###....#",
+      "#####.......#####",
+      "#####.......#####",
+      "#################"
+    ],
+    start: {"x":1,"y":1},
+    exit: {"x":8,"y":11},
+    sanctuary: {"x":2,"y":3},
+    npc: null,
+    altars: [{"x":3,"y":8},{"x":8,"y":3},{"x":14,"y":4}],
+    miniboss: null,
+    setpieces: [{"x":2,"y":9},{"x":15,"y":2}],
+    enemySpawns: [{"x":4,"y":3},{"x":7,"y":2},{"x":2,"y":7},{"x":5,"y":8},{"x":9,"y":4},{"x":12,"y":3},{"x":15,"y":5},{"x":13,"y":8},{"x":7,"y":7},{"x":10,"y":10}],
+    lootSpawns: [{"x":3,"y":2},{"x":4,"y":6},{"x":7,"y":4},{"x":12,"y":2},{"x":15,"y":3},{"x":5,"y":9},{"x":9,"y":7},{"x":14,"y":9},{"x":6,"y":11}],
+    eventSpawns: [{"x":2,"y":1},{"x":4,"y":2},{"x":3,"y":6},{"x":5,"y":7},{"x":4,"y":9},{"x":8,"y":2},{"x":9,"y":3},{"x":7,"y":6},{"x":8,"y":7},{"x":12,"y":4},{"x":13,"y":5},{"x":15,"y":8},{"x":12,"y":9},{"x":5,"y":10},{"x":11,"y":11},{"x":7,"y":11}],
+    eventCount: 12,
+  },
+}
+
+function authoredDungeon(seed: string, width: number, height: number, floor: number): DungeonLayout | null {
+  const plan = CAMPAIGN[floor]
+  if (!plan || width < 17 || height < 13) return null
+  const rnd = seededRandom(seed + ':authored-v1')
+  const copy = (p: Point) => ({ ...p })
+  return {
+    map: Array.from({ length: height }, (_, y) => (plan.map[y] || '').padEnd(width, '#')),
+    start: copy(plan.start),
+    exit: copy(plan.exit),
+    sanctuary: copy(plan.sanctuary),
+    npc: plan.npc ? copy(plan.npc) : null,
+    altars: plan.altars.map(copy),
+    miniboss: plan.miniboss ? copy(plan.miniboss) : null,
+    setpieces: plan.setpieces.map(copy),
+    enemySpawns: plan.enemySpawns.map(copy),
+    lootSpawns: [...plan.lootSpawns.slice(0, 2), ...shuffle(plan.lootSpawns.slice(2), rnd)].map(copy),
+    eventSpawns: shuffle(plan.eventSpawns, rnd).slice(0, plan.eventCount).map(copy),
+  }
+}
+
 export function generateDungeon(seed: string, width = 19, height = 15, floor = 1): DungeonLayout {
   if (width % 2 === 0 || height % 2 === 0) throw new Error('Dungeon dimensions must be odd.')
+  const authored = authoredDungeon(seed, width, height, floor)
+  if (authored) return authored
   const rnd = seededRandom(seed)
   const grid = Array.from({ length: height }, () => Array.from({ length: width }, () => '#'))
   const start = { x: 1, y: 1 }

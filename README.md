@@ -22,3 +22,7 @@ The previous premium renderer stack loaded several presentation layers in sequen
 - nearest-neighbour pixel scaling to 800×500
 
 The project remains original and does not use copyrighted assets from commercial games.
+
+## Authored campaign (C64 architecture revision)
+
+The four campaign maps now use hand-designed 17×13 plans: prison cell blocks and guardroom; buried city with a market, plaza, theatre and two shrines; fractured memory galleries; and a three-anchor ritual complex. The Salt Warden guards the only passage to the first boss. Objectives, landmarks, enemies and guaranteed equipment stay in deliberate locations. Seeds still vary optional event locations, additional loot and combat rolls. Existing v5 saves retain their stored maps; start a new expedition to see all four new plans. Smaller custom maps retain the legacy generator. Run `npm run validate` for topology and campaign regression tests.
