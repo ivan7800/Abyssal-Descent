@@ -1,6 +1,6 @@
-import { ENEMY_DEFS, FLOOR_DATA, ITEM_DEFS, SETPIECE_TEXT } from './game/content.js?v=2.3.0-r6'
-import { getLanguage, localizeEnemy, localizeFloor, localizeItem, translateText } from './i18n.js?v=2.3.0-r6'
-import { CODEX_KEY, ENDING_TITLES, SAVE_KEY, loadCodex, makeExportBundle, parseImport, safeGet, safeRemove, safeSet, saveCodex, updateCodexFromSnapshot } from './meta.js?v=2.3.0-r6'
+import { ENEMY_DEFS, FLOOR_DATA, ITEM_DEFS, SETPIECE_TEXT } from './game/content.js?v=2.3.0-r7'
+import { getLanguage, localizeEnemy, localizeFloor, localizeItem, translateText } from './i18n.js?v=2.3.0-r7'
+import { CODEX_KEY, ENDING_TITLES, SAVE_KEY, loadCodex, makeExportBundle, parseImport, safeGet, safeRemove, safeSet, saveCodex, updateCodexFromSnapshot } from './meta.js?v=2.3.0-r7'
 
 let api=window.__abyssal
 if(!api)api=await new Promise((resolve,reject)=>{let tries=0;const poll=()=>{if(window.__abyssal)return resolve(window.__abyssal);if(++tries>200)return reject(new Error('Abyssal v1.2 layer could not find the core runtime'));setTimeout(poll,5)};poll()})

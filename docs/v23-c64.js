@@ -1,9 +1,11 @@
-import { architecturePlan } from './game/generator.js?v=2.3.0-r6'
+import { makePixelArt, THEMES } from './pixel-art.js?v=2.3.0-r7'
+import { architecturePlan } from './game/generator.js?v=2.3.0-r7'
 const api=window.__abyssal
 if(!api)throw new Error('Abyssal C64 layer could not find core runtime')
 const game=api.getGame?.();if(!game?.scene||!game?.ctx)throw new Error('Abyssal C64 layer could not find canvas runtime')
 const scene=game.scene,screen=game.ctx,W=320,H=200,SX=800/W,SY=500/H
 const low=document.createElement('canvas');low.width=W;low.height=H;const c=low.getContext('2d',{alpha:false});c.imageSmoothingEnabled=false;screen.imageSmoothingEnabled=false
+const art=makePixelArt(()=>document.createElement('canvas'))
 const C={black:'#000000',white:'#ffffff',red:'#883932',cyan:'#67b6bd',purple:'#8b3f96',green:'#55a049',blue:'#40318d',yellow:'#bfce72',orange:'#8b5429',brown:'#574200',lred:'#b86962',dgrey:'#505050',grey:'#787878',lgreen:'#94e089',lblue:'#7869c4',lgrey:'#9f9f9f'}
 const ACT={1:[C.black,C.brown,C.orange,C.yellow],2:[C.black,C.blue,C.cyan,C.lblue],3:[C.black,C.purple,C.lblue,C.white],4:[C.black,C.red,C.lred,C.orange]}
 const DIRS=[{x:0,y:-1},{x:1,y:0},{x:0,y:1},{x:-1,y:0}],MAX=6
@@ -42,28 +44,33 @@ function traceRay(column){
  }
  return{x,y,dist:32,axis:0,u:0,near:{x:scene.player.x,y:scene.player.y}}
 }
+const wallDepth=new Float32Array(W)
 function drawWorld(pal){
- px(0,9,W,91,pal[0]);px(0,100,W,91,C.black)
- for(const y of [108,120,139,165,190])ln(0,y,W,y,pal[1])
- for(const x of [0,80,160,240,319])ln(160,100,x,190,pal[1])
- for(let x=0;x<W;x+=2){
-  const hit=traceRay(x+1),dist=Math.max(.12,hit.dist),h=Math.min(380,118/dist)
-  const top=Math.max(9,Math.floor(100-h/2)),bottom=Math.min(191,Math.ceil(100+h/2)),kind=zoneAt(hit.near)?.[4]||'entry'
-  const grout=hit.u<.045||hit.u>.955,side=hit.axis===(DIRS[scene.player.dir].x!==0?0:1)
-  px(x,top,2,bottom-top,grout?pal[0]:dist>5?pal[1]:side?pal[2]:pal[1])
-  if(dist<4&&!grout){
-   const y=100-h/2
-   for(const a of [.33,.66]){const yy=Math.floor(y+h*a);if(yy>top&&yy<bottom)px(x,yy,2,1,pal[0])}
-   if((kind==='cells'||kind==='guard')&&hit.u>.2&&hit.u<.8&&dist<2.5){
-    const t=Math.max(top,Math.floor(y+h*.19)),b=Math.min(bottom,Math.ceil(y+h*.65))
-    if(b>t)px(x,t,2,b-t,Math.floor(hit.u*9)%2===0?pal[3]:C.black)
-   }else if((kind==='mirror'||kind==='dream')&&hit.u>.25&&hit.u<.75){
-    const t=Math.max(top,Math.floor(y+h*.22)),b=Math.min(bottom,Math.ceil(y+h*.72));if(b>t)px(x,t,2,b-t,hit.u<.3||hit.u>.7?pal[3]:C.dgrey)
-   }else if(['shrine','ritual','boss','observatory'].includes(kind)&&Math.abs(hit.u-.5)<.13){
-    const yy=Math.floor(100-Math.abs(hit.u-.5)*h);if(yy>=top&&yy<bottom)px(x,yy,2,2,pal[3])
-   }
+ const theme=THEMES[scene.floor]||THEMES[1]
+ px(0,9,W,91,theme.ceiling);px(0,100,W,91,theme.floor[0])
+ // Perspective tiles sample world coordinates; paving follows movement and turns.
+ const d=DIRS[scene.player.dir],r=DIRS[(scene.player.dir+1)%4]
+ const ox=scene.player.x+.5,oy=scene.player.y+.5
+ for(let y=106;y<191;y+=4){
+  const z=59/(y-100),step=2*z*1.18/W
+  for(let x=0;x<W;){
+   const camera=(x-W/2)/(W/2)*1.18
+   const wx=ox+d.x*z+r.x*camera*z,wy=oy+d.y*z+r.y*camera*z
+   const frac=r.x?wx-Math.floor(wx):wy-Math.floor(wy)
+   const span=Math.max(1,Math.min(W-x,Math.ceil((r.x+r.y>0?1-frac:frac||1)/step)))
+   const tile=(Math.floor(wx)+Math.floor(wy))&1
+   px(x,y,span,4,theme.floor[1+tile]);if(span>3)px(x,y,1,4,theme.floor[0])
+   x+=span
   }
-  if(dist<6){px(x,top,2,1,pal[3]);px(x,bottom-1,2,1,pal[2])}
+ }
+ for(let x=0;x<W;x+=2){
+  const hit=traceRay(x+.5),dist=Math.max(.12,hit.dist),h=Math.min(500,118/dist)
+  wallDepth[x]=wallDepth[x+1]=dist
+  const kind=zoneAt(hit.near)?.[4]||'entry'
+  const front=hit.axis===(d.x!==0?0:1),shade=Math.min(2,(dist>2.7?1:0)+(dist>5.2||!front?1:0))
+  const tex=art.wall(scene.floor,kind,shade)
+  const top=Math.floor(100-h/2),height=Math.max(1,Math.ceil(h)),u=Math.min(63,Math.floor(hit.u*64))
+  c.drawImage(tex,u,0,1,64,x,top,2,height)
  }
 }
 function passageText(){
@@ -99,12 +106,39 @@ function locationLabel(pal){
  c.fillStyle=pal[3];c.font='8px monospace';c.textBaseline='top';c.fillText(z[api.getLanguage?.()==='es'?6:5].toUpperCase(),7,12)
 }
 function atDepth(depth){const d=DIRS[scene.player.dir],x=scene.player.x+d.x*depth,y=scene.player.y+d.y*depth;return{x,y}}
-function enemySprite(kind,boss,depth,pal){const f=frames[Math.min(depth,MAX)],cx=(f.l+f.r)>>1,ground=f.b-2,s=Math.max(1,Math.round((f.r-f.l)/42));const h=(boss?36:24)*s,w=(boss?22:14)*s,y=ground-h;const dark=C.black,body=boss?pal[3]:pal[2],hi=boss?C.white:pal[3];px(cx-w/2,y+h*.28,w,h*.72,dark);px(cx-w*.36,y+h*.08,w*.72,h*.3,body);px(cx-w*.28,y,w*.56,h*.18,dark);px(cx-w*.18,y+h*.1,w*.12,Math.max(1,s),hi);px(cx+w*.06,y+h*.1,w*.12,Math.max(1,s),hi);if(kind.includes('moth')){px(cx-w,y+h*.3,w*.45,h*.45,body);px(cx+w*.55,y+h*.3,w*.45,h*.45,body)}if(kind.includes('leech')){px(cx-w*.55,y+h*.72,w*1.1,h*.18,body)}if(kind==='choir'){for(let i=-2;i<=2;i++)px(cx+i*4*s,y+h*.12+(Math.abs(i)%2)*3*s,3*s,4*s,hi)}if(boss){ln(cx-w*.7,y+h*.36,cx-w*.95,ground,pal[3],Math.max(1,s));ln(cx+w*.7,y+h*.36,cx+w*.95,ground,pal[3],Math.max(1,s))}}
-function drawEntity(depth,pal){landmark(depth,pal);const p=atDepth(depth);const e=scene.enemies?.find(x=>!x.defeated&&x.x===p.x&&x.y===p.y);if(e)enemySprite(e.kind,e.boss,depth,pal);const loot=scene.loot?.find(x=>!x.taken&&x.x===p.x&&x.y===p.y);if(loot){const f=frames[Math.min(depth,MAX)],cx=(f.l+f.r)>>1;px(cx-2,f.b-6,5,3,pal[3]);px(cx-1,f.b-7,3,1,C.white)}}
-function activeEnemy(pal){const e=scene.activeEnemy?.();if(e)enemySprite(e.kind,e.boss,1,pal)}
+// Sprites use the same camera transform as the walls, with per-column occlusion.
+function drawCreature(enemy,active=false){
+ const sprite=art.sprites[enemy.kind];if(!sprite)return
+ const d=DIRS[scene.player.dir],r=DIRS[(scene.player.dir+1)%4]
+ const dx=enemy.x-scene.player.x,dy=enemy.y-scene.player.y
+ const depth=active?.74:dx*d.x+dy*d.y,side=active?0:dx*r.x+dy*r.y
+ if(depth<=0||depth>8)return
+ const center=160+(side/depth)/1.18*160
+ const h=Math.min(active?(enemy.boss?152:122):155,Math.max(3,(enemy.boss?132:92)/depth))
+ const w=h*17/20,ground=active?181:Math.min(184,100+59/depth)
+ const left=Math.floor(center-w/2),top=Math.floor(ground-h),width=Math.max(1,Math.ceil(w)),height=Math.max(1,Math.ceil(h))
+ if(left>=W||left+width<=0)return
+ if(active){c.drawImage(sprite,left,top,width,height);return}
+ for(let x=Math.max(0,left);x<Math.min(W,left+width);x+=2){
+  if(wallDepth[x]+.01<depth)continue
+  const u=Math.min(16,Math.floor((x-left)*17/width))
+  c.drawImage(sprite,u,0,1,20,x,top,Math.min(2,left+width-x),height)
+ }
+}
+function drawEntity(depth,pal){
+ landmark(depth,pal);const p=atDepth(depth),loot=scene.loot?.find(x=>!x.taken&&x.x===p.x&&x.y===p.y)
+ if(loot){const f=frames[Math.min(depth,MAX)],cx=(f.l+f.r)>>1;px(cx-3,f.b-7,7,5,pal[1]);px(cx-2,f.b-8,5,2,pal[3]);px(cx-1,f.b-5,3,1,C.white)}
+}
+function drawCreatures(){
+ const active=scene.activeEnemy?.(),d=DIRS[scene.player.dir]
+ const depth=e=>(e.x-scene.player.x)*d.x+(e.y-scene.player.y)*d.y
+ const visible=(scene.enemies||[]).filter(e=>!e.defeated&&e!==active&&depth(e)>0).sort((a,b)=>depth(b)-depth(a))
+ for(const e of visible)drawCreature(e)
+ if(active)drawCreature(active,true)
+}
 function hud(pal){px(0,0,W,9,C.black);const name=String(scene.floorName||'ABYSS').toUpperCase().slice(0,24);c.fillStyle=pal[3];c.font='8px monospace';c.textBaseline='top';c.fillText(`ACT ${scene.floor||1}  ${name}`,4,1);c.fillStyle=C.lgrey;c.fillText(`HP ${Math.max(0,scene.hp|0)}/${scene.maxHp|0}  SAN ${Math.max(0,scene.sanity|0)}/${scene.effectiveMaxSanity?.()??scene.baseMaxSanity??0}`,168,1);px(0,191,W,9,C.black);c.fillStyle=pal[3];c.fillText(passageText(),4,192)}
-function render(){if(scene.mode==='title'||!scene.layout){scene.__c64Legacy?.();return}const pal=ACT[scene.floor]||ACT[1];px(0,0,W,H,C.black);px(0,9,W,182,pal[0]);drawWorld(pal);let wall=MAX+1;for(let d=1;d<=MAX;d++){if(cell(0,d)!=='.'){wall=d;break}}for(let d=Math.min(MAX,wall-1);d>=1;d--)drawEntity(d,pal);activeEnemy(pal);locationLabel(pal);hud(pal);screen.save();screen.imageSmoothingEnabled=false;screen.clearRect(0,0,800,500);screen.drawImage(low,0,0,800,500);screen.restore();scene.drawMinimap?.();scene.drawCompass?.();scene.drawCrosshair?.();scene.drawLocalSpecialMarker?.();scene.drawSetpieceAura?.();if(scene.hp<=0)scene.drawOverlay?.('LOST TO THE ABYSS','Load your save or begin another expedition');else if(scene.mode==='ending')scene.drawOverlay?.(scene.endingTitle,'The expedition is complete');else scene.clearOverlay?.();scene.emit?.()}
+function render(){if(scene.mode==='title'||!scene.layout){scene.__c64Legacy?.();return}const pal=ACT[scene.floor]||ACT[1];px(0,0,W,H,C.black);px(0,9,W,182,pal[0]);drawWorld(pal);let wall=MAX+1;for(let d=1;d<=MAX;d++){if(cell(0,d)!=='.'){wall=d;break}}for(let d=Math.min(MAX,wall-1);d>=1;d--)drawEntity(d,pal);drawCreatures();locationLabel(pal);hud(pal);screen.save();screen.imageSmoothingEnabled=false;screen.clearRect(0,0,800,500);screen.drawImage(low,0,0,800,500);screen.restore();scene.drawMinimap?.();scene.drawCompass?.();scene.drawCrosshair?.();scene.drawLocalSpecialMarker?.();scene.drawSetpieceAura?.();if(scene.hp<=0)scene.drawOverlay?.('LOST TO THE ABYSS','Load your save or begin another expedition');else if(scene.mode==='ending')scene.drawOverlay?.(scene.endingTitle,'The expedition is complete');else scene.clearOverlay?.();scene.emit?.()}
 scene.__c64Legacy=scene.draw.bind(scene);scene.draw=render;game.canvas.style.imageRendering='pixelated';game.canvas.style.background=C.black;document.body.classList.add('c64-mode');if(scene.mode!=='title'&&scene.layout)scene.draw()
-function stamp(){const b=document.getElementById('badge');if(b)b.textContent='C64 ARCHITECTURE · v2.3.0-r6';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'ARQUITECTURA C64 · v2.3.0-r6':'C64 EDITION · v2.3.0-r6'}
+function stamp(){const b=document.getElementById('badge');if(b)b.textContent='PIXEL ART · v2.3.0-r7';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'PIXEL ART · v2.3.0-r7':'PIXEL ART · v2.3.0-r7'}
 game.events.on('snapshot',stamp);setTimeout(stamp,0)
-window.__abyssalV23={version:'2.3.0-r6',renderer:'c64-raycast-architecture',redraw:render,internalResolution:[320,200],traceRay,passageText}
+window.__abyssalV23={version:'2.3.0-r7',renderer:'indexed-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText}

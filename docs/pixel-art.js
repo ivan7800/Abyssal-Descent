@@ -130,7 +130,9 @@ function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
 function texture(make,floor,material,shade){
  const {canvas,c}=surface(make,64,64),p=THEMES[floor].wall
  const col=i=>p[Math.max(0,Math.min(4,i-shade))]
- rect(c,0,0,64,64,col(0))
+ const image=typeof c.createImageData==='function'?c.createImageData(64,64):null
+ const buffer=image?.data
+ const rgb=Array.from({length:5},(_,i)=>{const n=parseInt(col(i).slice(1),16);return[n>>16&255,n>>8&255,n&255,255]})
  const block=material==='plaza'?32:material==='crypt'?16:24,course=material==='plaza'?16:material==='boss'?32:16
  for(let y=0;y<64;y++){
   const row=Math.floor(y/course),offset=row%2?Math.floor(block/2):0,yy=y%course
@@ -146,9 +148,10 @@ function texture(make,floor,material,shade){
    if((material==='ritual'||material==='boss')&&Math.abs(Math.abs(x-32)+Math.abs(y-30)-15)<2)i=4
    if(material==='shore'&&y>44)i=(x+y)%9<2?3:1
    if(material==='market'&&y>=29&&y<=34)i=yy===0?0:3
-   rect(c,x,y,1,1,col(i))
+   if(buffer)buffer.set(rgb[i],(y*64+x)*4);else rect(c,x,y,1,1,col(i))
   }
  }
+ if(buffer)c.putImageData(image,0,0)
  return canvas
 }
 export function makePixelArt(make){
