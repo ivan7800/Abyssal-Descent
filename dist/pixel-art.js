@@ -155,11 +155,75 @@ function texture(make,floor,material,shade){
  return canvas
 }
 export function makePixelArt(make){
- const sprites={},walls=new Map()
+ const sprites={},animations={},props={},walls=new Map()
  for(const [id,pattern] of Object.entries(CREATURES)){
-  const rows=pattern.split('\n'),{canvas,c}=surface(make,17,20),p=CREATURE_PALETTES[id]
-  rows.forEach((row,y)=>[...row].forEach((v,x)=>{const i='odseh'.indexOf(v);if(i>=0)rect(c,x,y,1,1,p[i])}))
-  sprites[id]=canvas
+  const source=BOSS_ART[id]||pattern,palette=CREATURE_PALETTES[id]
+  const frames=[0,1].map(frame=>indexedSprite(make,source,palette,2,frame))
+  sprites[id]=frames[0];animations[id]=frames
  }
- return{sprites,wall(floor,kind,shade){const m=materialFor(kind),k=floor+':'+m+':'+shade;if(!walls.has(k))walls.set(k,texture(make,floor,m,shade));return walls.get(k)}}
+ for(const [id,pattern] of Object.entries(PROP_ART))props[id]=indexedSprite(make,pattern,PROP_COLORS[id],2)
+ return{sprites,animations,props,wall(floor,kind,shade){const m=materialFor(kind),k=floor+':'+m+':'+shade;if(!walls.has(k))walls.set(k,texture(make,floor,m,shade));return walls.get(k)}}
+}
+// Expanded original boss silhouettes and small decorative sprites.
+export const BOSS_ART={
+  "salt_knight": "..........oooo...........\n.........osssso..........\n........osheeeso.........\n.......osheddheso........\n.......osheodheso........\n.......osheodheso........\n........osddeso..........\n.........ooooo...........\n.....oooosssssoooo.......\n...oosheesddsseehsoo.....\n..osheesseddsseesehso....\n..osheedsheehsddeehso....\n..osheedsheehsddeehso....\n..osheesseddsseesehso....\n...ossooooossoooossso....\n..osso..osddso...osso....\n..osso..osddso...osso....\n..osso..osddso..osso.....\n.osheeo.osddso..osso.....\n.osheeo.osddso..ohho.....\n.osheeo.osddso..ohho.....\n.osheeo.ossdso..ohho.....\n..osso..osddso..ohho.....\n...oo..osdo.odo.ohho.....\n.......osdo.odo.ohho.....\n.......osdo.odo.ohho.....\n......osso...ossoho......\n......osso...ossooo......\n.....ossso...ossso.......\n.....ooooo...ooooo.......",
+  "choir": ".......oo......oo........\n....oooeeo....oeeooo.....\n...osheeeesoosheeeeso....\n..osheodoeeshheodoehso...\n..osheoooeeessheooehso...\n...osheeeesoosheeeso.....\n....ooooooo..oooooo......\n.......osheeeso..........\n......osheodoehso........\n.....osheooooehso........\n.....osheeeeeehso........\n......ooooosooo..........\n...ooosssddsssoo.........\n..osheeeedddeeehsoo......\n.osheodoeedeeodoehso.....\n.osheoooeedeeoooehso.....\n..osheeeedddeeehso.......\n...ooooosddsooooo........\n.....osdsddsdsso.........\n....osdssddssddso........\n...osdssodoodsddso.......\n...osddsooodosddso.......\n..osddssodoodsddssso.....\n..osdssdsoosdssddssso....\n.osdssddsddsddssdddso....\n.osddssddsddsddsdddso....\n.osdssddsddsddssdddso....\n.osddssddsddsddsdddso....\n.osssddddddddddsssso.....\n..oooooooooooooooooo.....",
+  "abyss_heart": "oo....................oo.\nosoo................ooso.\n.ossoo............oosso..\n..ossssoo......oosssso...\n...ossssoooooooosssso....\n.....oossdddddssoo.......\n...oosshhhhhhhhhssoo.....\n..osshheeeeeeeehhsso.....\n.osheeeddoooddeeehso.....\n.osheeddohhhoddeehso.....\n.osheddohhddhoddehso.....\n.osheddohdoodhoddehso....\n.osheddohdoohoddeehso....\n.osheddohdoodhoddehso....\n.osheddohhddhoddeehso....\n.osheeddohhhoddeehso.....\n.osheeeddoooddeeehso.....\n..osshheeeeeeeehhsso.....\n...oosshhhhhhhhhssoo.....\n.....oossdddddssoo.......\n...ossssoooooooosssso....\n..ossssoo......oosssso...\n.ossoo............oosso..\nosoo................ooso.\noo....................oo.\n...........oo............\n..........osso...........\n.........osddso..........\n..........osso...........\n...........oo............",
+  "void_saint": "...........h.............\n......h....h....h........\n.......h...h...h.........\n....h...h..h..h...h......\n.....h...heeh...h........\n..hhhhhhhheehhhhhhhhh....\n.....h...heeh...h........\n....h...h..h..h...h......\n.......h...h...h.........\n......h....h....h........\n.........oooooo..........\n........ohddddho.........\n.......ohdooooodho.......\n.......ohdooooodho.......\n.......ohdooooodho.......\n.....oohhdooooodhhoo.....\n...oohhddoooooooodhhoo...\n..ohhddooooooooooddhho...\n.ohhddooooooooooooddhho..\n.ohdodoooooooooooododhho.\n.oho.odoooooooooodo.oho..\n..o..odoooooooooodo..o...\n.....odoooooooooodo......\n....oddooooooooooddo.....\n....oddooooooooooddo.....\n...oddsooooooooosddo.....\n...oddsooooooooosddo.....\n..oddssddddddddssddo.....\n.oddddddddddddddddddo....\n..oooooooooooooooooo....."
+}
+export const PROP_ART={
+  "torch": "....h.....\n...heh....\n...heeh...\n..heeeh...\n..heeeh...\n...eeh....\n....s.....\n...oso....\n...oso....\n...oso....\n....o.....\n....o.....",
+  "chains": "..oo......\n..os......\n..oo......\n...os.....\n...oo.....\n..os......\n..oo......\n...os.....\n...oo.....\n..os......\n..oo......\n...o......",
+  "bones": "..........\n..........\n...eee....\n..esese...\n..eoeoe...\n...ese....\n...sss....\n..s...s...\n.sss.sss..\n....s...s.\n...s..sss.\n..........",
+  "barrel": "..........\n..........\n..oooooo..\n.osssddso.\n.oseesdso.\n.ooooooo.o\n.osssddso.\n.oseesdso.\n.osssddso.\n.ooooooo.o\n..oooooo..\n..........",
+  "statue": "....oo....\n...osse...\n...osso...\n....oo....\n...osso...\n..osssso..\n..osdoso..\n..osdoso..\n...osso...\n...osso...\n..osssso..\n.oooooooo.",
+  "books": "oooooooooo\nosheesdeso\nosheesdeso\noooooooooo\nosdeesheso\nosdeesheso\noooooooooo\noshesedeso\noshesedeso\noooooooooo\nosssssssso\noooooooooo",
+  "sarcophagus": "..........\n...oooo...\n..osssso..\n..oseeso..\n..osddso..\n..osddso..\n..osddso..\n..osddso..\n..oseeso..\n..osssso..\n.ossssso..\noooooooooo",
+  "idol": "....hh....\n...heeh...\n...oeeo...\n..osssso..\n.osodoso..\n.osodoso..\n..osssso..\n...oddo...\n...oddo...\n..osssso..\n.ossssso..\noooooooooo",
+  "candle": "....h.....\n...heh....\n....h.....\n....e.....\n....e.....\n...ese....\n...ese....\n...ese....\n...ese....\n..osssso..\n..osssso..\noooooooooo",
+  "mirror": "..oooooo..\n.oseeeeso.\n.osehheso.\n.osheeeso.\n.oseeheso.\n.oseheeso.\n.oseeeeso.\n.osehheso.\n.oseeeeso.\n.osssddso.\n..oooooo..\n....oo....",
+  "rubble": "..........\n..........\n..........\n..........\n..........\n..........\n....oo....\n..oossoo..\n.osssddso.\nosddssddso\nosssddssso\noooooooooo",
+  "altar": "....hh....\n...heeh...\n....h.....\n....s.....\n...oso....\n..osssso..\n.osheehso.\noooooooooo\n.osssddso.\n.osddsdso.\n.osssddso.\noooooooooo",
+  "lever": ".......h..\n......hs..\n.....hs...\n....hs....\n...hs.....\n..hs......\n..osoo....\n.ossssso..\n.osdddso..\n.ossssso..\noooooooooo\n..........",
+  "scroll": "..........\n..........\n.ohhhhhho.\n.oeseseeo.\n.oeseeseo.\n.oeseseeo.\n.oeseeseo.\n.ohhhhhho.\n..oooooo..\n..........\n..........\n..........",
+  "chest": "..........\n..........\n..........\n..oooooo..\n.osheehso.\nosssssssso\noooooooooo\nosddhdd.ds\nosddhdd.ds\nosssssssso\noooooooooo\n..........",
+  "npc": "....oo....\n...osso...\n...oeeo...\n....oo....\n...oddo...\n..oddddo..\n.odsd.sd.d\n.odsd.sd.d\n.oddddd.do\n..oddddo..\n.oddddddo.\noooooooooo",
+  "stair": "..........\n...oooo...\n..osssso..\n.osooooso.\n.osooooso.\n.osooooso.\n.osooooso.\n.osooooso.\n.osooooso.\n.osssssso.\n.oeeeeeeo.\noooooooooo"
+}
+const PROP_COLORS={
+ torch:['#24191b','#69402d','#a87338','#e8a64f','#fff1b8'],chains:['#1b171d','#463d42','#78665e','#a28e73','#dcc9a2'],
+ bones:['#231b20','#62534c','#95836c','#c7b697','#e5d4ad'],barrel:['#21181a','#573727','#805339','#b3834c','#ddba7e'],
+ statue:['#1c1b22','#3c4141','#6a7972','#a2a79a','#d4d0b5'],books:['#231820','#5c4137','#896245','#bfa177','#dcc99b'],
+ sarcophagus:['#211c23','#544750','#857777','#baad95','#e3d2af'],idol:['#1c1323','#553248','#8d5764','#c18188','#efc8ab'],
+ candle:['#20191c','#6a4330','#ad8353','#dfbe83','#fff0b1'],mirror:['#201b2e','#413b5e','#777397','#aaa6cb','#ebe5f4'],
+ rubble:['#211b20','#4a3f41','#76645a','#a28b71','#d9c5a4'],altar:['#221b26','#523746','#865263','#bd8f8d','#efd0a0'],
+ lever:['#20191c','#5a4438','#937458','#c4a67c','#f4ddb1'],scroll:['#2c2020','#75543a','#ad8259','#d9b887','#f2dfb0'],
+ chest:['#20171a','#573b2e','#90633e','#c7a36a','#f1d39c'],npc:['#1a1d25','#3d4e59','#687f86','#bdafa1','#e8d2ae'],
+ stair:['#18151d','#3f343b','#75645c','#b3a081','#e5cf9d']
+}
+const BOSS_IDS=new Set(Object.keys(BOSS_ART))
+function indexedSprite(make,pattern,palette,scale=1,frame=0){
+ const rows=pattern.split('\n'),w=Math.max(...rows.map(r=>r.length)),h=rows.length
+ const {canvas,c}=surface(make,w*scale,h*scale)
+ const at=(x,y)=>rows[y]?.[x]||'.'
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const v=at(x,y),i='odseh'.indexOf(v);if(i<0)continue
+  for(let sy=0;sy<scale;sy++)for(let sx=0;sx<scale;sx++){
+   let j=i
+   // Refine interior edges and material highlights at the new pixel scale.
+   if(scale>1&&i>0){if(sx===0&&at(x-1,y)==='.')j=Math.min(4,i+1);if(sy===scale-1&&at(x,y+1)==='.')j=Math.max(0,i-1);if(i===2&&hash(x*scale+sx,y*scale+sy,frame+11)%19===0)j=3}
+   const shift=frame===1&&y<h*.55&&v!=='o'&&i>1?1:0
+   rect(c,x*scale+sx,y*scale+sy,1,1,palette[Math.min(4,j+shift)])
+  }
+ }
+ return canvas
+}
+export function itemIcon(defId){
+ const ids={surveyor_knife:'blade',ritual_athame:'blade',trench_hatchet:'axe',bone_sabre:'blade',coral_blade:'blade',cantor_needle:'blade',bell_hammer:'hammer',dream_sickle:'sickle',void_lance:'blade',star_cutter:'blade',brass_compass:'compass',glass_eye:'eye',iron_token:'seal',salt_charm:'seal',choir_mask:'mask',mirror_shard:'mirror',saint_bone:'bone',field_dressing:'bandage',strong_dressing:'bandage',lucid_tonic:'tonic',white_tincture:'tonic',black_draught:'tonic',salt_seal:'seal',city_canticle:'scroll',black_star:'star',abyss_key:'key'}
+ const glyphs={blade:'..h...../...h..../....h.../.....h../....he../...he.../..he..../.o......',axe:'..hhhh../..heeh../..hhhh../....s.../....s.../...s..../...s..../..s.....',hammer:'.hhhhhh./.heeeeh./.hhhhhh./...s..../...s..../...s..../...s..../...s....',sickle:'..hhhh../.h....h./.h....../..h...../...h..../....s.../.....s../......s.',compass:'.hhhhhh./hs....sh/h..h...h/h.hhh..h/h..h...h/h......h/hs....sh/.hhhhhh.',eye:'..hhhh../.hssss h./hs.ee.sh/hs.hh.sh/hs.ee.sh/.hssssh./..hhhh../........',seal:'..hhhh../.hssss h./hs..h.sh/hs.h..sh/hs..h.sh/.hssssh./..hhhh../........',mask:'..hhhh../.heeeeh./he.ee.eh/heoeeoeh/heehee h/.heeeeh./..heeh../...hh...',mirror:'...h..../..heh.../.heeh.../heeh..../heh...../h......./......../........',bone:'.hh...hh/heeh.heh/.heeheh./..heeh../...ee.../..heeh../.he..eh./.hh..hh.',bandage:'.hhhhhh./heeeeeeh/hehheeeh/heehheeh/heeehheh/heeeeeeh/.hhhhhh./........',tonic:'...hh.../...hh.../..heeh../.hssss h./.hssssh./.hssssh./.heeeeh./..hhhh..',scroll:'.hhhhhh./heeeeeeh/hehheeeh/heeeheeh/hehheeeh/heeeeeeh/.hhhhhh./........',star:'...h..../.h.h.h../..hhh.../hhhhhhh./..hhh.../.h.h.h../...h..../........',key:'..hhhh../.h....h./.h....h./..hhhh../....h.../....hhh./....h.../....hhh.'}
+ const pattern=(glyphs[ids[defId]]||glyphs.seal).split('/')
+ const palette={h:'#e8cda0',e:'#9d8066',s:'#586d78',o:'#28232b'}
+ let paths=''
+ for(let y=0;y<8;y++)for(let x=0;x<8;x++){const v=pattern[y]?.[x];if(palette[v])paths+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+palette[v]+'"/>'}
+ return '<svg class="item-pixel-icon" aria-hidden="true" viewBox="0 0 8 8" shape-rendering="crispEdges">'+paths+'</svg>'
 }

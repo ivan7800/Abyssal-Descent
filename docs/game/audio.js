@@ -3,6 +3,7 @@ export class AbyssAudio {
     master = null;
     drone = null;
     droneGain = null;
+    ambientVoices = [];
     sfxMaster = null;
     ambienceMaster = null;
     sfxVolume = .85;
@@ -56,18 +57,21 @@ export class AbyssAudio {
         if (!ctx || !this.master)
             return;
         this.stopDrone();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = floor >= 3 ? 'sawtooth' : 'sine';
-        osc.frequency.value = 38 + floor * 7;
-        gain.gain.value = .028;
-        osc.connect(gain);
-        gain.connect(this.ambienceMaster ?? this.master);
-        osc.start();
-        this.drone = osc;
-        this.droneGain = gain;
+    const notes = [[43,65,87],[41,61.5,82],[38,57,80.6],[31,46.5,65.7]][Math.max(0,Math.min(3,floor-1))]
+    for(let i=0;i<notes.length;i++){
+      const osc=ctx.createOscillator(),gain=ctx.createGain()
+      osc.type=i===0?'sine':i===1?'triangle':'sine'
+      osc.frequency.value=notes[i]
+      gain.gain.value=i===0?.022:i===1?.012:.007
+      osc.connect(gain);gain.connect(this.ambienceMaster??this.master);osc.start()
+      this.ambientVoices.push({osc,gain})
+    }
+
     }
     stopDrone() {
+    for(const {osc,gain} of this.ambientVoices){try{osc.stop();osc.disconnect();gain.disconnect()}catch{/* already stopped */}}
+    this.ambientVoices=[]
+
         try {
             this.drone?.stop();
         }
