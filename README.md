@@ -36,3 +36,7 @@ The C64 renderer now shows named bilingual locations, distinct masonry, prison g
 Each authored floor contains a clue and an optional interactable mechanism. Read the clue, then operate the corresponding switch. Floor IV also requires its existing three anchors. The mechanisms open real walkable routes or a concealed memory cache, with one-time loot. The first shortcut cannot bypass the Salt Warden. These puzzles are optional and do not replace the existing mandatory quest gates. State is stored in the existing v5 save's map, quest flags and loot. Older procedural saves do not acquire mismatched mechanisms.
 
 Regression coverage includes the real scene's clue/switch/save/load/reward methods using simulated storage, and every view of the four closed and opened maps (3,196 camera positions/orientations). A real browser visual playthrough remains necessary.
+
+### Indexed pixel art (r7)
+
+Four muted horror palettes, 14 original 17×20 indexed creature silhouettes, nine wall materials with three light levels (108 cached variants), perspective paving, and depth-tested creature sprites replace the flat prototype art. No extra renderer layers or map changes. The aesthetic is 16-bit inspired within the existing 320×200 viewport, not hardware-authentic C64 graphics. Automated render coverage uses simulated Canvas; visual review and hardware performance remain pending.

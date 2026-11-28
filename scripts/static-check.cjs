@@ -1,1 +1,12 @@
-const fs=require('fs'),path=require('path');const d=path.resolve(__dirname,'../docs');const h=fs.readFileSync(path.join(d,'index.html'),'utf8'),b=fs.readFileSync(path.join(d,'bootstrap.js'),'utf8'),s=fs.readFileSync(path.join(d,'sw.js'),'utf8');for(const x of ['./bootstrap.js?v=2.3.0','./v23.css?v=2.3.0'])if(!h.includes(x))throw Error('index missing '+x);for(const x of ["await import('./main.js?v=2.3.0')","await import('./v23-c64.js?v=2.3.0')",'clearStaleWorker'])if(!b.includes(x))throw Error('bootstrap missing '+x);if(/v1[5]-renderer|v20-premium|v21-art|v22-art/.test(b))throw Error('heavy legacy render layers still loaded');for(const x of ['abyssal-descent-v2.3.0-r1','./v23-c64.js','./v23.css'])if(!s.includes(x))throw Error('sw missing '+x);for(const f of ['main.js','v12.js','v13.js','v14.js','v23-c64.js','v23.css','game/DungeonScene.js','game/generator.js'])if(!fs.existsSync(path.join(d,f)))throw Error('missing '+f);console.log('Static C64 release check: OK')
+const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
+const d=path.resolve(__dirname,'../docs'),read=p=>fs.readFileSync(path.join(d,p),'utf8')
+const h=read('index.html'),b=read('bootstrap.js'),s=read('sw.js')
+const release=b.match(/const RELEASE='([^']+)'/)[1]
+for(const x of ['bootstrap.js','v23.css'])assert(h.includes(x+'?v='+release),'index missing '+x)
+for(const x of ['main.js','v23-c64.js'])assert(b.includes(x+'?v='+release),'bootstrap missing '+x)
+assert(b.includes('clearStaleWorker'))
+assert(!/v1[5]-renderer|v20-premium|v21-art|v22-art/.test(b))
+assert(s.includes('abyssal-descent-'+release))
+for(const x of ['v23-c64.js','v23.css','pixel-art.js'])assert(s.includes(x+'?v='+release),'sw missing '+x)
+for(const x of ['main.js','v12.js','v13.js','v14.js','v23-c64.js','v23.css','pixel-art.js','game/DungeonScene.js','game/generator.js'])assert(fs.existsSync(path.join(d,x)),x)
+console.log('Static pixel-art release check: OK')

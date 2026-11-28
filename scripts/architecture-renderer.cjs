@@ -11,7 +11,8 @@ const path=require('node:path'),{pathToFileURL}=require('node:url')
  const scene={mode:'playing',floor:1,layout:generateDungeon('architecture',17,13,1),player:{x:1,y:1,dir:1},enemies:[],loot:[],hp:20,maxHp:20,sanity:20,baseMaxSanity:20,draw(){},relativeCell(side,forward){const [dx,dy]=dirs[this.player.dir],[rx,ry]=dirs[(this.player.dir+1)%4];return this.layout.map[this.player.y+dy*forward+ry*side]?.[this.player.x+dx*forward+rx*side]??'#'}}
  const game={scene,ctx,canvas:{style:{}},events:{on(){}}}
  global.window={__abyssal:{getGame:()=>game,getLanguage:()=>lang}}
- global.document={createElement:()=>({getContext:()=>ctx}),body:{classList:{add(){}}},getElementById:()=>null,querySelector:()=>null}
+ let surfaces=0
+ global.document={createElement:()=>++surfaces===1?{getContext:()=>ctx}:{getContext:()=>({fillRect(){},createImageData(w,h){return{data:new Uint8ClampedArray(w*h*4)}},putImageData(){}})},body:{classList:{add(){}}},getElementById:()=>null,querySelector:()=>null}
  await import(pathToFileURL(path.resolve(__dirname,'../docs/v23-c64.js')).href)
  let views=0,maxOps=0;const names=new Set()
  for(let f=1;f<=4;f++){
