@@ -45,7 +45,7 @@ function traceRay(column){
  return{x,y,dist:32,axis:0,u:0,near:{x:scene.player.x,y:scene.player.y}}
 }
 const wallDepth=new Float32Array(W)
-const DECOR={"1":[[2,1,"torch",-0.34],[6,1,"chains",0.34],[4,3,"bones",-0.32],[8,4,"barrel",0.35],[3,9,"rubble",-0.32],[4,10,"sarcophagus",0.34],[7,10,"chest",-0.32],[11,4,"torch",-0.35],[13,6,"chains",0.35],[12,10,"statue",-0.32],[14,10,"candle",0.34]],"2":[[3,1,"statue",-0.32],[7,1,"barrel",0.34],[10,2,"books",0.32],[3,4,"books",-0.34],[8,5,"statue",0.33],[6,7,"rubble",-0.35],[3,9,"candle",0.33],[13,2,"idol",-0.33],[8,10,"statue",-0.34],[12,9,"candle",0.35],[15,10,"idol",0.33]],"3":[[3,1,"mirror",-0.34],[4,3,"candle",0.33],[5,4,"books",-0.33],[3,7,"mirror",0.34],[3,10,"bones",-0.34],[9,8,"idol",0.34],[11,2,"mirror",-0.34],[13,3,"mirror",0.35],[14,4,"candle",-0.34],[12,9,"idol",0.33],[14,10,"mirror",-0.34]],"4":[[2,2,"idol",-0.34],[4,2,"candle",0.34],[3,7,"bones",-0.33],[4,8,"idol",0.34],[8,3,"statue",0.35],[9,6,"candle",-0.34],[13,3,"idol",-0.34],[14,4,"statue",0.34],[13,8,"rubble",0.34],[7,10,"candle",-0.34],[10,10,"idol",0.34]]}
+const DECOR={"1":[[2,1,"torch",-0.34],[6,1,"chains",0.34],[4,3,"bones",-0.32],[8,4,"barrel",0.35],[3,9,"rubble",-0.32],[4,10,"sarcophagus",0.34],[7,10,"chest",-0.32],[11,4,"torch",-0.35],[13,6,"chains",0.35],[12,10,"statue",-0.32],[14,10,"candle",0.34],[3,2,"rack",0.33],[2,4,"web",-0.33],[4,6,"root",-0.33],[5,9,"desk",-0.33],[8,9,"vessel",0.33],[12,6,"rack",-0.33],[13,9,"slab",-0.33]],"2":[[3,1,"statue",-0.32],[7,1,"barrel",0.34],[10,2,"books",0.32],[3,4,"books",-0.34],[8,5,"statue",0.33],[6,7,"rubble",-0.35],[3,9,"candle",0.33],[13,2,"idol",-0.33],[8,10,"statue",-0.34],[12,9,"candle",0.35],[15,10,"idol",0.33],[3,3,"desk",-0.33],[6,1,"vessel",0.33],[7,2,"alembic",0.33],[8,4,"tapestry",-0.33],[10,6,"vessel",-0.33],[2,10,"slab",-0.33],[14,3,"tapestry",0.33],[13,9,"vessel",-0.33]],"3":[[3,1,"mirror",-0.34],[4,3,"candle",0.33],[5,4,"books",-0.33],[3,7,"mirror",0.34],[3,10,"bones",-0.34],[9,8,"idol",0.34],[11,2,"mirror",-0.34],[13,3,"mirror",0.35],[14,4,"candle",-0.34],[12,9,"idol",0.33],[14,10,"mirror",-0.34],[4,1,"web",0.33],[5,3,"desk",-0.33],[4,7,"root",0.33],[3,8,"alembic",0.33],[8,7,"tapestry",0.33],[11,3,"slab",-0.33],[13,10,"root",0.33]],"4":[[2,2,"idol",-0.34],[4,2,"candle",0.34],[3,7,"bones",-0.33],[4,8,"idol",0.34],[8,3,"statue",0.35],[9,6,"candle",-0.34],[13,3,"idol",-0.34],[14,4,"statue",0.34],[13,8,"rubble",0.34],[7,10,"candle",-0.34],[10,10,"idol",0.34],[3,2,"root",0.33],[3,6,"slab",0.33],[7,3,"vessel",-0.33],[8,6,"root",-0.33],[12,3,"alembic",0.33],[14,8,"slab",-0.33],[6,10,"tapestry",-0.33],[9,11,"vessel",-0.33]]}
 const BOSS_DECOR={"1":["statue","chains","candle"],"2":["statue","idol","candle"],"3":["mirror","idol","candle"],"4":["idol","statue","candle"]}
 let animationFrame=0,lastAnimation=0,visualTime=0,attackAt=-10000,hurtAt=-10000,deathAt=-10000,deathEnemy=null,enemyAttackAt=-10000
 function drawProp(sprite,x,y,size,offset=0,active=false){
@@ -68,7 +68,7 @@ function drawEnvironment(){
  if(campaignMap())for(const [x,y,id,offset] of DECOR[scene.floor]||[])if(l.map[y]?.[x]==='.'){
   const walls=DIRS.filter(d=>l.map[y+d.y]?.[x+d.x]==='#')
   const edge=walls.length?walls[offset<0?0:walls.length-1]:{x:offset<0?-1:1,y:0}
-  add({x:x+edge.x*Math.abs(offset),y:y+edge.y*Math.abs(offset)},id,id==='torch'||id==='statue'||id==='mirror'?72:38)
+  add({x:x+edge.x*Math.abs(offset),y:y+edge.y*Math.abs(offset)},id,['torch','statue','mirror','rack','root','tapestry','web'].includes(id)?72:38)
  }
  add(l.sanctuary,'torch',78,.2);add(l.exit,'stair',95)
  if(l.npc)add(l.npc,'npc',90)
@@ -98,8 +98,16 @@ function drawWorld(pal){
    const wx=ox+d.x*z+r.x*camera*z,wy=oy+d.y*z+r.y*camera*z
    const frac=r.x?wx-Math.floor(wx):wy-Math.floor(wy)
    const span=Math.max(1,Math.min(W-x,Math.ceil((r.x+r.y>0?1-frac:frac||1)/step)))
-   const tile=(Math.floor(wx)+Math.floor(wy))&1
-   px(x,y,span,4,theme.floor[1+tile]);if(span>3)px(x,y,1,4,theme.floor[0])
+   const tile=(Math.floor(wx)+Math.floor(wy))&1,room=zoneAt({x:Math.floor(wx),y:Math.floor(wy)})?.[4]||'entry'
+   const ornament=['shrine','ritual','boss','observatory','plaza'].includes(room)
+   const fx=wx-Math.floor(wx),fy=wy-Math.floor(wy),inlay=ornament&&Math.abs(Math.abs(fx-.5)+Math.abs(fy-.5)-.31)<.075
+   const wet=room==='shore'||room==='well'
+   px(x,y,span,4,inlay?theme.wall[3]:wet&&tile?theme.wall[1]:theme.floor[1+tile])
+   if(span>3)px(x,y,1,4,theme.floor[0])
+   // Mirrored projection for masonry courses overhead. The walls occlude these strips.
+   const cy=196-y,beam=Math.floor((d.x?wx:wy)*2)%4===0
+   px(x,cy,span,3,beam?theme.wall[1]:theme.ceiling)
+   if(span>6&&beam)px(x,cy,1,3,theme.wall[2])
    x+=span
   }
  }
@@ -150,14 +158,14 @@ function locationLabel(pal){
 function atDepth(depth){const d=DIRS[scene.player.dir],x=scene.player.x+d.x*depth,y=scene.player.y+d.y*depth;return{x,y}}
 // Sprites use the same camera transform as the walls, with per-column occlusion.
 function drawCreature(enemy,active=false){
- const frame=scene.reducedMotion?0:enemy===deathEnemy&&visualTime-deathAt<360?5:active&&visualTime-attackAt<140?4:active&&visualTime-enemyAttackAt<160?3:active&&visualTime-enemyAttackAt<300?2:((animationFrame+(scene.turnSerial||0)+(enemy.phase||0))%2)
+ const frame=scene.reducedMotion?0:enemy===deathEnemy&&visualTime-deathAt<360?5:active&&visualTime-attackAt<105?4:active&&visualTime-enemyAttackAt>=105&&visualTime-enemyAttackAt<175?2:active&&visualTime-enemyAttackAt>=175&&visualTime-enemyAttackAt<295?3:((animationFrame+(scene.turnSerial||0)+(enemy.phase||0))%2)
  const sprite=art.animations[enemy.kind]?.[frame]||art.sprites[enemy.kind];if(!sprite)return
  const d=DIRS[scene.player.dir],r=DIRS[(scene.player.dir+1)%4]
  const dx=enemy.x-scene.player.x,dy=enemy.y-scene.player.y
  const depth=active?.74:dx*d.x+dy*d.y,side=active?0:dx*r.x+dy*r.y
  if(depth<=0||depth>8)return
  const center=160+(side/depth)/1.18*160
- const h=Math.min(active?(enemy.boss?152:122):155,Math.max(3,(enemy.boss?132:92)/depth))
+ const h=Math.min(active?(enemy.boss?152:122):155,Math.max(3,(enemy.boss?132:92)/depth))*(frame===3?1.06:frame===5?.86:1)
  const w=h*sprite.width/sprite.height,ground=active?181+(scene.reducedMotion?0:frame*2):Math.min(184,100+59/depth)
  const left=Math.floor(center-w/2),top=Math.floor(ground-h),width=Math.max(1,Math.ceil(w)),height=Math.max(1,Math.ceil(h))
  if(left>=W||left+width<=0)return
@@ -177,14 +185,19 @@ function drawCreatures(){
  const depth=e=>(e.x-scene.player.x)*d.x+(e.y-scene.player.y)*d.y
  const visible=(scene.enemies||[]).filter(e=>!e.defeated&&e!==active&&depth(e)>0).sort((a,b)=>depth(b)-depth(a))
  for(const e of visible)drawCreature(e)
- if(active)drawCreature(active,true);else if(deathEnemy&&visualTime-deathAt<360&&!scene.reducedMotion)drawCreature(deathEnemy,true)
+ if(active)drawCreature(active,true);else if(deathEnemy&&deathEnemy.floor===scene.floor&&visualTime-deathAt<360&&!scene.reducedMotion)drawCreature(deathEnemy,true)
 }
 function drawAtmosphere(){
  const theme=THEMES[scene.floor]||THEMES[1],frame=scene.reducedMotion?0:animationFrame
  // Few subtle, bounded particles; no opaque fog covering routes.
  for(let i=0;i<13;i++){
   const x=(i*97+frame*(i%3+1)*2+scene.player.x*11)%W,y=26+(i*41+frame*(i%2?1:2))%151
-  if(wallDepth[x]>1.15)px(x,y,1,i%5===0?2:1,i%4===0?theme.light:theme.wall[2])
+  if(wallDepth[x]>1.15){
+   const col=i%4===0?theme.light:theme.wall[2]
+   if(scene.floor===1&&i%3===0)px(x,y,1,3,col)
+   else if(scene.floor===4&&i%5===0){px(x,y,3,1,col);px(x+1,y-1,1,3,col)}
+   else px(x,y,1,i%5===0?2:1,col)
+  }
  }
 }
 function drawWeapon(){
@@ -196,14 +209,14 @@ function drawWeapon(){
  if(progress>.25){for(let i=0;i<7;i++)px(Math.round(155+progress*18+i*4),Math.round(105-progress*30-i*3),3,2,i%2?C.white:C.yellow)}
  if(visualTime-hurtAt<140&&!scene.reducedMotion){px(0,22,2,168,C.red);px(318,22,2,168,C.red)}
 }
-function hud(pal){px(0,0,W,9,C.black);const name=String(scene.floorName||'ABYSS').toUpperCase().slice(0,24);c.fillStyle=pal[3];c.font='8px monospace';c.textBaseline='top';c.fillText(`ACT ${scene.floor||1}  ${name}`,4,1);c.fillStyle=C.lgrey;c.fillText(`HP ${Math.max(0,scene.hp|0)}/${scene.maxHp|0}  SAN ${Math.max(0,scene.sanity|0)}/${scene.effectiveMaxSanity?.()??scene.baseMaxSanity??0}`,168,1);px(0,191,W,9,C.black);c.fillStyle=pal[3];c.fillText(passageText(),4,192)}
+function hud(pal){px(0,0,W,9,C.black);const name=String(scene.floorName||['','FORGOTTEN CELLS','CITY BELOW','DREAMING DEPTHS','GREAT ABYSS'][scene.floor]||'ABYSS').toUpperCase().slice(0,24);c.fillStyle=pal[3];c.font='8px monospace';c.textBaseline='top';c.fillText(`ACT ${scene.floor||1}  ${name}`,4,1);c.fillStyle=C.lgrey;c.fillText(`HP ${Math.max(0,scene.hp|0)}/${scene.maxHp|0}  SAN ${Math.max(0,scene.sanity|0)}/${scene.effectiveMaxSanity?.()??scene.baseMaxSanity??0}`,168,1);px(0,191,W,9,C.black);c.fillStyle=pal[3];c.fillText(passageText(),4,192)}
 function render(emit=true){if(scene.mode==='title'||!scene.layout){scene.__c64Legacy?.();return}const pal=ACT[scene.floor]||ACT[1];px(0,0,W,H,C.black);px(0,9,W,182,pal[0]);drawWorld(pal);drawEnvironment();drawCreatures();drawAtmosphere();drawWeapon();locationLabel(pal);hud(pal);screen.save();screen.imageSmoothingEnabled=false;screen.clearRect(0,0,800,500);screen.drawImage(low,0,0,800,500);screen.restore();scene.drawMinimap?.();scene.drawCompass?.();scene.drawCrosshair?.();scene.drawLocalSpecialMarker?.();scene.drawSetpieceAura?.();if(scene.hp<=0)scene.drawOverlay?.('LOST TO THE ABYSS','Load your save or begin another expedition');else if(scene.mode==='ending')scene.drawOverlay?.(scene.endingTitle,'The expedition is complete');else scene.clearOverlay?.();if(emit)scene.emit?.()}
 // Read-only visual event hook; combat rules and RNG are untouched.
 const previousFeel=scene.gameFeel?.bind(scene)
 if(previousFeel)scene.gameFeel=function(kind){
  if(!scene.reducedMotion){
   const now=visualTime
-  if(kind==='attack'||kind==='critical'){attackAt=now;const e=scene.activeEnemy?.();if(e&&e.hp<=0){deathEnemy={...e};deathAt=now}}
+  if(kind==='attack'||kind==='critical'){attackAt=now;const e=scene.activeEnemy?.();if(e&&e.hp<=0){deathEnemy={...e,floor:scene.floor};deathAt=now}}
   if(kind==='hurt'){hurtAt=now;enemyAttackAt=now}
  }
  return previousFeel(kind)
@@ -211,7 +224,7 @@ if(previousFeel)scene.gameFeel=function(kind){
 scene.__c64Legacy=scene.draw.bind(scene);scene.draw=render;game.canvas.style.imageRendering='pixelated';game.canvas.style.background=C.black;document.body.classList.add('c64-mode');if(scene.mode!=='title'&&scene.layout)scene.draw()
 function stamp(){const b=document.getElementById('badge');if(b)b.textContent='GOTHIC EDITION · v2.3.0-r8';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'PIXEL ART · v2.3.0-r8':'PIXEL ART · v2.3.0-r8'}
 game.events.on('snapshot',stamp);setTimeout(stamp,0)
-// Combat-only animation, capped at 5 Hz; no repeated UI snapshots.
+// Bounded redraws for atmosphere, combat and short effects; no repeated UI snapshots.
 if(typeof window.requestAnimationFrame==='function'){
  const tick=now=>{
   visualTime=now

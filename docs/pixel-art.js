@@ -237,6 +237,8 @@ const PROP_COLORS={
  chest:['#20171a','#573b2e','#90633e','#c7a36a','#f1d39c'],npc:['#1a1d25','#3d4e59','#687f86','#bdafa1','#e8d2ae'],
  stair:['#18151d','#3f343b','#75645c','#b3a081','#e5cf9d']
 }
+Object.assign(PROP_ART,{"rack":"oooooooooooo\nosssssssssso\nos..s..s..so\nos..s..s..so\nos..s..s..so\nos..s..s..so\nos..s..s..so\nos..s..s..so\nosssssssssso\nos..o..o..so\nos........so\noo........oo","desk":"............\n...hh.......\n...hh..sss..\n..ehhe.osso.\n..ehhe.osso.\noooooooooooo\nosssssssssso\noooooooooooo\nos........so\nos........so\nos........so\noo........oo","alembic":".....hh.....\n.....hh.....\n....heeh....\n...heooeh...\n..heoddoeh..\n..heodddeh..\n...heeeeh...\n.....hh.....\n...oohhoo...\n..osssssso..\n..osssssso..\n..oooooooo..","root":"s...........\nss..........\nos..s.......\n.ossso......\n..osssso....\n....osssso..\n......osssso\n........osso\n.........oso\n..........so\n...........s\n...........o","web":"h..........h\n.h........h.\n..h..hh..h..\n...h.h..h...\nhhhhhhhhhhhh\n...h.h..h...\n..h..hh..h..\n.h........h.\nh..........h\n............\n............\n............","slab":"............\n.....h......\n....heh.....\n....hsh.....\n....heh.....\n....hsh.....\n..oooooooo..\n.osssssssso.\nosheeeeeehso\nosssssssssso\nosddddddddso\noooooooooooo","vessel":"............\n....oooo....\n...osssso...\n....osso....\n..osssssso..\n.oseeedddso.\n.oseeedddso.\n.osdddsssso.\n.osdddsssso.\n..osssssoo..\n...osssso...\n...oooooo...","tapestry":"oooooooooooo\nosssssssssso\nosheeeehhhso\nosheddeehhso\nosheddeehhso\nosheeeehhhso\nosheehehhhso\nosheeeehhhso\nosheddeehhso\nosheeeehhhso\nosssssssssso\no.o.o.o.o.o."});
+Object.assign(PROP_COLORS,{"rack":["#22181c","#533a31","#826347","#bca070","#e0c49a"],"desk":["#21191d","#624037","#8f6550","#ba9b76","#ded3b2"],"alembic":["#1d2528","#3c5550","#718a6b","#bdab70","#f0d9ac"],"root":["#24191f","#46342b","#80604d","#a58660","#c1a47b"],"web":["#27212e","#4d4358","#756a81","#a298a9","#bdb6ba"],"slab":["#21191f","#4f3944","#80616b","#b98e85","#e1c8b1"],"vessel":["#191e22","#3d4244","#6c7676","#9b9f8c","#c8bda2"],"tapestry":["#241923","#58313e","#956070","#b28c74","#d9bc91"]});
 const BOSS_IDS=new Set(Object.keys(BOSS_ART))
 function indexedSprite(make,pattern,palette,scale=1,frame=0){
  const rows=pattern.split('\n'),w=Math.max(...rows.map(r=>r.length)),h=rows.length
@@ -274,7 +276,7 @@ export function itemIcon(defId){
 export const WEAPON_IDS=['surveyor_knife','ritual_athame','trench_hatchet','bone_sabre','coral_blade','cantor_needle','bell_hammer','dream_sickle','void_lance','star_cutter']
 function makeWeapon(make,id){
  const {canvas,c}=surface(make,64,64)
- const metal=id==='coral_blade'?['#4b282b','#9c5d56','#e4a080']:id==='bone_sabre'?['#4d443c','#b9a789','#e8d7b5']:['#302c36','#777480','#cfcebc']
+ const metal=({coral_blade:['#4b282b','#9c5d56','#e4a080'],bone_sabre:['#4d443c','#b9a789','#e8d7b5'],ritual_athame:['#33253d','#84658f','#d7bdd9'],cantor_needle:['#3b312a','#a28a52','#eed69a'],void_lance:['#1f2638','#4d7193','#c0e5f6'],star_cutter:['#342238','#8a6d9d','#f9dfbe'],bell_hammer:['#3b2a21','#9a7542','#e7bd72'],dream_sickle:['#2e2641','#7d6c9b','#d5cce5']})[id]||['#302c36','#777480','#cfcebc']
  const put=(x,y,w,h,col)=>rect(c,x,y,w,h,col)
  // Gloved fingers and wrapped hilt.
  for(let y=47;y<64;y++){const left=29+Math.floor((y-47)/4);put(left,y,24,1,'#20191e');put(left+2,y,19,1,y%4===0?'#8c6850':'#5c423a')}
@@ -285,8 +287,8 @@ function makeWeapon(make,id){
   for(let y=3;y<31;y++){const x=11+Math.floor((y-8)*(y-8)/29);put(x,y,8,1,metal[0]);put(x+1,y,6,1,metal[1]);put(x+1,y,1,1,metal[2])}
   put(23,28,23,4,metal[1])
  }else{
-  const length=id==='surveyor_knife'?20:id==='ritual_athame'?25:32,tip=29-length
-  for(let y=Math.max(0,tip);y<=31;y++){const center=42-Math.floor((31-y)*.43),half=Math.max(1,Math.min(id==='cantor_needle'||id==='void_lance'?3:7,Math.floor((y-tip)/3)));put(center-half,y,half*2+1,1,metal[0]);put(center-half+1,y,Math.max(1,half*2-1),1,metal[1]);put(center-half+1,y,1,1,metal[2]);if(id==='coral_blade'&&y%4===0)put(center+half,y,3,1,metal[2])}
+  const length=id==='surveyor_knife'?20:id==='ritual_athame'?25:id==='void_lance'?35:32,tip=29-length
+  for(let y=Math.max(0,tip);y<=31;y++){const center=42-Math.floor((31-y)*.43),half=Math.max(1,Math.min(id==='cantor_needle'?2:id==='void_lance'?4:id==='star_cutter'?5:7,Math.floor((y-tip)/3)));put(center-half,y,half*2+1,1,metal[0]);put(center-half+1,y,Math.max(1,half*2-1),1,metal[1]);put(center-half+1,y,1,1,metal[2]);if(id==='coral_blade'&&y%4===0)put(center+half,y,3,1,metal[2])}
   put(31,31,20,3,'#a88958');put(34,34,14,2,'#4d352b')
  }
  return canvas
