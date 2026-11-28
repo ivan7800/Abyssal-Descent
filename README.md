@@ -2,7 +2,7 @@
 
 Original MIT-licensed cosmic-horror grid dungeon crawler for the browser.
 
-**Current release candidate: v2.3.0-r18.** [Play online](https://ivan7800.github.io/Abyssal-Descent/) · [Release QA](https://github.com/ivan7800/Abyssal-Descent/actions/runs/46167238617) · [Pages deployment](https://github.com/ivan7800/Abyssal-Descent/actions/runs/46167237692)
+**Current verified playable release: v2.3.0-r18 — Definitive Gothic Edition.** [Play online](https://ivan7800.github.io/Abyssal-Descent/) · [Release QA](https://github.com/ivan7800/Abyssal-Descent/actions/runs/46171312063) · [Pages deployment](https://github.com/ivan7800/Abyssal-Descent/actions/runs/46171311841)
 
 ## Complete game scope
 
@@ -40,7 +40,7 @@ npm run dev
 
 The static browser release lives in `docs/`; `dist/` mirrors it. `src/` is a separate legacy/source development path. Run `npm run release-check` for the maintained automated static and engine suite. For Chromium smoke, install the locked Playwright browser with `npx playwright install chromium`, run the static dev server and then `npm run browser-smoke` in another terminal.
 
-The campaign content is complete; r18 adds a bilingual manual, credits and an illustrated epilogue. The r18 automated engine matrix passed 73/73 Normal runs, 15/15 Story runs and 12/15 Nightmare runs (at least one win for every class); three Nightmare losses are retained as meaningful difficulty outcomes. The new browser/CI checks still require a successful run. Further changes should target reproducible defects. Human difficulty, subjective art/audio quality and compatibility with devices beyond the tested Chromium configurations remain unverified. See the release history below for the evolution of the game.
+The campaign content is complete; r18 adds a bilingual manual, credits and an illustrated epilogue. The r18 automated engine matrix passed 73/73 Normal runs, 15/15 Story runs and 12/15 Nightmare runs (at least one win for every class); three Nightmare losses are retained as meaningful difficulty outcomes. Release QA and Pages deployment for r18 (commit `1efb63f2b0acfb5642e9280654c71a6b249e8f37`) both completed successfully. Chromium smoke covered synthetic standard controller movement, manual and credits access, modal input isolation, difficulty persistence and offline resume. Downloaded desktop and mobile screenshots were inspected; the mobile layout requires vertical scrolling. The downloaded npm audit report contains zero vulnerabilities in all severity categories. Physical controller compatibility and subjective human campaign quality remain unverified. GitHub Actions reports non-blocking legacy Node runtime deprecation warnings. Feature development is frozen. Further changes should target reproducible defects. Human difficulty, subjective art/audio quality and compatibility with devices beyond the tested Chromium configurations remain unverified. See the release history below for the evolution of the game.
 
 ## Authored campaign (C64 architecture revision)
 
