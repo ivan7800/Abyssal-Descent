@@ -1,5 +1,5 @@
-import { makePixelArt, THEMES } from './pixel-art.js?v=2.3.0-r12'
-import { architecturePlan } from './game/generator.js?v=2.3.0-r12'
+import { makePixelArt, THEMES } from './pixel-art.js?v=2.3.0-r13'
+import { architecturePlan } from './game/generator.js?v=2.3.0-r13'
 const api=window.__abyssal
 if(!api)throw new Error('Abyssal C64 layer could not find core runtime')
 const game=api.getGame?.();if(!game?.scene||!game?.ctx)throw new Error('Abyssal C64 layer could not find canvas runtime')
@@ -277,12 +277,12 @@ function drawWeapon(){
 }
 function hud(pal){
  const es=api.getLanguage?.()==='es'
- const names=es?['','CELDAS OLVIDADAS','CIUDAD ENTERRADA','PROFUNDIDADES ONIRICAS','GRAN ABISMO']:['','FORGOTTEN CELLS','BURIED CITY','DREAMING DEPTHS','GREAT ABYSS']
+ const names=es?['','CELDAS OLVIDADAS','CIUDAD ENTERRADA','MUNDO ONIRICO','GRAN ABISMO']:['','FORGOTTEN CELLS','BURIED CITY','DREAMING DEPTHS','GREAT ABYSS']
  const maxSan=typeof scene.maxSanity==='function'?scene.maxSanity():scene.baseMaxSanity??0
  px(0,0,W,9,'#140e15');c.font='8px monospace';c.textBaseline='top'
  c.fillStyle='#e4c17e';c.fillText((es?'ACTO ':'ACT ')+(scene.floor||1)+'  '+(names[scene.floor]||'ABYSS'),4,1)
  c.fillStyle='#f1dbbb';c.fillText(`HP ${Math.max(0,scene.hp|0)}/${scene.maxHp|0}  SAN ${Math.max(0,scene.sanity|0)}/${maxSan}`,168,1)
- px(0,191,W,9,'#140e15');c.fillStyle='#e4c17e';c.fillText(passageText(),4,192)
+ px(0,191,W,9,'#140e15');c.fillStyle='#e4c17e';c.fillText(passageText()+' · '+['N','E','S',es?'O':'W'][scene.player.dir],4,192)
 }
 
 let visualLayout=null
@@ -302,19 +302,39 @@ if(previousDefeat)scene.defeatEnemy=function(enemy){
  if(enemy&&!scene.reducedMotion){deathEnemy={...enemy,floor:scene.floor};deathAt=visualTime}
  return previousDefeat(enemy)
 }
+// Rare, deterministic ambience cues after real movement, independent of gameplay RNG.
+function ambientEcho(){
+ const audio=scene.audio,steps=scene.steps||0,ratio=scene.sanity/Math.max(1,scene.maxSanity?.()||scene.baseMaxSanity||1)
+ if(!audio?.enabled||scene.mode!=='playing'||scene.hp<=0||scene.activeEnemy?.()||steps<3)return
+ const interval=ratio<.35?5:ratio<.65?9:17
+ if(steps%interval!==0)return
+ const ctx=audio.ensure?.();if(!ctx||!audio.ambienceMaster||ctx.state!=='running')return
+ try{
+  const osc=ctx.createOscillator(),gain=ctx.createGain(),pan=ctx.createStereoPanner?.(),now=ctx.currentTime
+  const tones=[0,87,62,123,46],duration=scene.floor===3?.46:.32
+  osc.type=scene.floor===3?'triangle':'sine';osc.frequency.setValueAtTime(tones[scene.floor]||70,now)
+  osc.frequency.exponentialRampToValueAtTime((tones[scene.floor]||70)*.63,now+duration)
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.04,now+.045);gain.gain.exponentialRampToValueAtTime(.0001,now+duration)
+  osc.connect(gain);if(pan){pan.pan.value=steps%2?.68:-.68;gain.connect(pan);pan.connect(audio.ambienceMaster)}else gain.connect(audio.ambienceMaster)
+  osc.onended=()=>{osc.disconnect();gain.disconnect();pan?.disconnect()}
+  osc.start(now);osc.stop(now+duration+.02)
+ }catch{/* ambience is optional and never interrupts movement */}
+}
+const previousMove=scene.move?.bind(scene)
+if(previousMove)scene.move=function(sign){const old=this.steps;const result=previousMove(sign);if(this.steps!==old)ambientEcho();return result}
 scene.__c64Legacy=scene.draw.bind(scene);scene.draw=render;game.canvas.style.imageRendering='pixelated';game.canvas.style.background=C.black;document.body.classList.add('c64-mode');if(scene.mode!=='title'&&scene.layout)scene.draw()
-function stamp(){const b=document.getElementById('badge');if(b)b.textContent='GOLDEN GOTHIC · v2.3.0-r12';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'GOLDEN GOTHIC · v2.3.0-r12':'GOLDEN GOTHIC · v2.3.0-r12'}
+function stamp(){const b=document.getElementById('badge');if(b)b.textContent='DEFINITIVE GOTHIC · v2.3.0-r13';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'DEFINITIVE GOTHIC · v2.3.0-r13':'DEFINITIVE GOTHIC · v2.3.0-r13'}
 game.events.on('snapshot',stamp);setTimeout(stamp,0)
 // Bounded redraws for atmosphere, combat and short effects; no repeated UI snapshots.
 if(typeof window.requestAnimationFrame==='function'){
  const tick=now=>{
   visualTime=now
   const combat=!!scene.activeEnemy?.(),effect=now-attackAt<320||now-hurtAt<320||now-deathAt<380
-  if(scene.mode==='playing'&&scene.hp>0&&!scene.reducedMotion&&!document.hidden&&now-lastAnimation>=(effect?66:combat?160:330)){
+  if(scene.mode==='playing'&&scene.hp>0&&!scene.reducedMotion&&!document.hidden&&!document.getElementById('expedition-map')?.open&&now-lastAnimation>=(effect?66:combat?160:330)){
    lastAnimation=now;animationFrame=(animationFrame+1)%120;render(false)
   }
   window.requestAnimationFrame(tick)
  }
  window.requestAnimationFrame(tick)
 }
-window.__abyssalV23={version:'2.3.0-r12',renderer:'gothic-advanced-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText,dressingPlan,environmentItems,spatialLight}
+window.__abyssalV23={version:'2.3.0-r13',renderer:'gothic-advanced-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText,dressingPlan,environmentItems,spatialLight}

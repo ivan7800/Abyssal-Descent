@@ -1,6 +1,6 @@
-import { chapterArt } from './pixel-art.js?v=2.3.0-r12'
-import { localizeFloor, translateText } from './i18n.js?v=2.3.0-r12'
-import { ACHIEVEMENTS, calculateDailyScore, dailySeed, isDailySeed, loadDaily } from './v13-meta.js?v=2.3.0-r12'
+import { chapterArt, guardianArt } from './pixel-art.js?v=2.3.0-r13'
+import { localizeFloor, translateText } from './i18n.js?v=2.3.0-r13'
+import { ACHIEVEMENTS, calculateDailyScore, dailySeed, isDailySeed, loadDaily } from './v13-meta.js?v=2.3.0-r13'
 
 let api=window.__abyssal
 if(!api)api=await new Promise((resolve,reject)=>{let tries=0;const poll=()=>{if(window.__abyssal)return resolve(window.__abyssal);if(++tries>300)return reject(new Error('Abyssal v1.4 layer could not find the core runtime'));setTimeout(poll,5)};poll()})
@@ -55,7 +55,7 @@ function showStage(kind,title,body='',stats='',art=''){
  const reduced=!!api.getState?.().reducedMotion;stageTimer=setTimeout(()=>{stage.hidden=true},reduced?900:2300)
 }
 function showAct(snapshot){const loc=localizeFloor(snapshot.floor,lang());showStage(`${t('act')} ${roman(snapshot.floor)}`,loc?.name??tr(snapshot.floorName),loc?.objective??tr(snapshot.objective),'',chapterArt(snapshot.floor))}
-function showBoss(snapshot){const e=snapshot.enemy;if(!e?.boss)return;showStage(t('guardian'),tr(e.name),`${t('phase')} ${e.phase}/${e.maxPhase}`,'',chapterArt(snapshot.floor))}
+function showBoss(snapshot){const e=snapshot.enemy;if(!e?.boss)return;showStage(t('guardian'),tr(e.name),`${t('phase')} ${e.phase}/${e.maxPhase}`,'',guardianArt(snapshot.floor))}
 function maybeDailyResult(snapshot){
  if(!isDailySeed(snapshot?.seed)||snapshot?.mode!=='ending'||!snapshot?.endingTitle||snapshot.endingTitle==='THE HEART WAITS')return
  const key=`${snapshot.seed}|${snapshot.endingTitle}|${snapshot.steps}`;if(key===lastDailyKey)return;lastDailyKey=key

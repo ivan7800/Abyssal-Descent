@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, DEFAULT_BINDINGS, achievementById, calculateDailyScore, codeLabel, dailySeed, evaluateAchievements, isDailySeed, loadAchievements, loadDaily, loadSettings, recordDaily, resetSettings, saveAchievements, saveSettings, sanitizeSettings } from './v13-meta.js?v=2.3.0-r12'
+import { ACHIEVEMENTS, DEFAULT_BINDINGS, achievementById, calculateDailyScore, codeLabel, dailySeed, evaluateAchievements, isDailySeed, loadAchievements, loadDaily, loadSettings, recordDaily, resetSettings, saveAchievements, saveSettings, sanitizeSettings } from './v13-meta.js?v=2.3.0-r13'
 
 let api=window.__abyssal
 if(!api)api=await new Promise((resolve,reject)=>{let tries=0;const poll=()=>{if(window.__abyssal)return resolve(window.__abyssal);if(++tries>300)return reject(new Error('Abyssal v1.3 layer could not find the core runtime'));setTimeout(poll,5)};poll()})
@@ -57,6 +57,7 @@ function processDaily(snapshot){if(!isDailySeed(snapshot?.seed)||snapshot?.mode!
 
 const CORE_PRIMARY=new Set(Object.values(DEFAULT_BINDINGS))
 document.addEventListener('keydown',event=>{
+ if(document.getElementById('expedition-map')?.open)return
  const target=event.target,tag=target?.tagName?.toLowerCase();if(tag==='input'||tag==='textarea'||tag==='select'||target?.isContentEditable)return
  if(event.key==='Escape'&&modal){event.preventDefault();event.stopImmediatePropagation();closeModal();return}
  if(listening){event.preventDefault();event.stopImmediatePropagation();if(['ShiftLeft','ShiftRight','ControlLeft','ControlRight','AltLeft','AltRight','MetaLeft','MetaRight','Escape'].includes(event.code))return;rebind(listening,event.code);return}

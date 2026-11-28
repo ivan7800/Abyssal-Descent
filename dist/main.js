@@ -1,10 +1,10 @@
-import { mapModel, itemComparison } from './expedition-view.js?v=2.3.0-r12'
-import { architecturePlan } from './game/generator.js?v=2.3.0-r12'
-import { itemIcon, portraitArt } from './pixel-art.js?v=2.3.0-r12'
-import Phaser from './phaser-lite.js?v=2.3.0-r12'
-import { DungeonScene } from './game/DungeonScene.js?v=2.3.0-r12'
-import { ARCHETYPES } from './game/content.js?v=2.3.0-r12'
-import { getLanguage, localizeArchetype, localizeItem, sanityLabel, setLanguage, translateText, ui } from './i18n.js?v=2.3.0-r12'
+import { mapModel, itemComparison } from './expedition-view.js?v=2.3.0-r13'
+import { architecturePlan } from './game/generator.js?v=2.3.0-r13'
+import { itemIcon, portraitArt } from './pixel-art.js?v=2.3.0-r13'
+import Phaser from './phaser-lite.js?v=2.3.0-r13'
+import { DungeonScene } from './game/DungeonScene.js?v=2.3.0-r13'
+import { ARCHETYPES } from './game/content.js?v=2.3.0-r13'
+import { getLanguage, localizeArchetype, localizeItem, sanityLabel, setLanguage, translateText, ui } from './i18n.js?v=2.3.0-r13'
 
 const initial={mode:'title',hp:1,maxHp:1,sanity:1,maxSanity:1,sanityState:'Stable',level:1,xp:0,nextXp:34,archetype:null,archetypeName:'',abilityName:'',abilityReady:true,passiveName:'',passiveDescription:'',guarded:false,log:['Choose an expedition profile to begin.'],enemy:null,dead:false,seed:'',floor:1,floorName:'The Drowned Observatory',objective:'Begin an expedition.',steps:0,position:'-',inventory:[],equippedWeaponId:null,equippedCharmId:null,hasSave:false,interaction:null,endingTitle:'',endingText:'',choices:[],journal:[],discovered:0,totalWalkable:0,audioEnabled:true,reducedMotion:false,secretCount:0,runStats:{kills:0,bossesDefeated:0,elitesDefeated:0,damageDealt:0,damageTaken:0,itemsUsed:0,retreats:0,rests:0}}
 let state=structuredClone(initial), seed='', archetype='surveyor', tab='inventory', game=null, lang=getLanguage()
@@ -34,7 +34,7 @@ const mapCopy=()=>lang==='es'?{title:'Cartografía de la expedición',close:'Cer
 const mapGlyph={exit:'↓',refuge:'+',npc:'?',altar:'◇',clue:'·',lever:'↗'}
 function openMap(){
  const scene=game?.scene,model=mapModel(scene,scene?.layout?architecturePlan(scene.layout,scene.floor):null),dialog=$('expedition-map'),t=mapCopy()
- if(!model||state.mode==='title'||dialog.open)return
+ if(!model||state.mode==='title'||dialog.open||typeof dialog.showModal!=='function')return
  const n=24,cells=model.cells.map(p=>`<rect x="${p.x*n+2}" y="${p.y*n+2}" width="20" height="20" rx="2" fill="#c5a477" stroke="#775337"/>`).join('')
  const marks=model.markers.map(p=>`<text x="${p.x*n+12}" y="${p.y*n+17}" text-anchor="middle" font-size="16" font-weight="bold" fill="#652a39">${mapGlyph[p.id]}</text>`).join('')
  const p=model.player,rotation=(p.dir||0)*90
