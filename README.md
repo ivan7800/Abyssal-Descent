@@ -18,6 +18,8 @@ Art revision 5 (audit) fixes the Playwright implicit-context failure by creating
 
 Art revision 6 adds responsive Expedition mode with collapsible tools, near-scene combat controls, quick map/inventory/journal access, safe-area padding and an iOS home-screen icon. The CI matrix exercises iPhone portrait/landscape and iPad portrait/landscape in WebKit, Android and small phones in Chromium, plus a 1280×800 Steam Deck layout. These are emulated device/browser checks, not physical hardware certification. The previous visual smoke failure counted both intended game canvases; it now selects the primary renderer.
 
+Art revision 7 adds 24 cached floor/vault/ritual surface variants (four acts, three types, two lighting states), perspective-mapped surface detailing, 12 individually authored guardian wind-up/attack/recovery overlays, act-specific ambient cue envelopes, and a shorter landscape viewport. QA fixes explicitly enable touch in every device fixture and capture the transient guardian stage without waiting for element stability. These are layered animation poses, not fully hand-drawn frame-by-frame creature replacements. New CI and visual review remain pending.
+
 ## Complete game scope
 
 - Four authored 17×13 campaign maps with distinct architecture, quest gates, four optional environmental mechanisms and eight authored anomalies. Seeds vary optional loot, events and combat rolls rather than replacing the authored maps.

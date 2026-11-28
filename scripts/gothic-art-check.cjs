@@ -24,6 +24,7 @@ function verify(g,a,defs,install,assert){
  let textures=0;const variants=new Set();
  for(let floor=1;floor<=4;floor++)for(const k of ["entry","cells","crypt","market","plaza","mirror","ritual","shore","boss"])for(let shade=0;shade<3;shade++){const t=atlas.wall(floor,k,shade);assert(t.width===128&&t.height===128,"texture dimensions");assert(t===atlas.wall(floor,k,shade),"cache reuse");assert(t.pixels?.length===128*128*4,"texture image data");variants.add(t);textures++}
  assert(variants.size===108,"texture count");
+ const planeHashes=new Set();for(let floor=1;floor<=4;floor++)for(const kind of ['floor','vault','ritual'])for(const lit of [false,true]){const p=atlas.plane(floor,kind,lit);assert(p.width===64&&p.height===64,'plane size');assert(p===atlas.plane(floor,kind,lit),'plane cache');planeHashes.add(p.hash)}assert(planeHashes.size>=12,'surface differentiation');
  
  let dressingCount=0,wallCount=0,floorCount=0,collisionChecks=0;
  for(let floor=1;floor<=4;floor++){
@@ -90,7 +91,7 @@ function verify(g,a,defs,install,assert){
  const endingTitles=["ENDING — THE LAST SURVEY","ENDING — THE TRANSLATOR","ENDING — THE OPEN MOUTH","ENDING — BEYOND THE BLACK STAR","SECRET ENDING — THE FIFTH DIRECTION"];assert(new Set(endingTitles.map(a.endingArt)).size===5,'unique ending plates');assert(endingTitles.every(t=>a.endingArt(t).includes('ending-art')),'ending plate missing');assert.equal(a.endingArt('__proto__'),'');assert.equal(a.endingArt('THE HEART WAITS'),'');assert(a.defeatArt().includes('defeat-art'),'defeat plate');
  let bossVariants=0;for(const [id,def] of Object.entries(defs.ENEMY_DEFS)){if(!def.boss)continue;for(let p=2;p<=def.phases;p++){for(let frame=0;frame<7;frame++){const s=atlas.bossSprite(id,p,frame);assert(s&&s!==atlas.animations[id][frame],'missing boss variant');assert(s===atlas.bossSprite(id,p,frame),'boss cache reuse');assert(s.width===100&&s.height===120,'boss dimensions');if(frame!==4)assert(s.hash!==atlas.animations[id][frame].hash,'phase artwork unchanged');bossVariants++}}}assert(bossVariants===42,'boss phase atlas coverage');
  for(let i=1;i<=4;i++)assert(a.guardianArt(i,2)!==a.guardianArt(i,1),'guardian phase plate '+i);
- return {views,maxOps,fights,weaponChecks,ribs,ghosts,dressingCount,wallCount,floorCount,collisionChecks,textureVariants:textures,animations:Object.values(atlas.animations).flat().length,props:Object.keys(atlas.props).length,bossVariants,endingPlates:5,invalid};
+ return {views,maxOps,fights,weaponChecks,ribs,ghosts,dressingCount,wallCount,floorCount,collisionChecks,textureVariants:textures,animations:Object.values(atlas.animations).flat().length,props:Object.keys(atlas.props).length,bossVariants,endingPlates:5,planeVariants:24,distinctPlaneHashes:planeHashes.size,invalid};
 }
 ;(async()=>{
  const base=path.resolve(__dirname,'../docs'),load=p=>import(pathToFileURL(path.join(base,p)).href)

@@ -29,7 +29,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  await page.locator('[data-v14="resume"]').click();await page.waitForFunction(()=>window.__abyssal.getState().mode==='playing');
  assert.equal(await page.evaluate(()=>JSON.stringify(window.__abyssal.getGame().scene.player)),pos,'offline resume');assert.equal(await page.evaluate(()=>window.__abyssal.getState().difficulty),'story');await page.locator('#v14-stage').waitFor({state:'hidden'});assert.equal(await page.locator('#badge').textContent(),'DEFINITIVE GOTHIC · v2.3.0-r18');
  await page.context().setOffline(false);
- const artContext=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'}),artPage=await artContext.newPage();artPage.on('pageerror',e=>errors.push(e.message));artPage.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())});await artPage.goto('http://127.0.0.1:5173/');await artPage.waitForFunction(()=>window.__abyssalRelease==='2.3.0-r18');
+ const artContext=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES',reducedMotion:'reduce'}),artPage=await artContext.newPage();artPage.on('pageerror',e=>errors.push(e.message));artPage.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())});await artPage.goto('http://127.0.0.1:5173/');await artPage.waitForFunction(()=>window.__abyssalRelease==='2.3.0-r18');
  await artPage.evaluate(async()=>{const art=await import('./pixel-art.js?v=2.3.0-r18'),meta=await import('./meta.js?v=2.3.0-r18');const section=document.createElement('section');section.id='qa-ending-plates';section.style.cssText='position:fixed;inset:0;z-index:2147483647;overflow:auto;background:#19131d;color:#e4c394;padding:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-content:start';for(const title of meta.ENDING_TITLES){const card=document.createElement('article'),h=document.createElement('h3');h.textContent=title;card.innerHTML=art.endingArt(title);card.prepend(h);section.append(card)}document.body.append(section)});
  assert.equal(await artPage.locator('#qa-ending-plates svg.ending-art').count(),5);await artPage.locator('#qa-ending-plates').screenshot({path:'browser-ending-plates.png'});await artPage.locator('#qa-ending-plates').evaluate(el=>el.remove());
  // Isolated visual fixtures, not a simulated claim of completing the campaign in Chromium.
@@ -49,7 +49,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   await canvas.screenshot({path:'browser-act-'+floor+'.png'});
   await artPage.evaluate(({kind,floor})=>{const s=window.__abyssal.getGame().scene;const e=s.makeEnemy('qa-boss-'+floor,kind,s.player.x,s.player.y,true);s.enemies.push(e);s.activeEnemyId=e.id;s.draw()},{kind:bosses[floor-1],floor});
   await artPage.locator('#v14-stage .guardian-art').waitFor({state:'visible'});
-  await artPage.locator('#v14-stage .v14-stage-card').screenshot({path:'browser-guardian-'+floor+'-intro.png'});
+  await artPage.screenshot({path:'browser-guardian-'+floor+'-intro.png',animations:'disabled'});
   await artPage.locator('#v14-stage').waitFor({state:'hidden'});
   const initial=await canvas.screenshot({path:'browser-guardian-'+floor+'-phase1.png'});
   await artPage.evaluate(()=>{const s=window.__abyssal.getGame().scene,e=s.activeEnemy();e.phase=2;e.hp=Math.ceil(e.maxHp*.32);s.draw()});

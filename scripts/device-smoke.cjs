@@ -11,7 +11,7 @@ const cases=[
 ]
 ;(async()=>{for(const [name,engine,options] of cases){
  const browser=await engine.launch({headless:true});try{
- const context=await browser.newContext({...options,locale:'es-ES'}),page=await context.newPage(),errors=[]
+ const context=await browser.newContext({...options,hasTouch:true,locale:'es-ES'}),page=await context.newPage(),errors=[]
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
  await page.goto(base);await page.waitForFunction(()=>window.__abyssalRelease==='2.3.0-r18')
  await page.locator('[data-v14="new"]').click();await page.locator('[data-archetype="surveyor"]').click()

@@ -173,11 +173,14 @@ function drawWorld(pal){
    const ornament=['shrine','ritual','boss','observatory','plaza'].includes(room)
    const fx=wx-Math.floor(wx),fy=wy-Math.floor(wy),inlay=ornament&&Math.abs(Math.abs(fx-.5)+Math.abs(fy-.5)-.31)<.075
    const wet=room==='shore'||room==='well',energy=lights.get(Math.floor(wx)+','+Math.floor(wy))||0
-   px(x,y,span,4,inlay?theme.wall[energy?3:2]:wet&&tile?theme.wall[energy?2:1]:theme.floor[energy?1+tile:tile])
+   const near=z<4.5&&span>=4,transverse=r.x?fx:fy,longitudinal=r.x?fy:fx,forward=r.x+r.y>0?transverse:1-transverse
+   const u=Math.max(0,Math.min(63,Math.floor(forward*64))),v=Math.max(0,Math.min(63,Math.floor(longitudinal*64))),sw=Math.max(1,Math.min(64-u,Math.ceil(span*step*64)))
+   if(near&&!wet)c.drawImage(art.plane(scene.floor,ornament?'ritual':'floor',energy>0),u,v,sw,1,x,y,span,4)
+   else px(x,y,span,4,inlay?theme.wall[energy?3:2]:wet&&tile?theme.wall[energy?2:1]:theme.floor[energy?1+tile:tile])
    if(span>3)px(x,y,1,4,theme.floor[0])
    // Mirrored projection for masonry courses overhead. The walls occlude these strips.
    const cy=196-y,beam=Math.floor((d.x?wx:wy)*2)%4===0
-   px(x,cy,span,3,beam?theme.wall[1]:theme.ceiling)
+   if(near)c.drawImage(art.plane(scene.floor,'vault',energy>0),u,v,sw,1,x,cy,span,3);else px(x,cy,span,3,beam?theme.wall[1]:theme.ceiling)
    if(span>6&&beam)px(x,cy,1,3,theme.wall[2])
    x+=span
   }
@@ -377,10 +380,10 @@ function ambientEcho(){
  const ctx=audio.ensure?.();if(!ctx||!audio.ambienceMaster||ctx.state!=='running')return
  try{
   const osc=ctx.createOscillator(),gain=ctx.createGain(),pan=ctx.createStereoPanner?.(),now=ctx.currentTime
-  const tones=[0,87,62,123,46],duration=scene.floor===3?.46:.32
-  osc.type=scene.floor===3?'triangle':'sine';osc.frequency.setValueAtTime(tones[scene.floor]||70,now)
+  const tones=[0,87,62,123,46],duration=[0,.34,.52,.46,.62][scene.floor]||.32
+  osc.type=scene.floor===3||scene.floor===2?'triangle':'sine';osc.frequency.setValueAtTime(tones[scene.floor]||70,now)
   osc.frequency.exponentialRampToValueAtTime((tones[scene.floor]||70)*.63,now+duration)
-  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.04,now+.045);gain.gain.exponentialRampToValueAtTime(.0001,now+duration)
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(scene.floor===4?.025:.04,now+(scene.floor===2?.10:.045));gain.gain.exponentialRampToValueAtTime(.0001,now+duration)
   osc.connect(gain);if(pan){pan.pan.value=steps%2?.68:-.68;gain.connect(pan);pan.connect(audio.ambienceMaster)}else gain.connect(audio.ambienceMaster)
   audio.trackTransient(osc,pan?[gain,pan]:[gain])
   osc.start(now);osc.stop(now+duration+.02)

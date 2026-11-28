@@ -201,8 +201,28 @@ function texture(make,floor,material,shade){
  if(buffer)c.putImageData(image,0,0)
  return canvas
 }
+// Four authored surface motifs, with separate floor, vault and ritual variants.
+// Each 64px tile uses world-space coordinates and a bounded three-level palette.
+function planeTexture(make,floor,kind,lit){
+ const {canvas,c}=surface(make,64,64),theme=THEMES[floor],ceil=kind==='vault',ritual=kind==='ritual'
+ const colors=ceil?[theme.ceiling,theme.wall[0],theme.wall[1],theme.wall[2]]:[theme.floor[0],theme.floor[1],theme.floor[2],theme.wall[lit?3:2]]
+ for(let y=0;y<64;y++)for(let x=0;x<64;x++){
+  const u=Math.min(x,63-x),v=Math.min(y,63-y),n=hash(x>>2,y>>2,floor*17+(ceil?9:0))%100
+  let i=ceil?1:1
+  if(floor===1){const course=(y+((x>>5)&1)*8)%16; i=x%32===0||course===0?0:course===1||x%32===1?2:1;if(n<12&&i===1)i=0;if(u===8&&v>8&&v<24)i=2}
+  if(floor===2){const diamond=Math.abs(u+v-24);i=u<2||v<2?0:diamond<2?2:u>14&&v>14?2:1;if(Math.abs(u-v)<1&&u>7&&u<21)i=3}
+  if(floor===3){i=u<2||v<2?0:(Math.abs(u-v)<1||Math.abs(u+v-29)<1)?2:1;if(u>12&&v>12&&Math.abs(u-v)<2)i=3}
+  if(floor===4){const d=Math.abs(u+v-27);i=u<2||v<2?0:d<2?2:1;if(u===v&&u>4&&u<26)i=3;if(u>27&&v>27)i=2}
+  if(ritual){const r=(x-31.5)**2+(y-31.5)**2;if(Math.abs(r-590)<42||Math.abs(r-420)<32)i=2;if(Math.abs(u-v)<1&&u>10&&u<23)i=3;if(u>28&&v>28)i=3}
+  if(ceil){if(u<3||v<3)i=2;else if(i===3)i=2;else if(i===2&&n<45)i=1}
+  if(!lit&&i===3)i=2
+  rect(c,x,y,1,1,colors[i])
+ }
+ return canvas
+}
+
 export function makePixelArt(make){
- const sprites={},animations={},props={},walls=new Map(),weapons={},torches=[],bossFrames=new Map()
+ const sprites={},animations={},props={},walls=new Map(),weapons={},torches=[],bossFrames=new Map(),planes=new Map()
  for(const [id,pattern] of Object.entries(CREATURES)){
   const source=BOSS_ART[id]||pattern,palette=CREATURE_PALETTES[id]
   const frames=[0,1,2,3,4,5,6].map(frame=>paintBestiary(make,id,palette,frame))
@@ -211,7 +231,7 @@ export function makePixelArt(make){
  for(const [id,pattern] of Object.entries(PROP_ART))props[id]=indexedSprite(make,pattern,PROP_COLORS[id],3)
  for(const id of WEAPON_IDS)weapons[id]=makeWeapon(make,id)
  for(let i=0;i<3;i++)torches.push(makeFlame(make,i))
- return{sprites,animations,props,weapons,torches,motion:CREATURE_MOTION,weaponMotion:WEAPON_MOTION,bossSprite(id,phase,frame){const p=BOSS_PHASE_PALETTES[id]?.[phase-2];if(!p)return animations[id]?.[frame];const key=id+':'+phase+':'+frame;if(!bossFrames.has(key))bossFrames.set(key,paintBestiary(make,id,p,frame,phase));return bossFrames.get(key)},wall(floor,kind,shade){const m=materialFor(kind),k=floor+':'+m+':'+shade;if(!walls.has(k))walls.set(k,texture(make,floor,m,shade));return walls.get(k)}}
+ return{sprites,animations,props,weapons,torches,motion:CREATURE_MOTION,weaponMotion:WEAPON_MOTION,plane(floor,kind,lit){const key=floor+':'+kind+':'+Number(lit);if(!planes.has(key))planes.set(key,planeTexture(make,floor,kind,lit));return planes.get(key)},bossSprite(id,phase,frame){const p=BOSS_PHASE_PALETTES[id]?.[phase-2];if(!p)return animations[id]?.[frame];const key=id+':'+phase+':'+frame;if(!bossFrames.has(key))bossFrames.set(key,paintBestiary(make,id,p,frame,phase));return bossFrames.get(key)},wall(floor,kind,shade){const m=materialFor(kind),k=floor+':'+m+':'+shade;if(!walls.has(k))walls.set(k,texture(make,floor,m,shade));return walls.get(k)}}
 }
 // Expanded original boss silhouettes and small decorative sprites.
 export const BOSS_ART={
@@ -321,16 +341,17 @@ function creaturePlate(id){const palette=CREATURE_PALETTES[id];return creatureLa
 const BOSS_PHASE_PALETTES={"salt_knight":[["#20171d","#57403c","#9d8775","#d5bd99","#ffda9b"]],"choir":[["#211828","#593b58","#a07b8a","#ddc2ae","#f0d6c4"]],"abyss_heart":[["#231626","#60304e","#a95c83","#d99eb6","#f4d0cb"],["#241427","#76364d","#b7506e","#ec9caa","#ffe5b4"]],"void_saint":[["#1c1428","#493457","#886f9c","#c4a5c6","#f7d4a4"],["#291421","#693044","#ab6469","#e4b394","#fff1bf"]]}
 const BOSS_PHASE_SCARS={"salt_knight":[["1 37,18 40,17 40,25 44,28 41,30 37,26","0 56,55 59,54 57,64 60,67 57,70 54,66","4 22,58 24,58 24,61 22,61"]],"choir":[["0 21,18 23,17 25,27 28,31 25,33 22,28","0 72,21 74,19 76,27 79,31 76,33 73,29","4 47,88 53,88 53,91 47,91"]],"abyss_heart":[["0 38,48 41,47 43,58 47,62 44,65 39,59","4 54,62 57,61 59,68 56,71 54,68","0 67,72 69,71 65,80 61,83 60,81"],["4 43,56 47,53 50,57 54,53 58,57 54,62 50,59 46,62","0 30,72 33,70 37,78 42,82 39,84 34,80"]],"void_saint":[["0 36,26 39,25 40,34 43,37 40,40 37,35","4 48,55 52,55 52,60 48,60","0 60,68 63,66 61,77 64,85 61,87 58,77"],["4 43,34 47,32 50,36 53,32 57,34 54,39 50,38 46,39","0 34,90 37,88 39,97 43,104 40,106 35,99"]]}
 function bossLayers(id,phase){return [...creatureLayers(id),...(BOSS_PHASE_SCARS[id]||[]).slice(0,phase-1).flat()]}
+const BOSS_KEY_POSES={"salt_knight":{"2":["0 5,44 16,33 26,38 25,58 13,72 3,65","2 7,45 16,37 22,40 20,55 11,65 6,62","4 8,45 15,40 15,44 9,50","0 72,21 80,8 86,9 89,18 83,38 76,55 71,52","3 76,23 82,12 85,17 81,36 74,49"],"3":["0 3,70 16,52 34,45 41,51 36,60 21,66 10,85 3,83","2 7,72 18,56 34,49 37,52 31,58 18,63 9,79","4 8,71 16,59 27,54 25,58 13,65","0 55,58 89,25 96,24 98,31 66,67 59,71","3 59,60 91,29 94,29 94,32 64,65","4 65,55 90,30 91,32 68,57"],"6":["0 69,71 88,61 96,67 92,91 77,100 70,91","2 73,73 87,65 92,70 89,88 78,94 74,89","3 77,74 86,70 86,76 79,81"]},"choir":{"2":["0 18,24 36,24 38,39 31,47 22,47 15,39","3 18,25 36,25 34,29 20,29","4 21,39 32,39 31,43 23,43","0 65,24 84,24 87,38 80,47 70,47 62,38","3 65,25 84,25 82,29 67,29","4 69,39 80,39 78,43 70,43"],"3":["0 11,21 39,21 43,38 35,53 20,52 9,37","3 13,22 37,22 39,28 14,28","4 17,29 35,29 32,34 20,34","4 19,46 32,46 30,49 22,49","0 61,21 89,21 93,37 81,52 66,53 57,38","3 63,22 87,22 89,28 61,28","4 65,29 83,29 80,34 68,34","4 69,46 81,46 78,49 71,49","0 33,44 67,44 71,59 60,74 40,74 29,59","4 34,46 66,46 63,51 37,51","4 40,66 60,66 57,70 43,70"],"6":["1 20,39 34,39 31,42 24,42","1 67,39 81,39 78,42 70,42","3 38,54 62,54 58,58 42,58"]},"abyss_heart":{"2":["0 33,54 50,48 67,54 76,67 66,81 50,86 34,81 24,67","3 36,56 50,52 64,56 71,67 63,77 50,82 37,77 29,67","0 45,57 55,57 59,67 55,77 45,77 41,67","4 48,63 52,63 52,70 48,70"],"3":["0 22,49 50,39 78,49 91,67 78,88 50,99 22,88 9,67","3 27,52 50,44 73,52 86,67 73,84 50,94 27,84 14,67","4 32,55 50,48 68,55 80,67 68,80 50,90 32,80 20,67","1 39,57 61,57 73,67 61,78 39,78 27,67","0 46,57 54,57 61,67 54,79 46,79 39,67","4 47,63 53,63 56,67 53,71 47,71 44,67"],"6":["2 36,55 50,51 64,55 71,67 64,80 50,85 36,80 29,67","0 45,60 55,60 58,67 55,74 45,74 42,67","4 48,64 52,64 52,70 48,70"]},"void_saint":{"2":["0 70,52 85,39 91,21 97,22 98,35 89,58 80,69","3 74,54 86,42 94,24 95,32 87,55 80,63","4 92,22 95,21 96,27 93,29","4 45,2 55,2 55,7 60,7 60,14 55,14 55,21 45,21 45,14 40,14 40,7 45,7"],"3":["0 3,43 17,36 32,51 39,65 30,77 17,60 5,60","3 6,46 16,41 29,54 34,65 30,71 17,55 7,56","4 5,45 12,42 14,47 8,50","0 65,62 80,43 95,36 99,43 95,59 83,63 75,77","3 69,62 83,47 95,40 96,45 92,55 80,60 75,71","4 90,44 95,41 96,46 92,49","4 48,2 52,2 52,8 59,8 59,12 52,12 52,20 48,20 48,12 41,12 41,8 48,8"],"6":["0 73,57 89,47 96,52 90,72 79,81 71,73","3 77,58 89,51 92,54 87,69 80,75 75,71","4 85,54 89,53 89,57 85,59"]}}
 function paintBestiary(make,id,palette,frame,phase=1){
  const boss=!!BOSS_ART[id],w=boss?100:76,h=boss?120:104,{canvas,c}=surface(make,w,h)
- const paths=phase>1?bossLayers(id,phase):creatureLayers(id),sx=w/100,sy=h/120
+ const base=phase>1?bossLayers(id,phase):creatureLayers(id),pose=BOSS_KEY_POSES[id]?.[frame]||[],paths=[...base,...pose],sx=w/100,sy=h/120
  const layers=paths.map(p=>{const [tone,...coords]=p.split(' ');return{tone:+tone,points:coords.map(q=>q.split(',').map(Number))}})
  // Rasterize scanline spans, not antialiased canvas paths.
  for(let layer=0;layer<layers.length;layer++){
   const {tone,points}=layers[layer]
   const profile=CREATURE_MOTION[id],bend=frame===2?profile[3]:frame===3?profile[4]:frame===6?Math.round(profile[4]*.45):0
   const v=points.map(([x,y])=>{
-   let dx=x+bend*(1-y/120),dy=frame===5?15+y*.86:frame===6?y+4*(1-y/120):y+(frame===1&&y<70?Math.max(1,profile[2]):0)
+   if(layer>=base.length)return [x*sx,y*sy];let dx=x+bend*(1-y/120),dy=frame===5?15+y*.86:frame===6?y+4*(1-y/120):y+(frame===1&&y<70?Math.max(1,profile[2]):0)
    if(id==='moth'&&(frame===1||frame===3)){dx=50+(dx-50)*(frame===3?1.10:.86);dy+=Math.abs(x-50)*.09}
    if(id==='abyss_heart'&&(frame===1||frame===3)){dx=50+(dx-50)*(frame===3?1.08:.94);dy=68+(dy-68)*(frame===3?1.07:.95)}
    if(id==='choir'&&frame===3&&y<60)dx+=x<50?-3:3

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.0-r18-art7 — Masterpiece polish
+
+- World-space patterned floor and vault surfaces, cached at 64×64.
+- Twelve individually composed guardian attack pose overlays, layered on the existing animated bodies and phase palettes.
+- Distinct ambience envelopes and more compact short-landscape canvas.
+- Fix transient-stage screenshot and explicit touch configuration in device QA.
+
+
 ## 2.3.0-r18-art6 — Adaptive device edition
 
 - Compact expedition tools, touch combat and quick navigation without altering game actions.

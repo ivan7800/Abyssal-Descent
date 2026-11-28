@@ -278,3 +278,5 @@ body.c64-mode .v14-stage,body.c64-mode .codex-modal,body.c64-mode .v13-modal{pad
  body.c64-mode .touch-status{font-size:.69rem}
 }
 @media(max-width:680px){body.c64-mode .ending-panel .ending-art{max-height:220px}}
+
+@media(max-height:499px) and (orientation:landscape){body.c64-mode .viewport-card .game{max-width:max(210px,calc((100dvh - 180px) * 1.6))}body.c64-mode .shell>header{padding:5px 8px;margin-bottom:4px}body.c64-mode .shell>header .eyebrow{display:none}}
