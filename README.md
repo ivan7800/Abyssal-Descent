@@ -40,3 +40,7 @@ Regression coverage includes the real scene's clue/switch/save/load/reward metho
 ### Indexed pixel art (r7)
 
 Four muted horror palettes, 14 original 17×20 indexed creature silhouettes, nine wall materials with three light levels (108 cached variants), perspective paving, and depth-tested creature sprites replace the flat prototype art. No extra renderer layers or map changes. The aesthetic is 16-bit inspired within the existing 320×200 viewport, not hardware-authentic C64 graphics. Automated render coverage uses simulated Canvas; visual review and hardware performance remain pending.
+
+### Gothic Pixel Art — r8
+
+Four expanded original boss silhouettes (50×60 indexed pixels), refined regular enemies (34×40), 28 combat animation frames, 17 prop types, 44 deliberately placed room furnishings, distinct boss-wall reliefs, localized light levels and illustrated inventory entries. Combat-only idle animation is capped at 5 Hz, paused when hidden and disabled by reduced motion. Four act-specific three-voice synthesized ambient chords use the existing audio controls. The map, collision grid and save schema are unchanged. These are programmatically authored pixel assets, not hand-painted production-grade artwork. Simulated rendering checks cover 3,196 camera views and all 14 enemies; real-browser visual/audio quality and balance still require playtesting.
