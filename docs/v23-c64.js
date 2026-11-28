@@ -1,5 +1,5 @@
-import { makePixelArt, THEMES } from './pixel-art.js?v=2.3.0-r11'
-import { architecturePlan } from './game/generator.js?v=2.3.0-r11'
+import { makePixelArt, THEMES } from './pixel-art.js?v=2.3.0-r12'
+import { architecturePlan } from './game/generator.js?v=2.3.0-r12'
 const api=window.__abyssal
 if(!api)throw new Error('Abyssal C64 layer could not find core runtime')
 const game=api.getGame?.();if(!game?.scene||!game?.ctx)throw new Error('Abyssal C64 layer could not find canvas runtime')
@@ -273,7 +273,7 @@ if(previousDefeat)scene.defeatEnemy=function(enemy){
  return previousDefeat(enemy)
 }
 scene.__c64Legacy=scene.draw.bind(scene);scene.draw=render;game.canvas.style.imageRendering='pixelated';game.canvas.style.background=C.black;document.body.classList.add('c64-mode');if(scene.mode!=='title'&&scene.layout)scene.draw()
-function stamp(){const b=document.getElementById('badge');if(b)b.textContent='GOTHIC EDITION · v2.3.0-r11';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'GOTHIC EDITION · v2.3.0-r11':'GOTHIC EDITION · v2.3.0-r11'}
+function stamp(){const b=document.getElementById('badge');if(b)b.textContent='GOLDEN GOTHIC · v2.3.0-r12';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'GOLDEN GOTHIC · v2.3.0-r12':'GOLDEN GOTHIC · v2.3.0-r12'}
 game.events.on('snapshot',stamp);setTimeout(stamp,0)
 // Bounded redraws for atmosphere, combat and short effects; no repeated UI snapshots.
 if(typeof window.requestAnimationFrame==='function'){
@@ -287,4 +287,4 @@ if(typeof window.requestAnimationFrame==='function'){
  }
  window.requestAnimationFrame(tick)
 }
-window.__abyssalV23={version:'2.3.0-r11',renderer:'gothic-advanced-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText,dressingPlan,environmentItems}
+window.__abyssalV23={version:'2.3.0-r12',renderer:'gothic-advanced-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText,dressingPlan,environmentItems}
