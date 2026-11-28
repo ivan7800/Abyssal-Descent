@@ -60,3 +60,7 @@ Fourteen individually authored native-resolution raster illustrations (76×104 r
 ### Golden Gothic — r12
 
 Antique-gold/oxblood interface, ivory text, differentiated vitality/sanity/experience meters, class portrait in the character panel, themed codex/options/daily/achievements dialogs and more legible responsive controls. The dungeon artwork, geometry, mechanics and save data remain unchanged. Corrects the viewport sanity denominator to use the engine's maxSanity() including equipment, and localizes the act heading. Main palette pairs are checked for text contrast; real browser visual and responsive testing is still required.
+
+### Definitive Gothic development — r13
+
+Adds a discovered-only parchment map with known objectives, a low-sanity warning (the existing minimap can still lie), actual weapon/charm equipment slots and stat comparisons, cached wall-aware light propagation, shallow pilaster reliefs on solid faces, guardian illustrations and low-health visual cues, and rare stereo ambient tones after movement. No new collisions, combat rules, save schema or RNG changes. Tests cover the 3,196 simulated camera views, 64 decorative anchors, four map states and a campaign route with combat fixtures. The label describes an art direction, not a certified final release; visual, audio, balance and real-browser QA remain pending.

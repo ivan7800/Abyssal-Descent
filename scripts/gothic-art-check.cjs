@@ -56,6 +56,13 @@ function verify(g,a,defs,install,assert){
  }
  assert(dressingCount===64,"dressing count");
 
+ // Light field may illuminate open cells only, and must be cached per layout.
+ for(let floor=1;floor<=4;floor++){
+  scene.floor=floor;scene.layout=g.generateDungeon('lighting',17,13,floor);scene.draw();
+  const field=rt.spatialLight();assert(field===rt.spatialLight(),'lighting cache');
+  assert(field.size>0,'no light sources');
+  for(const [key,energy] of field){const [x,y]=key.split(',').map(Number);assert(scene.layout.map[y]?.[x]==='.'&&energy>=1&&energy<=3,'light crosses solid wall')}
+ }
  let fights=0,weaponChecks=0,clock=1000;
  scene.floor=1;scene.layout=g.generateDungeon("battle",17,13,1);scene.player={x:1,y:1,dir:1};scene.draw();
  for(const id of a.WEAPON_IDS){scene.inventory=[{defId:id,instanceId:id}];scene.equippedWeaponId=id;fullBlits=[];scene.draw();assert(fullBlits.some(p=>p[0].width===64&&p[0].height===64),"equipped weapon missing "+id);weaponChecks++}
