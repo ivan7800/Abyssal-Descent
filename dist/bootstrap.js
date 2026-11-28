@@ -1,4 +1,4 @@
-const RELEASE='2.3.0-r14'
+const RELEASE='2.3.0-r15'
 const RELEASE_KEY='abyssal-descent-release-session'
 const RECOVERY_KEY='abyssal-descent-recovery-'+RELEASE
 const SCOPE=new URL('./',import.meta.url).href
@@ -40,15 +40,15 @@ async function recover(error){
 }
 try{
  if(!(await clearStaleWorker())){
-  const core=await import('./game/generator.js?v=2.3.0-r14')
+  const core=await import('./game/generator.js?v=2.3.0-r15')
   if(typeof core.architecturePlan!=='function'||typeof core.architectureAction!=='function')throw new Error('Incompatible generator module: missing architectural exports')
-  await import('./main.js?v=2.3.0-r14');if(!window.__abyssal)throw new Error('Core runtime did not initialize')
-  await import('./v12.js?v=2.3.0-r14');if(!window.__abyssalV12)throw new Error('PWA/Codex layer did not initialize')
-  await import('./v13.js?v=2.3.0-r14');if(!window.__abyssalV13)throw new Error('Daily/Options layer did not initialize')
-  await import('./v14.js?v=2.3.0-r14');if(!window.__abyssalV14)throw new Error('Presentation layer did not initialize')
-  await import('./v23-c64.js?v=2.3.0-r14');if(!window.__abyssalV23)throw new Error('C64 renderer did not initialize')
+  await import('./main.js?v=2.3.0-r15');if(!window.__abyssal)throw new Error('Core runtime did not initialize')
+  await import('./v12.js?v=2.3.0-r15');if(!window.__abyssalV12)throw new Error('PWA/Codex layer did not initialize')
+  await import('./v13.js?v=2.3.0-r15');if(!window.__abyssalV13)throw new Error('Daily/Options layer did not initialize')
+  await import('./v14.js?v=2.3.0-r15');if(!window.__abyssalV14)throw new Error('Presentation layer did not initialize')
+  await import('./v23-c64.js?v=2.3.0-r15');if(!window.__abyssalV23)throw new Error('C64 renderer did not initialize')
   window.__abyssalRelease=RELEASE
   try{sessionStorage.removeItem(RECOVERY_KEY);sessionStorage.setItem(RELEASE_KEY,RELEASE)}catch{}
-  if('serviceWorker' in navigator&&navigator.onLine!==false)navigator.serviceWorker.register('./sw.js?v=2.3.0-r14',{updateViaCache:'none'}).catch(e=>console.warn('[Abyssal offline]',e))
+  if('serviceWorker' in navigator&&navigator.onLine!==false)navigator.serviceWorker.register('./sw.js?v=2.3.0-r15',{updateViaCache:'none'}).catch(e=>console.warn('[Abyssal offline]',e))
  }
 }catch(error){await recover(error)}

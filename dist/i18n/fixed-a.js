@@ -1,4 +1,6 @@
 export const FIXED_ES_A = {
+ "The local save was unreadable or unsupported. The checkpoint has been preserved.":"La partida local no es legible o compatible. Se ha conservado el punto de guardado.",
+ "The expedition could not be displayed. The checkpoint has been preserved.":"No se ha podido mostrar la expedición. Se ha conservado el punto de guardado.",
  "Prison service passage":"Pasaje de servicio de la prisión",
  "Read the jailer's mark":"Leer la marca del carcelero",
  "A scratched arrow points toward the storage wall.":"Una flecha grabada apunta al muro del almacén.",
