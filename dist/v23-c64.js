@@ -1,5 +1,5 @@
-import { makePixelArt, THEMES } from './pixel-art.js?v=2.3.0-r8'
-import { architecturePlan } from './game/generator.js?v=2.3.0-r8'
+import { makePixelArt, THEMES } from './pixel-art.js?v=2.3.0-r9'
+import { architecturePlan } from './game/generator.js?v=2.3.0-r9'
 const api=window.__abyssal
 if(!api)throw new Error('Abyssal C64 layer could not find core runtime')
 const game=api.getGame?.();if(!game?.scene||!game?.ctx)throw new Error('Abyssal C64 layer could not find canvas runtime')
@@ -210,7 +210,8 @@ function drawWeapon(){
  if(visualTime-hurtAt<140&&!scene.reducedMotion){px(0,22,2,168,C.red);px(318,22,2,168,C.red)}
 }
 function hud(pal){px(0,0,W,9,C.black);const name=String(scene.floorName||['','FORGOTTEN CELLS','CITY BELOW','DREAMING DEPTHS','GREAT ABYSS'][scene.floor]||'ABYSS').toUpperCase().slice(0,24);c.fillStyle=pal[3];c.font='8px monospace';c.textBaseline='top';c.fillText(`ACT ${scene.floor||1}  ${name}`,4,1);c.fillStyle=C.lgrey;c.fillText(`HP ${Math.max(0,scene.hp|0)}/${scene.maxHp|0}  SAN ${Math.max(0,scene.sanity|0)}/${scene.effectiveMaxSanity?.()??scene.baseMaxSanity??0}`,168,1);px(0,191,W,9,C.black);c.fillStyle=pal[3];c.fillText(passageText(),4,192)}
-function render(emit=true){if(scene.mode==='title'||!scene.layout){scene.__c64Legacy?.();return}const pal=ACT[scene.floor]||ACT[1];px(0,0,W,H,C.black);px(0,9,W,182,pal[0]);drawWorld(pal);drawEnvironment();drawCreatures();drawAtmosphere();drawWeapon();locationLabel(pal);hud(pal);screen.save();screen.imageSmoothingEnabled=false;screen.clearRect(0,0,800,500);screen.drawImage(low,0,0,800,500);screen.restore();scene.drawMinimap?.();scene.drawCompass?.();scene.drawCrosshair?.();scene.drawLocalSpecialMarker?.();scene.drawSetpieceAura?.();if(scene.hp<=0)scene.drawOverlay?.('LOST TO THE ABYSS','Load your save or begin another expedition');else if(scene.mode==='ending')scene.drawOverlay?.(scene.endingTitle,'The expedition is complete');else scene.clearOverlay?.();if(emit)scene.emit?.()}
+let visualLayout=null
+function render(emit=true){if(scene.mode==='title'||!scene.layout){deathEnemy=null;attackAt=hurtAt=deathAt=enemyAttackAt=-10000;visualLayout=null;scene.__c64Legacy?.();return}if(visualLayout!==scene.layout){deathEnemy=null;attackAt=hurtAt=deathAt=enemyAttackAt=-10000;visualLayout=scene.layout}const pal=ACT[scene.floor]||ACT[1];px(0,0,W,H,C.black);px(0,9,W,182,pal[0]);drawWorld(pal);drawEnvironment();drawCreatures();drawAtmosphere();drawWeapon();locationLabel(pal);hud(pal);screen.save();screen.imageSmoothingEnabled=false;screen.clearRect(0,0,800,500);screen.drawImage(low,0,0,800,500);screen.restore();scene.drawMinimap?.();scene.drawCompass?.();scene.drawCrosshair?.();scene.drawLocalSpecialMarker?.();scene.drawSetpieceAura?.();if(scene.hp<=0)scene.drawOverlay?.('LOST TO THE ABYSS','Load your save or begin another expedition');else if(scene.mode==='ending')scene.drawOverlay?.(scene.endingTitle,'The expedition is complete');else scene.clearOverlay?.();if(emit)scene.emit?.()}
 // Read-only visual event hook; combat rules and RNG are untouched.
 const previousFeel=scene.gameFeel?.bind(scene)
 if(previousFeel)scene.gameFeel=function(kind){
@@ -221,8 +222,13 @@ if(previousFeel)scene.gameFeel=function(kind){
  }
  return previousFeel(kind)
 }
+const previousDefeat=scene.defeatEnemy?.bind(scene)
+if(previousDefeat)scene.defeatEnemy=function(enemy){
+ if(enemy&&!scene.reducedMotion){deathEnemy={...enemy,floor:scene.floor};deathAt=visualTime}
+ return previousDefeat(enemy)
+}
 scene.__c64Legacy=scene.draw.bind(scene);scene.draw=render;game.canvas.style.imageRendering='pixelated';game.canvas.style.background=C.black;document.body.classList.add('c64-mode');if(scene.mode!=='title'&&scene.layout)scene.draw()
-function stamp(){const b=document.getElementById('badge');if(b)b.textContent='GOTHIC EDITION · v2.3.0-r8';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'PIXEL ART · v2.3.0-r8':'PIXEL ART · v2.3.0-r8'}
+function stamp(){const b=document.getElementById('badge');if(b)b.textContent='GOTHIC EDITION · v2.3.0-r9';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'GOTHIC EDITION · v2.3.0-r9':'GOTHIC EDITION · v2.3.0-r9'}
 game.events.on('snapshot',stamp);setTimeout(stamp,0)
 // Bounded redraws for atmosphere, combat and short effects; no repeated UI snapshots.
 if(typeof window.requestAnimationFrame==='function'){
@@ -236,4 +242,4 @@ if(typeof window.requestAnimationFrame==='function'){
  }
  window.requestAnimationFrame(tick)
 }
-window.__abyssalV23={version:'2.3.0-r8',renderer:'gothic-advanced-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText}
+window.__abyssalV23={version:'2.3.0-r9',renderer:'gothic-advanced-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText}
