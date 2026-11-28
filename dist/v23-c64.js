@@ -45,52 +45,84 @@ function traceRay(column){
  return{x,y,dist:32,axis:0,u:0,near:{x:scene.player.x,y:scene.player.y}}
 }
 const wallDepth=new Float32Array(W)
-const DECOR={"1":[[2,1,"torch",-0.34],[6,1,"chains",0.34],[4,3,"bones",-0.32],[8,4,"barrel",0.35],[3,9,"rubble",-0.32],[4,10,"sarcophagus",0.34],[7,10,"chest",-0.32],[11,4,"torch",-0.35],[13,6,"chains",0.35],[12,10,"statue",-0.32],[14,10,"candle",0.34],[3,2,"rack",0.33],[2,4,"web",-0.33],[4,6,"root",-0.33],[5,9,"desk",-0.33],[8,9,"vessel",0.33],[12,6,"rack",-0.33],[13,9,"slab",-0.33]],"2":[[3,1,"statue",-0.32],[7,1,"barrel",0.34],[10,2,"books",0.32],[3,4,"books",-0.34],[8,5,"statue",0.33],[6,7,"rubble",-0.35],[3,9,"candle",0.33],[13,2,"idol",-0.33],[8,10,"statue",-0.34],[12,9,"candle",0.35],[15,10,"idol",0.33],[3,3,"desk",-0.33],[6,1,"vessel",0.33],[7,2,"alembic",0.33],[8,4,"tapestry",-0.33],[10,6,"vessel",-0.33],[2,10,"slab",-0.33],[14,3,"tapestry",0.33],[13,9,"vessel",-0.33]],"3":[[3,1,"mirror",-0.34],[4,3,"candle",0.33],[5,4,"books",-0.33],[3,7,"mirror",0.34],[3,10,"bones",-0.34],[9,8,"idol",0.34],[11,2,"mirror",-0.34],[13,3,"mirror",0.35],[14,4,"candle",-0.34],[12,9,"idol",0.33],[14,10,"mirror",-0.34],[4,1,"web",0.33],[5,3,"desk",-0.33],[4,7,"root",0.33],[3,8,"alembic",0.33],[8,7,"tapestry",0.33],[11,3,"slab",-0.33],[13,10,"root",0.33]],"4":[[2,2,"idol",-0.34],[4,2,"candle",0.34],[3,7,"bones",-0.33],[4,8,"idol",0.34],[8,3,"statue",0.35],[9,6,"candle",-0.34],[13,3,"idol",-0.34],[14,4,"statue",0.34],[13,8,"rubble",0.34],[7,10,"candle",-0.34],[10,10,"idol",0.34],[3,2,"root",0.33],[3,6,"slab",0.33],[7,3,"vessel",-0.33],[8,6,"root",-0.33],[12,3,"alembic",0.33],[14,8,"slab",-0.33],[6,10,"tapestry",-0.33],[9,11,"vessel",-0.33]]}
-const BOSS_DECOR={"1":["statue","chains","candle"],"2":["statue","idol","candle"],"3":["mirror","idol","candle"],"4":["idol","statue","candle"]}
+// Each entry identifies a specific permanent wall face, not an arbitrary camera-relative offset.
+const DECOR={"1":[[2,1,0,"torch"],[6,1,0,"chains"],[8,1,1,"torch"],[2,4,3,"chains"],[6,3,3,"chains"],[8,4,1,"barrel"],[11,3,0,"torch"],[15,4,1,"rack"],[15,6,1,"desk"],[11,7,3,"barrel"],[2,9,3,"bones"],[2,11,2,"sarcophagus"],[9,9,1,"torch"],[12,11,2,"candle"],[14,11,2,"candle"]],"2":[[2,1,0,"torch"],[5,1,0,"torch"],[7,1,0,"tapestry"],[10,2,1,"books"],[2,3,0,"books"],[2,5,3,"desk"],[4,6,1,"alembic"],[6,6,3,"statue"],[10,6,1,"statue"],[1,9,3,"candle"],[12,1,3,"statue"],[15,1,1,"statue"],[6,10,3,"tapestry"],[12,9,3,"statue"],[15,9,1,"statue"],[12,11,2,"candle"],[15,11,2,"candle"]],"3":[[3,1,0,"web"],[4,3,0,"tapestry"],[4,4,3,"books"],[4,6,3,"root"],[2,7,0,"mirror"],[5,9,1,"desk"],[4,10,2,"bones"],[10,2,0,"mirror"],[12,2,0,"mirror"],[14,3,1,"mirror"],[14,4,1,"candle"],[9,6,0,"candle"],[15,9,1,"mirror"],[12,11,2,"candle"],[15,11,2,"candle"]],"4":[[2,1,0,"root"],[4,1,1,"candle"],[2,6,0,"root"],[2,7,3,"bones"],[5,6,1,"slab"],[7,2,0,"tapestry"],[9,2,0,"idol"],[9,4,1,"candle"],[12,2,3,"idol"],[15,3,1,"idol"],[7,6,3,"root"],[9,7,1,"candle"],[15,8,1,"idol"],[5,10,3,"statue"],[11,10,1,"statue"],[6,11,2,"candle"],[10,11,2,"candle"]]}
+// width in world units, bottom elevation and height in world units.
+const WALL_MOUNTS={torch:[.18,.43,.42],chains:[.22,.20,.65],web:[.48,.54,.36],mirror:[.56,.20,.65],tapestry:[.56,.12,.76],root:[.40,.02,.65]}
+const FLOOR_MOUNTS={barrel:[.25,.28],rack:[.29,.67],desk:[.30,.33],bones:[.20,.09],sarcophagus:[.30,.27],books:[.29,.58],alembic:[.18,.28],statue:[.25,.65],candle:[.11,.24],idol:[.25,.55],slab:[.28,.38]}
 let animationFrame=0,lastAnimation=0,visualTime=0,attackAt=-10000,hurtAt=-10000,deathAt=-10000,deathEnemy=null,enemyAttackAt=-10000
-function drawProp(sprite,x,y,size,offset=0,active=false){
+let dressingLayout=null,dressingFloor=0,dressing={walls:new Map(),floor:[],lights:[]}
+function dressingPlan(){
+ if(dressingLayout===scene.layout&&dressingFloor===scene.floor)return dressing
+ dressingLayout=scene.layout;dressingFloor=scene.floor;dressing={walls:new Map(),floor:[],lights:[]}
+ if(!campaignMap())return dressing
+ const l=scene.layout
+ for(const [x,y,dir,id] of DECOR[scene.floor]||[]){
+  const d=DIRS[dir],wx=x+d.x,wy=y+d.y
+  if(l.map[y]?.[x]!=='.'||l.map[wy]?.[wx]!=='#')continue
+  const anchor={x,y,dir,id,wx,wy}
+  if(WALL_MOUNTS[id])dressing.walls.set(x+','+y+':'+wx+','+wy,anchor)
+  else if(FLOOR_MOUNTS[id])dressing.floor.push(anchor)
+  if(id==='torch'||id==='candle')dressing.lights.push(anchor)
+ }
+ return dressing
+}
+function spriteFor(id){return id==='torch'&&!scene.reducedMotion?art.torches[animationFrame%3]:art.props[id]}
+function drawWallMount(hit,x,dist,plan){
+ const a=plan.walls.get(hit.near.x+','+hit.near.y+':'+hit.x+','+hit.y)
+ if(!a)return
+ const [width,bottom,height]=WALL_MOUNTS[a.id],left=.5-width/2,u=(hit.u-left)/width
+ if(u<0||u>=1)return
+ const sprite=spriteFor(a.id);if(!sprite)return
+ const h=118/dist,top=Math.round(100-h*(bottom+height-.5)),sh=Math.max(1,Math.round(h*height))
+ c.drawImage(sprite,Math.min(sprite.width-1,Math.floor(u*sprite.width)),0,1,sprite.height,x,top,2,sh)
+}
+function drawProp(item){
+ const {x,y,id,width,height}=item,sprite=spriteFor(id)
  if(!sprite)return
  const d=DIRS[scene.player.dir],r=DIRS[(scene.player.dir+1)%4],dx=x-scene.player.x,dy=y-scene.player.y
- const depth=active?.8:dx*d.x+dy*d.y,side=active?offset:dx*r.x+dy*r.y+offset
- if(depth<=0||depth>8)return
- const h=Math.min(110,size/depth),w=h*sprite.width/sprite.height,center=160+side/depth/1.18*160
- const ground=active?182:Math.min(187,100+59/depth)
- const left=Math.floor(center-w/2),top=Math.floor(ground-h),width=Math.max(1,Math.ceil(w)),height=Math.max(1,Math.ceil(h))
- for(let sx=Math.max(0,left);sx<Math.min(W,left+width);sx+=2){
-  if(!active&&wallDepth[sx]+.01<depth)continue
-  const u=Math.min(sprite.width-1,Math.floor((sx-left)*sprite.width/width))
-  c.drawImage(sprite,u,0,1,sprite.height,sx,top,Math.min(2,left+width-sx),height)
+ const depth=dx*d.x+dy*d.y,side=dx*r.x+dy*r.y
+ if(depth<.28||depth>8)return
+ const h=Math.min(108,118*height/depth),w=Math.min(h*sprite.width/sprite.height,135.6*width/depth),center=160+side/depth*135.6
+ const ground=100+59/depth,top=Math.floor(ground-h),left=Math.floor(center-w/2),span=Math.max(1,Math.ceil(w)),sh=Math.max(1,Math.ceil(h))
+ if(top>=191||left>=W||left+span<=0)return
+ for(let sx=Math.max(0,left);sx<Math.min(W,left+span);sx+=2){
+  if(wallDepth[sx]+.015<depth)continue
+  const u=Math.min(sprite.width-1,Math.floor((sx-left)*sprite.width/span))
+  c.drawImage(sprite,u,0,1,sprite.height,sx,top,Math.min(2,left+span-sx),sh)
  }
 }
-function drawEnvironment(){
- const l=scene.layout,items=[]
- const add=(p,id,size=55,offset=0)=>{if(p)items.push({x:p.x,y:p.y,id,size,offset})}
- if(campaignMap())for(const [x,y,id,offset] of DECOR[scene.floor]||[])if(l.map[y]?.[x]==='.'){
-  const walls=DIRS.filter(d=>l.map[y+d.y]?.[x+d.x]==='#')
-  const edge=walls.length?walls[offset<0?0:walls.length-1]:{x:offset<0?-1:1,y:0}
-  add({x:x+edge.x*Math.abs(offset),y:y+edge.y*Math.abs(offset)},id,['torch','statue','mirror','rack','root','tapestry','web'].includes(id)?72:38)
+function environmentItems(){
+ const l=scene.layout,items=[],occupied=new Set()
+ const key=p=>p.x+','+p.y
+ const reserve=p=>{if(p)occupied.add(key(p))}
+ const add=(p,id,width,height)=>{if(p){reserve(p);items.push({x:p.x,y:p.y,id,width,height})}}
+ // Interactables retain their actual coordinates. A small scroll identifies a descent,
+ // rather than drawing a false doorway that fills a walkable tile.
+ add(l.exit,'scroll',.27,.12);add(l.sanctuary,'candle',.16,.30)
+ if(l.npc)add(l.npc,'npc',.31,.78)
+ for(const p of l.altars||[])add(p,'altar',.33,.45)
+ if(mechanismPlan&&!scene.questFlags?.has('architecture-clue-'+scene.floor))add(mechanismPlan.clue,'scroll',.24,.11)
+ if(mechanismPlan&&!scene.questFlags?.has('architecture-open-'+scene.floor))add(mechanismPlan.switch,'lever',.21,.35)
+ for(const p of l.setpieces||[])add(p,'idol',.24,.39)
+ for(const p of scene.loot||[])if(!p.taken&&!occupied.has(key(p)))add(p,'chest',.22,.19)
+ for(const e of scene.enemies||[])if(!e.defeated)reserve(e)
+ for(const a of dressingPlan().floor){
+  if(occupied.has(key(a)))continue
+  const d=DIRS[a.dir],[width,height]=FLOOR_MOUNTS[a.id]
+  // Side niche: the object's footprint is kept away from the central route.
+  const offset=.5-width/2-.025
+  items.push({x:a.x+d.x*offset,y:a.y+d.y*offset,id:a.id,width,height})
  }
- add(l.sanctuary,'torch',78,.2);add(l.exit,'stair',95)
- if(l.npc)add(l.npc,'npc',90)
- for(const p of l.altars||[])add(p,'altar',70)
- if(mechanismPlan&&!scene.questFlags?.has('architecture-clue-'+scene.floor))add(mechanismPlan.clue,'scroll',36)
- if(mechanismPlan&&!scene.questFlags?.has('architecture-open-'+scene.floor))add(mechanismPlan.switch,'lever',55)
- for(const p of l.setpieces||[])add(p,'idol',55,.12)
- for(const p of scene.loot||[])if(!p.taken)add(p,'chest',35,-.12)
- const d=DIRS[scene.player.dir],depth=p=>(p.x-scene.player.x)*d.x+(p.y-scene.player.y)*d.y
- items.sort((a,b)=>depth(b)-depth(a))
- for(const p of items)drawProp(p.id==='torch'&&!scene.reducedMotion?art.torches[animationFrame%3]:art.props[p.id],p.x,p.y,p.size,p.offset)
- const boss=scene.activeEnemy?.()
- if(boss?.boss){const a=BOSS_DECOR[scene.floor]||BOSS_DECOR[1];drawProp(art.props[a[0]],0,0,68,-.8,true);drawProp(art.props[a[1]],0,0,68,.8,true);drawProp(art.props[a[2]],0,0,35,-.45,true);drawProp(art.props[a[2]],0,0,35,.45,true)}
+ return items
 }
-
 function drawWorld(pal){
  const theme=THEMES[scene.floor]||THEMES[1]
  px(0,9,W,91,theme.ceiling);px(0,100,W,91,theme.floor[0])
  // Perspective tiles sample world coordinates; paving follows movement and turns.
  const d=DIRS[scene.player.dir],r=DIRS[(scene.player.dir+1)%4]
  const ox=scene.player.x+.5,oy=scene.player.y+.5
- const lights=campaignMap()?(DECOR[scene.floor]||[]).filter(p=>p[2]==='torch'||p[2]==='candle'):[]
+ const plan=dressingPlan(),lights=plan.lights
  for(let y=106;y<191;y+=4){
   const z=59/(y-100),step=2*z*1.18/W
   for(let x=0;x<W;){
@@ -116,11 +148,12 @@ function drawWorld(pal){
   wallDepth[x]=wallDepth[x+1]=dist
   const kind=zoneAt(hit.near)?.[4]||'entry'
   const front=hit.axis===(d.x!==0?0:1)
-  const lit=lights.some(p=>Math.abs(p[0]-hit.near.x)+Math.abs(p[1]-hit.near.y)<=1)
+  const lit=lights.some(p=>Math.abs(p.x-hit.near.x)+Math.abs(p.y-hit.near.y)<=1)
   const shade=Math.max(0,Math.min(2,(dist>2.7?1:0)+(dist>5.2||!front?1:0)-(lit&&dist<5?(scene.reducedMotion||animationFrame%3!==2?1:0):0)))
   const tex=art.wall(scene.floor,kind,shade)
   const top=Math.floor(100-h/2),height=Math.max(1,Math.ceil(h)),u=Math.min(tex.width-1,Math.floor(hit.u*tex.width))
   c.drawImage(tex,u,0,1,tex.height,x,top,2,height)
+  drawWallMount(hit,x,dist,plan)
  }
 }
 function passageText(){
@@ -183,8 +216,11 @@ function drawEntity(depth,pal){
 function drawCreatures(){
  const active=scene.activeEnemy?.(),d=DIRS[scene.player.dir]
  const depth=e=>(e.x-scene.player.x)*d.x+(e.y-scene.player.y)*d.y
- const visible=(scene.enemies||[]).filter(e=>!e.defeated&&e!==active&&depth(e)>0).sort((a,b)=>depth(b)-depth(a))
- for(const e of visible)drawCreature(e)
+ // One depth-sorted pass for objects and creatures, with wall occlusion per strip.
+ const visible=(scene.enemies||[]).filter(e=>!e.defeated&&e!==active&&depth(e)>0).map(e=>({p:e,enemy:true}))
+ for(const p of environmentItems())visible.push({p,enemy:false})
+ visible.sort((a,b)=>depth(b.p)-depth(a.p))
+ for(const entry of visible){if(entry.enemy)drawCreature(entry.p);else drawProp(entry.p)}
  if(active)drawCreature(active,true);else if(deathEnemy&&deathEnemy.floor===scene.floor&&visualTime-deathAt<360&&!scene.reducedMotion)drawCreature(deathEnemy,true)
 }
 function drawAtmosphere(){
@@ -211,7 +247,7 @@ function drawWeapon(){
 }
 function hud(pal){px(0,0,W,9,C.black);const name=String(scene.floorName||['','FORGOTTEN CELLS','CITY BELOW','DREAMING DEPTHS','GREAT ABYSS'][scene.floor]||'ABYSS').toUpperCase().slice(0,24);c.fillStyle=pal[3];c.font='8px monospace';c.textBaseline='top';c.fillText(`ACT ${scene.floor||1}  ${name}`,4,1);c.fillStyle=C.lgrey;c.fillText(`HP ${Math.max(0,scene.hp|0)}/${scene.maxHp|0}  SAN ${Math.max(0,scene.sanity|0)}/${scene.effectiveMaxSanity?.()??scene.baseMaxSanity??0}`,168,1);px(0,191,W,9,C.black);c.fillStyle=pal[3];c.fillText(passageText(),4,192)}
 let visualLayout=null
-function render(emit=true){if(scene.mode==='title'||!scene.layout){deathEnemy=null;attackAt=hurtAt=deathAt=enemyAttackAt=-10000;visualLayout=null;scene.__c64Legacy?.();return}if(visualLayout!==scene.layout){deathEnemy=null;attackAt=hurtAt=deathAt=enemyAttackAt=-10000;visualLayout=scene.layout}const pal=ACT[scene.floor]||ACT[1];px(0,0,W,H,C.black);px(0,9,W,182,pal[0]);drawWorld(pal);drawEnvironment();drawCreatures();drawAtmosphere();drawWeapon();locationLabel(pal);hud(pal);screen.save();screen.imageSmoothingEnabled=false;screen.clearRect(0,0,800,500);screen.drawImage(low,0,0,800,500);screen.restore();scene.drawMinimap?.();scene.drawCompass?.();scene.drawCrosshair?.();scene.drawLocalSpecialMarker?.();scene.drawSetpieceAura?.();if(scene.hp<=0)scene.drawOverlay?.('LOST TO THE ABYSS','Load your save or begin another expedition');else if(scene.mode==='ending')scene.drawOverlay?.(scene.endingTitle,'The expedition is complete');else scene.clearOverlay?.();if(emit)scene.emit?.()}
+function render(emit=true){if(scene.mode==='title'||!scene.layout){deathEnemy=null;attackAt=hurtAt=deathAt=enemyAttackAt=-10000;visualLayout=null;scene.__c64Legacy?.();return}if(visualLayout!==scene.layout){deathEnemy=null;attackAt=hurtAt=deathAt=enemyAttackAt=-10000;visualLayout=scene.layout}const pal=ACT[scene.floor]||ACT[1];px(0,0,W,H,C.black);px(0,9,W,182,pal[0]);drawWorld(pal);drawCreatures();drawAtmosphere();drawWeapon();locationLabel(pal);hud(pal);screen.save();screen.imageSmoothingEnabled=false;screen.clearRect(0,0,800,500);screen.drawImage(low,0,0,800,500);screen.restore();scene.drawMinimap?.();scene.drawCompass?.();scene.drawCrosshair?.();scene.drawLocalSpecialMarker?.();scene.drawSetpieceAura?.();if(scene.hp<=0)scene.drawOverlay?.('LOST TO THE ABYSS','Load your save or begin another expedition');else if(scene.mode==='ending')scene.drawOverlay?.(scene.endingTitle,'The expedition is complete');else scene.clearOverlay?.();if(emit)scene.emit?.()}
 // Read-only visual event hook; combat rules and RNG are untouched.
 const previousFeel=scene.gameFeel?.bind(scene)
 if(previousFeel)scene.gameFeel=function(kind){
@@ -242,4 +278,4 @@ if(typeof window.requestAnimationFrame==='function'){
  }
  window.requestAnimationFrame(tick)
 }
-window.__abyssalV23={version:'2.3.0-r10',renderer:'gothic-advanced-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText}
+window.__abyssalV23={version:'2.3.0-r10',renderer:'gothic-advanced-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText,dressingPlan,environmentItems}
