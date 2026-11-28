@@ -22,3 +22,17 @@ The previous premium renderer stack loaded several presentation layers in sequen
 - nearest-neighbour pixel scaling to 800×500
 
 The project remains original and does not use copyrighted assets from commercial games.
+
+## Authored campaign (C64 architecture revision)
+
+The four campaign maps now use hand-designed 17×13 plans: prison cell blocks and guardroom; buried city with a market, plaza, theatre and two shrines; fractured memory galleries; and a three-anchor ritual complex. The Salt Warden guards the only passage to the first boss. Objectives, landmarks, enemies and guaranteed equipment stay in deliberate locations. Seeds still vary optional event locations, additional loot and combat rolls. Existing v5 saves retain their stored maps; start a new expedition to see all four new plans. Smaller custom maps retain the legacy generator. Run `npm run validate` for topology and campaign regression tests.
+
+### Architectural renderer
+
+The C64 renderer now shows named bilingual locations, distinct masonry, prison grilles, mirror galleries, ritual geometry, paving, open chamber sides, framed transitions and visible altar, refuge, NPC and stair landmarks. These are decorative; no extra collision gates or puzzles are introduced. The renderer recognizes the four authored plans and falls back to generic geometry for older procedural saves. Still one 320×200 framebuffer, with bounded drawing operations rather than per-pixel dithering.
+
+### Environmental mechanisms
+
+Each authored floor contains a clue and an optional interactable mechanism. Read the clue, then operate the corresponding switch. Floor IV also requires its existing three anchors. The mechanisms open real walkable routes or a concealed memory cache, with one-time loot. The first shortcut cannot bypass the Salt Warden. These puzzles are optional and do not replace the existing mandatory quest gates. State is stored in the existing v5 save's map, quest flags and loot. Older procedural saves do not acquire mismatched mechanisms.
+
+Regression coverage includes the real scene's clue/switch/save/load/reward methods using simulated storage, and every view of the four closed and opened maps (3,196 camera positions/orientations). A real browser visual playthrough remains necessary.
