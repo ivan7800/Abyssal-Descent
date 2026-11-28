@@ -1,6 +1,6 @@
-import { ENEMY_DEFS, FLOOR_DATA, ITEM_DEFS, SETPIECE_TEXT } from './game/content.js'
-import { getLanguage, localizeEnemy, localizeFloor, localizeItem, translateText } from './i18n.js'
-import { CODEX_KEY, ENDING_TITLES, SAVE_KEY, loadCodex, makeExportBundle, parseImport, safeGet, safeRemove, safeSet, saveCodex, updateCodexFromSnapshot } from './meta.js'
+import { ENEMY_DEFS, FLOOR_DATA, ITEM_DEFS, SETPIECE_TEXT } from './game/content.js?v=2.3.0-r5'
+import { getLanguage, localizeEnemy, localizeFloor, localizeItem, translateText } from './i18n.js?v=2.3.0-r5'
+import { CODEX_KEY, ENDING_TITLES, SAVE_KEY, loadCodex, makeExportBundle, parseImport, safeGet, safeRemove, safeSet, saveCodex, updateCodexFromSnapshot } from './meta.js?v=2.3.0-r5'
 
 let api=window.__abyssal
 if(!api)api=await new Promise((resolve,reject)=>{let tries=0;const poll=()=>{if(window.__abyssal)return resolve(window.__abyssal);if(++tries>200)return reject(new Error('Abyssal v1.2 layer could not find the core runtime'));setTimeout(poll,5)};poll()})
@@ -69,7 +69,7 @@ async function installApp(){if(!installPrompt){showToast(t('installUnavailable')
 
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;renderTools()})
 window.addEventListener('appinstalled',()=>{installPrompt=null;renderTools();showToast(t('installed'))})
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}),{once:true})
+// Service worker registration is managed by bootstrap.js after successful launch.
 
 fileInput.addEventListener('change',async()=>{const file=fileInput.files?.[0];fileInput.value='';if(file)await importFile(file)})
 document.addEventListener('click',event=>{

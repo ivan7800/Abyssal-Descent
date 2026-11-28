@@ -1,4 +1,4 @@
-import { architecturePlan } from './game/generator.js'
+import { architecturePlan } from './game/generator.js?v=2.3.0-r5'
 const api=window.__abyssal
 if(!api)throw new Error('Abyssal C64 layer could not find core runtime')
 const game=api.getGame?.();if(!game?.scene||!game?.ctx)throw new Error('Abyssal C64 layer could not find canvas runtime')
@@ -123,6 +123,6 @@ function activeEnemy(pal){const e=scene.activeEnemy?.();if(e)enemySprite(e.kind,
 function hud(pal){px(0,0,W,9,C.black);const name=String(scene.floorName||'ABYSS').toUpperCase().slice(0,24);c.fillStyle=pal[3];c.font='8px monospace';c.textBaseline='top';c.fillText(`ACT ${scene.floor||1}  ${name}`,4,1);c.fillStyle=C.lgrey;c.fillText(`HP ${Math.max(0,scene.hp|0)}/${scene.maxHp|0}  SAN ${Math.max(0,scene.sanity|0)}/${scene.effectiveMaxSanity?.()??scene.baseMaxSanity??0}`,168,1);px(0,191,W,9,C.black);c.fillStyle=pal[3];c.fillText('A/D TURN  W/S MOVE  E USE  F ATTACK',4,192)}
 function render(){if(scene.mode==='title'||!scene.layout){scene.__c64Legacy?.();return}const pal=ACT[scene.floor]||ACT[1];px(0,0,W,H,C.black);px(0,9,W,182,pal[0]);let wall=MAX+1;for(let d=1;d<=MAX;d++){if(cell(0,d)==='#'){wall=d;break}}for(let d=Math.min(MAX,wall);d>=1;d--)drawSegment(frames[d-1],frames[d],d,pal);if(wall<=MAX)frontWall(frames[wall],wall,pal);for(let d=Math.min(MAX,wall-1);d>=1;d--)drawEntity(d,pal);activeEnemy(pal);locationLabel(pal);hud(pal);screen.save();screen.imageSmoothingEnabled=false;screen.clearRect(0,0,800,500);screen.drawImage(low,0,0,800,500);screen.restore();scene.drawMinimap?.();scene.drawCompass?.();scene.drawCrosshair?.();scene.drawLocalSpecialMarker?.();scene.drawSetpieceAura?.();if(scene.hp<=0)scene.drawOverlay?.('LOST TO THE ABYSS','Load your save or begin another expedition');else if(scene.mode==='ending')scene.drawOverlay?.(scene.endingTitle,'The expedition is complete');else scene.clearOverlay?.();scene.emit?.()}
 scene.__c64Legacy=scene.draw.bind(scene);scene.draw=render;game.canvas.style.imageRendering='pixelated';game.canvas.style.background=C.black;document.body.classList.add('c64-mode');if(scene.mode!=='title'&&scene.layout)scene.draw()
-function stamp(){const b=document.getElementById('badge');if(b)b.textContent='C64 ARCHITECTURE · v2.3.0';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'ARQUITECTURA C64 · v2.3.0':'C64 EDITION · v2.3.0'}
+function stamp(){const b=document.getElementById('badge');if(b)b.textContent='C64 ARCHITECTURE · v2.3.0-r5';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'ARQUITECTURA C64 · v2.3.0-r5':'C64 EDITION · v2.3.0-r5'}
 game.events.on('snapshot',stamp);setTimeout(stamp,0)
-window.__abyssalV23={version:'2.3.0',renderer:'c64-architecture',redraw:render,internalResolution:[320,200]}
+window.__abyssalV23={version:'2.3.0-r5',renderer:'c64-architecture',redraw:render,internalResolution:[320,200]}

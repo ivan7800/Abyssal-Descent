@@ -1,7 +1,7 @@
-import Phaser from '../phaser-lite.js';
-import { architectureAction, bfsDistances, generateDungeon, seededRandom } from './generator.js';
-import { ARCHETYPES, ENEMY_DEFS, FLOOR_DATA, ITEM_DEFS, SETPIECE_TEXT } from './content.js';
-import { AbyssAudio } from './audio.js';
+import Phaser from '../phaser-lite.js?v=2.3.0-r5';
+import { architectureAction, bfsDistances, generateDungeon, seededRandom } from './generator.js?v=2.3.0-r5';
+import { ARCHETYPES, ENEMY_DEFS, FLOOR_DATA, ITEM_DEFS, SETPIECE_TEXT } from './content.js?v=2.3.0-r5';
+import { AbyssAudio } from './audio.js?v=2.3.0-r5';
 const SAVE_KEY = 'abyssal-descent-save-v5';
 const SETTINGS_KEY = 'abyssal-descent-settings-v1';
 const DIRS = [
