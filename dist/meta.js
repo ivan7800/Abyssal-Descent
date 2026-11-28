@@ -1,4 +1,4 @@
-import { ARCHETYPES, ENEMY_DEFS, FLOOR_DATA, ITEM_DEFS, SETPIECE_TEXT } from './game/content.js?v=2.3.0-r7'
+import { ARCHETYPES, ENEMY_DEFS, FLOOR_DATA, ITEM_DEFS, SETPIECE_TEXT } from './game/content.js?v=2.3.0-r8'
 
 export const SAVE_KEY='abyssal-descent-save-v5'
 export const CODEX_KEY='abyssal-descent-codex-v1'

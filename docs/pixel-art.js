@@ -148,6 +148,17 @@ function texture(make,floor,material,shade){
    if((material==='ritual'||material==='boss')&&Math.abs(Math.abs(x-32)+Math.abs(y-30)-15)<2)i=4
    if(material==='shore'&&y>44)i=(x+y)%9<2?3:1
    if(material==='market'&&y>=29&&y<=34)i=yy===0?0:3
+   // Reliefs belong to the solid walls, never masquerade as a walkable doorway.
+   if(material==='boss'){
+    const u=Math.abs(x-31.5),v=Math.abs(y-31.5)
+    if(floor===1){if(x<5||x>58||y<5||y>58)i=(x+y)%4<2?3:1;else if(u<11&&y>12&&y<48)i=u%5<2?4:1}
+    if(floor===2){const ring=Math.abs(u*u+v*v-315);if(ring<48)i=4;if(y>15&&y<48&&x%13<3)i=3}
+    if(floor===3){if(Math.abs(u-v)<2||Math.abs(u+v-25)<2)i=4;if(u<8&&v<17)i=1}
+    if(floor===4){if(Math.abs(u+v-23)<2||Math.abs(u+v-15)<1)i=4;if(u<3||v<3)i=3}
+   }
+   if(material==='stone'||material==='crypt'){
+    if((hash(Math.floor(x/3),Math.floor(y/3),floor+29)%37===0)&&yy>2&&xx>2)i=1
+   }
    if(buffer)buffer.set(rgb[i],(y*64+x)*4);else rect(c,x,y,1,1,col(i))
   }
  }

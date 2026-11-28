@@ -1,5 +1,5 @@
-import { makePixelArt, THEMES } from './pixel-art.js?v=2.3.0-r7'
-import { architecturePlan } from './game/generator.js?v=2.3.0-r7'
+import { makePixelArt, THEMES } from './pixel-art.js?v=2.3.0-r8'
+import { architecturePlan } from './game/generator.js?v=2.3.0-r8'
 const api=window.__abyssal
 if(!api)throw new Error('Abyssal C64 layer could not find core runtime')
 const game=api.getGame?.();if(!game?.scene||!game?.ctx)throw new Error('Abyssal C64 layer could not find canvas runtime')
@@ -65,7 +65,11 @@ function drawProp(sprite,x,y,size,offset=0,active=false){
 function drawEnvironment(){
  const l=scene.layout,items=[]
  const add=(p,id,size=55,offset=0)=>{if(p)items.push({x:p.x,y:p.y,id,size,offset})}
- if(campaignMap())for(const [x,y,id,offset] of DECOR[scene.floor]||[])if(l.map[y]?.[x]==='.')add({x,y},id,id==='torch'||id==='statue'||id==='mirror'?84:44,offset)
+ if(campaignMap())for(const [x,y,id,offset] of DECOR[scene.floor]||[])if(l.map[y]?.[x]==='.'){
+  const walls=DIRS.filter(d=>l.map[y+d.y]?.[x+d.x]==='#')
+  const edge=walls.length?walls[offset<0?0:walls.length-1]:{x:offset<0?-1:1,y:0}
+  add({x:x+edge.x*Math.abs(offset),y:y+edge.y*Math.abs(offset)},id,id==='torch'||id==='statue'||id==='mirror'?72:38)
+ }
  add(l.sanctuary,'torch',78,.2);add(l.exit,'stair',95)
  if(l.npc)add(l.npc,'npc',90)
  for(const p of l.altars||[])add(p,'altar',70)
@@ -86,6 +90,7 @@ function drawWorld(pal){
  // Perspective tiles sample world coordinates; paving follows movement and turns.
  const d=DIRS[scene.player.dir],r=DIRS[(scene.player.dir+1)%4]
  const ox=scene.player.x+.5,oy=scene.player.y+.5
+ const lights=campaignMap()?(DECOR[scene.floor]||[]).filter(p=>p[2]==='torch'||p[2]==='candle'):[]
  for(let y=106;y<191;y+=4){
   const z=59/(y-100),step=2*z*1.18/W
   for(let x=0;x<W;){
@@ -102,7 +107,9 @@ function drawWorld(pal){
   const hit=traceRay(x+.5),dist=Math.max(.12,hit.dist),h=Math.min(500,118/dist)
   wallDepth[x]=wallDepth[x+1]=dist
   const kind=zoneAt(hit.near)?.[4]||'entry'
-  const front=hit.axis===(d.x!==0?0:1),shade=Math.min(2,(dist>2.7?1:0)+(dist>5.2||!front?1:0))
+  const front=hit.axis===(d.x!==0?0:1)
+  const lit=lights.some(p=>Math.abs(p[0]-hit.near.x)+Math.abs(p[1]-hit.near.y)<=1)
+  const shade=Math.max(0,Math.min(2,(dist>2.7?1:0)+(dist>5.2||!front?1:0)-(lit&&dist<5?1:0)))
   const tex=art.wall(scene.floor,kind,shade)
   const top=Math.floor(100-h/2),height=Math.max(1,Math.ceil(h)),u=Math.min(63,Math.floor(hit.u*64))
   c.drawImage(tex,u,0,1,64,x,top,2,height)
@@ -173,9 +180,9 @@ function drawCreatures(){
  if(active)drawCreature(active,true)
 }
 function hud(pal){px(0,0,W,9,C.black);const name=String(scene.floorName||'ABYSS').toUpperCase().slice(0,24);c.fillStyle=pal[3];c.font='8px monospace';c.textBaseline='top';c.fillText(`ACT ${scene.floor||1}  ${name}`,4,1);c.fillStyle=C.lgrey;c.fillText(`HP ${Math.max(0,scene.hp|0)}/${scene.maxHp|0}  SAN ${Math.max(0,scene.sanity|0)}/${scene.effectiveMaxSanity?.()??scene.baseMaxSanity??0}`,168,1);px(0,191,W,9,C.black);c.fillStyle=pal[3];c.fillText(passageText(),4,192)}
-function render(emit=true){if(scene.mode==='title'||!scene.layout){scene.__c64Legacy?.();return}const pal=ACT[scene.floor]||ACT[1];px(0,0,W,H,C.black);px(0,9,W,182,pal[0]);drawWorld(pal);let wall=MAX+1;for(let d=1;d<=MAX;d++){if(cell(0,d)!=='.'){wall=d;break}}drawEnvironment();drawCreatures();locationLabel(pal);hud(pal);screen.save();screen.imageSmoothingEnabled=false;screen.clearRect(0,0,800,500);screen.drawImage(low,0,0,800,500);screen.restore();scene.drawMinimap?.();scene.drawCompass?.();scene.drawCrosshair?.();scene.drawLocalSpecialMarker?.();scene.drawSetpieceAura?.();if(scene.hp<=0)scene.drawOverlay?.('LOST TO THE ABYSS','Load your save or begin another expedition');else if(scene.mode==='ending')scene.drawOverlay?.(scene.endingTitle,'The expedition is complete');else scene.clearOverlay?.();if(emit)scene.emit?.()}
+function render(emit=true){if(scene.mode==='title'||!scene.layout){scene.__c64Legacy?.();return}const pal=ACT[scene.floor]||ACT[1];px(0,0,W,H,C.black);px(0,9,W,182,pal[0]);drawWorld(pal);drawEnvironment();drawCreatures();locationLabel(pal);hud(pal);screen.save();screen.imageSmoothingEnabled=false;screen.clearRect(0,0,800,500);screen.drawImage(low,0,0,800,500);screen.restore();scene.drawMinimap?.();scene.drawCompass?.();scene.drawCrosshair?.();scene.drawLocalSpecialMarker?.();scene.drawSetpieceAura?.();if(scene.hp<=0)scene.drawOverlay?.('LOST TO THE ABYSS','Load your save or begin another expedition');else if(scene.mode==='ending')scene.drawOverlay?.(scene.endingTitle,'The expedition is complete');else scene.clearOverlay?.();if(emit)scene.emit?.()}
 scene.__c64Legacy=scene.draw.bind(scene);scene.draw=render;game.canvas.style.imageRendering='pixelated';game.canvas.style.background=C.black;document.body.classList.add('c64-mode');if(scene.mode!=='title'&&scene.layout)scene.draw()
-function stamp(){const b=document.getElementById('badge');if(b)b.textContent='PIXEL ART · v2.3.0-r7';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'PIXEL ART · v2.3.0-r7':'PIXEL ART · v2.3.0-r7'}
+function stamp(){const b=document.getElementById('badge');if(b)b.textContent='PIXEL ART · v2.3.0-r8';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'PIXEL ART · v2.3.0-r8':'PIXEL ART · v2.3.0-r8'}
 game.events.on('snapshot',stamp);setTimeout(stamp,0)
 // Combat-only animation, capped at 5 Hz; no repeated UI snapshots.
 if(typeof window.requestAnimationFrame==='function'){
@@ -187,4 +194,4 @@ if(typeof window.requestAnimationFrame==='function'){
  }
  window.requestAnimationFrame(tick)
 }
-window.__abyssalV23={version:'2.3.0-r7',renderer:'gothic-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText}
+window.__abyssalV23={version:'2.3.0-r8',renderer:'gothic-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText}
