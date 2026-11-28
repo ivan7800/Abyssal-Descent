@@ -1,5 +1,5 @@
 const RELEASE='2.3.0-r18'
-const RELEASE_KEY='abyssal-descent-release-session-art2'
+const RELEASE_KEY='abyssal-descent-release-session-art3'
 const RECOVERY_KEY='abyssal-descent-recovery-'+RELEASE
 const SCOPE=new URL('./',import.meta.url).href
 async function resetOwnWorker(){

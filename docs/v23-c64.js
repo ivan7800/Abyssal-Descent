@@ -311,10 +311,19 @@ function drawAtmosphere(){
 function drawWeapon(){
  const id=scene.inventory?.find(i=>i.instanceId===scene.equippedWeaponId)?.defId,weapon=art.weapons[id]
  if(!weapon)return
- const elapsed=visualTime-attackAt,progress=elapsed>=0&&elapsed<300&&!scene.reducedMotion?Math.sin(elapsed/300*Math.PI):0
- const x=Math.round(242-progress*120),y=Math.round(116-progress*28)
+ const motion=art.weaponMotion?.[id]||[300,120,28,0,C.yellow,3]
+ const elapsed=visualTime-attackAt,t=elapsed>=0&&elapsed<motion[0]&&!scene.reducedMotion?elapsed/motion[0]:0
+ const progress=t?Math.sin(t*Math.PI):0,weight=motion[5]===2?Math.pow(progress,1.6):progress
+ const x=Math.round(242-weight*motion[1]),y=Math.round(116-weight*motion[2]+Math.sin(t*Math.PI*2)*motion[3])
  c.drawImage(weapon,x,y,78,78)
- if(progress>.25){for(let i=0;i<7;i++)px(Math.round(155+progress*18+i*4),Math.round(105-progress*30-i*3),3,2,i%2?C.white:C.yellow)}
+ if(progress>.25){
+  for(let i=0;i<7;i++){
+   const xx=Math.round(155+progress*18+i*4),yy=Math.round(105-progress*30-i*(motion[5]===0?1:3))
+   if(motion[5]===2){px(xx,yy,3,2,motion[4]);px(xx+2,yy+3,1,1,C.white)}
+   else if(motion[5]===1){px(xx,yy,2,2,motion[4]);if(i%2===0)px(xx+3,yy-3,1,3,motion[4])}
+   else px(xx,yy,motion[5]===0?4:3,1,i%2?C.white:motion[4])
+  }
+ }
  if(visualTime-hurtAt<140&&!scene.reducedMotion){px(0,22,2,168,C.red);px(318,22,2,168,C.red)}
 }
 function hud(pal){

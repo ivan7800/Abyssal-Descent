@@ -10,6 +10,8 @@ This incremental art pass introduces 26 individually authored 12×12 indexed inv
 
 Art revision 2 adds three redrawn class portraits, individually authored material/anatomical clusters for all 14 creatures (including the four guardians), matching Codex and guardian plates, and a seventh recovery frame per creature. Existing body silhouettes are refined rather than wholly replaced; poses remain programmatically rasterized from authored layers. No combat, map or save logic changes.
 
+Art revision 3 replaces the ten first-person weapon plates with individually composed indexed silhouettes and material palettes, adds ten visual attack profiles, refines all 25 decorative atlas entries at 3× pixel scale (13 authored replacement patterns), and adds material-specific erosion and relief details. Existing 128×128 texture dimensions and placement logic are retained. No gameplay timing or statistics change. Visual quality in a real browser remains subject to review.
+
 ## Complete game scope
 
 - Four authored 17×13 campaign maps with distinct architecture, quest gates, four optional environmental mechanisms and eight authored anomalies. Seeds vary optional loot, events and combat rolls rather than replacing the authored maps.

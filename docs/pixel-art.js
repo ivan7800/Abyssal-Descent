@@ -177,6 +177,20 @@ function texture(make,floor,material,shade){
     if(x%8<1)i=4;else if(x%8<2.5)i=2;else if(y<14||y>43)i=3;else i=0
    }
    if(material==='mirror'&&x>19&&x<44&&y>7&&y<51&&Math.abs(x+y-55)<.8)i=4
+   // Coherent mineral deposits and erosion clusters, restrained to solid material.
+   const masonry=material==='stone'||material==='crypt'||material==='plaza'
+   const wear=hash(Math.floor(X/8),Math.floor(Y/6),floor+MATERIALS.indexOf(material)*31)%100
+   if(masonry&&i>0&&xx>2&&xx<block-2&&yy>2&&yy<course-2){
+    if(wear<13&&((X+Y)%7<4))i=Math.max(1,i-1)
+    if(floor===1&&y>35&&wear<25&&X%6<2)i=Math.max(1,i-1)
+    if(floor===2&&wear>86&&Y%5<2)i=Math.min(3,i+1)
+   }
+   if(material==='market'&&i>0&&y>6&&y<58&&Math.abs((x%8)-1)<.6&&wear<65)i=Math.max(1,i-1)
+   if(material==='crypt'&&i>1&&yy>4&&yy<course-4&&xx>4&&xx<block-4&&wear>93)i=3
+   if(material==='mirror'&&i===1&&x>20&&x<43&&y>8&&y<50&&Math.abs(x+y-63)<.65)i=3
+   if(material==='shore'&&y>46&&i>0&&wear>82)i=Math.min(3,i+1)
+   if(material==='ritual'&&i===2&&Math.abs(Math.abs(x-32)+Math.abs(y-30)-19)<.7)i=3
+   if(material==='boss'&&i===2&&floor===4&&Math.abs(x-32)>8&&wear<22&&Y%7<3)i=1
    let color=rgb[i]
    // Restrained per-pixel color variation; highlights remain readable in shadow.
    const delta=i>0?((hash(X,Y,floor+131)%9)-4):0
@@ -194,10 +208,10 @@ export function makePixelArt(make){
   const frames=[0,1,2,3,4,5,6].map(frame=>paintBestiary(make,id,palette,frame))
   sprites[id]=frames[0];animations[id]=frames
  }
- for(const [id,pattern] of Object.entries(PROP_ART))props[id]=indexedSprite(make,pattern,PROP_COLORS[id],2)
+ for(const [id,pattern] of Object.entries(PROP_ART))props[id]=indexedSprite(make,pattern,PROP_COLORS[id],3)
  for(const id of WEAPON_IDS)weapons[id]=makeWeapon(make,id)
  for(let i=0;i<3;i++)torches.push(makeFlame(make,i))
- return{sprites,animations,props,weapons,torches,motion:CREATURE_MOTION,wall(floor,kind,shade){const m=materialFor(kind),k=floor+':'+m+':'+shade;if(!walls.has(k))walls.set(k,texture(make,floor,m,shade));return walls.get(k)}}
+ return{sprites,animations,props,weapons,torches,motion:CREATURE_MOTION,weaponMotion:WEAPON_MOTION,wall(floor,kind,shade){const m=materialFor(kind),k=floor+':'+m+':'+shade;if(!walls.has(k))walls.set(k,texture(make,floor,m,shade));return walls.get(k)}}
 }
 // Expanded original boss silhouettes and small decorative sprites.
 export const BOSS_ART={
@@ -238,6 +252,8 @@ const PROP_COLORS={
 }
 Object.assign(PROP_ART,{"rack":"oooooooooooo\nosssssssssso\nos..s..s..so\nos..s..s..so\nos..s..s..so\nos..s..s..so\nos..s..s..so\nos..s..s..so\nosssssssssso\nos..o..o..so\nos........so\noo........oo","desk":"............\n...hh.......\n...hh..sss..\n..ehhe.osso.\n..ehhe.osso.\noooooooooooo\nosssssssssso\noooooooooooo\nos........so\nos........so\nos........so\noo........oo","alembic":".....hh.....\n.....hh.....\n....heeh....\n...heooeh...\n..heoddoeh..\n..heodddeh..\n...heeeeh...\n.....hh.....\n...oohhoo...\n..osssssso..\n..osssssso..\n..oooooooo..","root":"s...........\nss..........\nos..s.......\n.ossso......\n..osssso....\n....osssso..\n......osssso\n........osso\n.........oso\n..........so\n...........s\n...........o","web":"h..........h\n.h........h.\n..h..hh..h..\n...h.h..h...\nhhhhhhhhhhhh\n...h.h..h...\n..h..hh..h..\n.h........h.\nh..........h\n............\n............\n............","slab":"............\n.....h......\n....heh.....\n....hsh.....\n....heh.....\n....hsh.....\n..oooooooo..\n.osssssssso.\nosheeeeeehso\nosssssssssso\nosddddddddso\noooooooooooo","vessel":"............\n....oooo....\n...osssso...\n....osso....\n..osssssso..\n.oseeedddso.\n.oseeedddso.\n.osdddsssso.\n.osdddsssso.\n..osssssoo..\n...osssso...\n...oooooo...","tapestry":"oooooooooooo\nosssssssssso\nosheeeehhhso\nosheddeehhso\nosheddeehhso\nosheeeehhhso\nosheehehhhso\nosheeeehhhso\nosheddeehhso\nosheeeehhhso\nosssssssssso\no.o.o.o.o.o."});
 Object.assign(PROP_COLORS,{"rack":["#22181c","#533a31","#826347","#bca070","#e0c49a"],"desk":["#21191d","#624037","#8f6550","#ba9b76","#ded3b2"],"alembic":["#1d2528","#3c5550","#718a6b","#bdab70","#f0d9ac"],"root":["#24191f","#46342b","#80604d","#a58660","#c1a47b"],"web":["#27212e","#4d4358","#756a81","#a298a9","#bdb6ba"],"slab":["#21191f","#4f3944","#80616b","#b98e85","#e1c8b1"],"vessel":["#191e22","#3d4244","#6c7676","#9b9f8c","#c8bda2"],"tapestry":["#241923","#58313e","#956070","#b28c74","#d9bc91"]});
+// Hand-authored replacements for prominent scenery; original aspect ratios are retained.
+Object.assign(PROP_ART,{"chains":"...ooo....\n..oeseo...\n..os.so...\n...oeo....\n...oso....\n..oeseo...\n..os.so...\n...oeo....\n...oso....\n..oeseo...\n..os.so...\n...ooo....","barrel":"..........\n..oooooo..\n.oseessdo.\nosehssdsdo\nosdsdsdsdo\noheeeeesso\nosdsdsdsdo\nosdsdsdsdo\nosdsdsdsdo\noheeeeesso\n.osssddso.\n..oooooo..","statue":"....oo....\n...oheo...\n...oseo...\n....oo....\n..ooesoo..\n.oshessso.\n.osoeosdo.\n..soesdo..\n..oseodo..\n..osddso..\n.oheessdo.\noooooooooo","books":"oooooooooo\noheossoedo\noseoshosed\noooooooooo\noseohesoho\noseoseosso\noooooooooo\nohosoeosed\nososohosed\noooooooooo\nosheesddso\noooooooooo","sarcophagus":"...oooo...\n..oheeso..\n.oseheeso.\n.oshdheso.\n.osoeoeso.\n.osesdeso.\n.osesseso.\n.osheheso.\n.osesseso.\n.osheheso.\n.oheessdo.\noooooooooo","mirror":"..oooooo..\n.ohheeheeo\nohedddsheo\nohddsdsheo\nohdsesdheo\nohsesddheo\nohesdddheo\nohsddsdheo\nohddsdsheo\n.ohheehheo\n..oooooo..\n....oo....","altar":"....hh....\n...heeh...\n....h.....\n...oso....\n..oheeo...\n.oheesddo.\noheehheeso\noooooooooo\n.osheesdo.\n.osoeosdo.\n.oheessdo.\noooooooooo","chest":"..........\n..........\n..oooooo..\n.ohheeeso.\noheoseshdo\nosdosdsodo\noheehheeso\nosdohodsdo\nosdosdosdo\noheeeeesdo\n.oooooooo.\n..........","desk":"............\n..oo...oo...\n..he..osso..\n..hs..ohso..\n.ohe..osso..\noheeeeeeeeso\nosdsdsdsdsdo\noooooooooooo\noseo....osed\noso......oso\noso......oso\nooo......ooo","tapestry":"oooooooooooo\noheeeeeeeeso\nohsdsddsdsso\nohsdehedssso\nohsdehedseso\nohsdhehddsso\nohsdehedssso\nohsdehedseso\nohsdsddsdsso\noheeeeeeeeso\noshsdsdshsso\no.o.o.o.o.o.","vessel":"............\n....oooo....\n...oheeso...\n....osso....\n..ooheesoo..\n.ohesdsesdo.\n.ohesdsesdo.\n.osdsdsdsdo.\n.osheeesddo.\n..osdddsoo..\n...oheeso...\n...oooooo...","rack":"oooooooooooo\noheeeeeeeeso\nos.o..o..oso\nos.h..s..oso\nos.h..s..oso\nos.h..e..oso\nos.o..o..oso\nos.s..s..oso\noheeeeeeeeso\nos.o..o..oso\noso......oso\nooo......ooo","root":"s...........\nes..........\noes.s.......\n.oehes......\n..osess.....\n...oesess...\n....osessso.\n......oeseso\n.......osseo\n........oseo\n.........oso\n..........oo"});
 const BOSS_IDS=new Set(Object.keys(BOSS_ART))
 function indexedSprite(make,pattern,palette,scale=1,frame=0){
  const rows=pattern.split('\n'),w=Math.max(...rows.map(r=>r.length)),h=rows.length
@@ -273,23 +289,19 @@ export function itemIcon(defId){
 // Original first-person weapons, assembled in indexed pixel clusters at 64×64.
 // Ten item IDs select their own geometry and material; no external assets.
 export const WEAPON_IDS=['surveyor_knife','ritual_athame','trench_hatchet','bone_sabre','coral_blade','cantor_needle','bell_hammer','dream_sickle','void_lance','star_cutter']
+// Individual first-person weapon plates, rasterized into the existing 64×64 atlas.
+const WEAPON_PLATES={"surveyor_knife":["0 15,24 24,23 44,35 43,40 35,40 22,33","1 16,25 25,25 41,35 39,37 24,32","2 16,25 24,25 37,34 25,29","0 30,39 40,32 46,36 37,44","3 32,39 40,34 43,36 36,41","2 34,38 39,35 40,36 35,40"],"ritual_athame":["0 25,2 34,12 33,22 43,36 37,42 26,29 18,20 20,11","1 25,6 31,13 30,23 39,36 36,38 27,27 21,19","2 25,7 27,15 25,19 35,34 29,28 22,19","3 29,21 32,25 30,27 27,23","0 25,40 32,31 40,32 49,35 44,42 39,38 34,40 30,46","3 28,40 33,34 40,34 46,36 44,39 39,36 34,38 30,43","2 36,34 39,34 40,36 37,38 35,36"],"trench_hatchet":["0 13,8 36,8 44,14 46,25 36,33 23,34 12,27 8,19","1 14,10 35,10 42,16 43,24 34,30 22,31 14,25 10,19","2 14,11 19,10 16,19 21,29 17,27 12,19","0 33,13 43,13 45,25 40,29 33,24","3 35,15 41,15 42,24 39,26 35,23","2 24,13 29,13 29,15 23,15","0 25,22 32,20 33,22 27,24","1 26,31 33,28 35,29 30,32"],"bone_sabre":["0 4,4 12,6 18,17 29,26 43,34 45,40 39,43 28,36 17,29 9,18","1 7,7 11,8 16,18 27,28 41,35 42,39 39,40 28,33 17,26 10,17","2 7,7 12,12 17,22 30,32 39,36 35,36 24,29 14,21","0 20,25 22,24 24,27 22,28","0 27,30 29,29 31,32 29,33","3 32,37 38,32 46,35 49,40 43,42 39,38 35,43"],"coral_blade":["0 14,3 23,7 25,13 34,10 33,19 40,22 37,28 46,35 42,43 33,40 27,31 19,33 20,23 12,17 18,14","1 17,7 21,10 23,17 29,14 29,21 36,23 33,28 43,36 40,39 34,36 28,27 22,29 23,22 16,17 21,15","2 17,7 21,12 21,18 26,22 29,29 35,34 36,37 31,34 25,26 20,22","3 24,18 28,18 27,21 24,21","2 34,24 36,24 34,27","0 29,40 37,33 44,34 49,38 45,43 40,39 35,44","3 32,40 37,36 43,36 46,38 44,40 40,37 35,42"],"cantor_needle":["0 5,3 12,6 44,35 45,40 41,42 10,10","1 9,7 12,8 43,36 42,39 40,39","2 9,7 38,33 40,37 34,32","0 31,35 36,29 42,32 47,35 50,41 47,44 44,38 39,36 35,40","3 34,35 37,32 43,35 47,39 47,41 44,38 39,35 36,37","2 38,32 41,33 40,35 37,34"],"bell_hammer":["0 7,6 35,6 40,10 46,10 46,27 40,30 35,34 7,34 4,29 4,11","1 7,10 35,10 40,14 43,13 43,25 39,27 35,31 7,31 7,28 6,26 6,13","2 8,11 34,11 36,13 8,13","2 8,28 35,28 34,30 8,30","0 12,15 29,15 31,18 31,23 28,26 12,26","3 14,17 27,17 29,20 27,24 14,24","1 18,18 22,18 24,21 22,23 18,23 16,21","2 19,19 21,19 22,21 20,22 18,21","3 39,15 42,15 42,23 39,25","0 8,17 10,17 10,25 8,25"],"dream_sickle":["0 5,22 4,13 9,5 19,1 33,3 42,9 45,19 42,31 45,37 39,43 33,34 35,23 36,15 29,10 19,9 11,13 9,23","1 6,20 6,13 11,6 19,3 32,5 40,11 42,19 39,31 42,37 39,39 36,33 38,22 38,14 30,8 19,7 10,12","2 6,19 7,11 13,6 21,4 32,6 39,11 40,15 33,9 22,6 13,9 9,14","3 35,32 38,29 42,32 44,37 39,40","2 39,33 41,33 42,36 39,36"],"void_lance":["0 3,1 20,6 26,13 23,17 43,34 45,40 40,43 19,24 13,25 7,18","1 6,4 19,8 23,13 20,17 40,35 42,39 40,40 20,21 14,22 9,17","2 6,4 17,9 18,13 14,16 18,21 10,16","3 16,13 19,13 21,15 19,18 16,17","2 23,23 36,34 39,37 36,37","0 29,39 35,32 42,33 49,38 46,44 40,39 35,44","3 33,39 36,35 42,35 46,38 44,40 40,37 36,41"],"star_cutter":["0 20,1 27,8 36,4 34,15 43,19 35,24 45,35 42,42 35,40 24,29 15,31 18,22 8,18 18,13","1 21,5 26,11 33,8 31,16 38,19 31,23 42,36 40,39 36,37 24,26 19,28 22,21 13,18 21,15","2 22,8 26,14 30,12 28,18 31,19 28,21 37,32 36,34 24,23 22,17","3 24,16 27,14 30,17 27,21 24,19","2 26,16 28,16 28,18 26,18","0 29,40 35,33 40,34 47,32 51,39 44,44 39,39 35,44","3 32,40 36,36 40,36 46,35 48,39 44,41 39,37 35,41"]}
+const WEAPON_MOTION={"surveyor_knife":[240,105,22,0,"#e2d9c4",0],"ritual_athame":[280,112,32,7,"#d8b8e8",1],"trench_hatchet":[340,132,43,-6,"#d2b08a",2],"bone_sabre":[300,136,30,10,"#ead8af",3],"coral_blade":[290,125,27,4,"#e4a080",3],"cantor_needle":[210,102,9,11,"#eed69a",0],"bell_hammer":[390,132,51,-10,"#e7bd72",2],"dream_sickle":[350,143,39,12,"#d5cce5",3],"void_lance":[310,110,13,17,"#c0e5f6",0],"star_cutter":[330,135,34,9,"#f9dfbe",1]}
+function weaponSpan(c,points,color){
+ const v=points.map(q=>q.split(',').map(Number)),top=Math.max(0,Math.floor(Math.min(...v.map(p=>p[1])))),bottom=Math.min(63,Math.ceil(Math.max(...v.map(p=>p[1]))))
+ for(let y=top;y<=bottom;y++){const hits=[];for(let i=0,j=v.length-1;i<v.length;j=i++){const a=v[j],b=v[i];if((a[1]>y+.5)!==(b[1]>y+.5))hits.push(a[0]+(y+.5-a[1])*(b[0]-a[0])/(b[1]-a[1]))}hits.sort((a,b)=>a-b);for(let i=0;i+1<hits.length;i+=2){const l=Math.max(0,Math.ceil(hits[i])),r=Math.min(63,Math.floor(hits[i+1]));if(r>=l)rect(c,l,y,r-l+1,1,color)}}
+}
 function makeWeapon(make,id){
- const {canvas,c}=surface(make,64,64)
- const metal=({coral_blade:['#4b282b','#9c5d56','#e4a080'],bone_sabre:['#4d443c','#b9a789','#e8d7b5'],ritual_athame:['#33253d','#84658f','#d7bdd9'],cantor_needle:['#3b312a','#a28a52','#eed69a'],void_lance:['#1f2638','#4d7193','#c0e5f6'],star_cutter:['#342238','#8a6d9d','#f9dfbe'],bell_hammer:['#3b2a21','#9a7542','#e7bd72'],dream_sickle:['#2e2641','#7d6c9b','#d5cce5']})[id]||['#302c36','#777480','#cfcebc']
- const put=(x,y,w,h,col)=>rect(c,x,y,w,h,col)
- // Gloved fingers and wrapped hilt.
- for(let y=47;y<64;y++){const left=29+Math.floor((y-47)/4);put(left,y,24,1,'#20191e');put(left+2,y,19,1,y%4===0?'#8c6850':'#5c423a')}
- for(let y=29;y<56;y++){put(38,y,8,1,'#2b2024');put(39,y,5,1,y%4<2?'#a27d57':'#624536')}
- if(id==='bell_hammer'||id==='trench_hatchet'){
-  for(let y=8;y<27;y++){const a=id==='bell_hammer'?18:18+Math.floor((y-8)/3);put(a,y,34-(a-18),1,metal[0]);put(a+2,y,30-(a-18),1,metal[1]);put(a+2,y,2,1,metal[2])}put(38,26,8,6,metal[0])
- }else if(id==='dream_sickle'){
-  for(let y=3;y<31;y++){const x=11+Math.floor((y-8)*(y-8)/29);put(x,y,8,1,metal[0]);put(x+1,y,6,1,metal[1]);put(x+1,y,1,1,metal[2])}
-  put(23,28,23,4,metal[1])
- }else{
-  const length=id==='surveyor_knife'?20:id==='ritual_athame'?25:id==='void_lance'?35:32,tip=29-length
-  for(let y=Math.max(0,tip);y<=31;y++){const center=42-Math.floor((31-y)*.43),half=Math.max(1,Math.min(id==='cantor_needle'?2:id==='void_lance'?4:id==='star_cutter'?5:7,Math.floor((y-tip)/3)));put(center-half,y,half*2+1,1,metal[0]);put(center-half+1,y,Math.max(1,half*2-1),1,metal[1]);put(center-half+1,y,1,1,metal[2]);if(id==='coral_blade'&&y%4===0)put(center+half,y,3,1,metal[2])}
-  put(31,31,20,3,'#a88958');put(34,34,14,2,'#4d352b')
- }
+ const {canvas,c}=surface(make,64,64),p=INVENTORY_PALETTES[id]
+ // Leather grip, gauntlet and cuff are below the individually authored blade.
+ for(let y=29;y<59;y++){const x=38+Math.floor((y-29)/8);rect(c,x,y,8,1,'#251b22');rect(c,x+1,y,6,1,y%4===0?'#a18159':'#624438');rect(c,x+1,y,1,1,'#b2946a')}
+ for(let y=45;y<64;y++){const x=31+Math.floor((y-45)/4),right=56+Math.floor((y-45)/8);rect(c,x,y,right-x,1,'#241a21');rect(c,x+2,y,right-x-4,1,y%5===0?'#9a7455':'#67483b');rect(c,x+2,y,2,1,'#bd9369');if(y>54)rect(c,x+5,y,right-x-9,1,y%3===0?'#80614e':'#4b3937')}
+ for(const layer of WEAPON_PLATES[id]){const [tone,...points]=layer.split(' ');weaponSpan(c,points,p[+tone])}
  return canvas
 }
 function makeFlame(make,frame){

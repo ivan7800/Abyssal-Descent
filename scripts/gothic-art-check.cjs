@@ -17,6 +17,8 @@ function verify(g,a,defs,install,assert){
  assert(Object.keys(atlas.props).length===25,"prop count");
  assert(Object.keys(atlas.weapons).length===10,"weapon count");
  assert(new Set(Object.values(atlas.weapons).map(s=>s.hash)).size===10,"distinct weapons");
+ assert(Object.keys(atlas.weaponMotion).length===10,'weapon motion profiles');assert(new Set(Object.values(atlas.weaponMotion).map(JSON.stringify)).size===10,'distinct weapon motion profiles');
+ assert(new Set(Object.values(atlas.props).map(s=>s.hash)).size===25,'unique decoration assets');
  assert(new Set(atlas.torches.map(s=>s.hash)).size===3,"torch frames");
  for(const [id,frames] of Object.entries(atlas.animations)){assert(frames.length===7,"frames "+id);assert(new Set(frames.map(s=>s.hash)).size===7,"frame differentiation "+id);assert(frames[0].width>=(a.BOSS_ART[id]?100:76),"sprite resolution")}
  let textures=0;const variants=new Set();

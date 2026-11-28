@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0-r18-art3 — Weapons and environment
+
+- Ten individually composed first-person weapon plates and ten distinct visual motion/impact profiles.
+- 13 reworked decorative patterns and finer indexed rendering across 25 props.
+- Material-specific weathering across four acts without changing geometry or texture size.
+- Cache revision, mirrored static build and extended asset regressions; human visual review remains pending.
+
 ## 2.3.0-r18-art2 — Portraits and creature detailing
 
 - Three original expanded class portraits with distinct profession, costume and face details.
