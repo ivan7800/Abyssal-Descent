@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.0-r17 — Definitive Gothic Edition
+
+- Complete four-act authored campaign, three classes, five endings, optional environmental puzzles and eight anomalies.
+- Golden Gothic UI, original pixel-art raycast renderer, creature-specific generated animations, equipment comparison and parchment map.
+- Local saves, portable backups, daily challenge, Codex, achievements, bilingual UI and offline PWA.
+- Final maintenance: checkpoint preservation, audio cleanup, consistent version badge, locked dependencies and mandatory npm security gate.
+- Verified r17: 73 automated campaign completions, all five endings, 3,196 simulated views and successful Chromium/offline smoke and Pages deployment.
+- Feature freeze; known scope limitations and remaining human playtesting are documented in README.
+
 ## 1.4.0 — Presentation Pass
 
 - Added a cinematic title hub with Resume, New Expedition, Daily Descent, Codex, Achievements and Options.

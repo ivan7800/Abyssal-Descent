@@ -1,27 +1,46 @@
-# Abyssal Descent
+# Abyssal Descent — Definitive Gothic Edition
 
-Abyssal Descent is an original open-source cosmic-horror grid dungeon crawler for the browser.
+Original MIT-licensed cosmic-horror grid dungeon crawler for the browser.
 
-## Current release
+**Current playable release: v2.3.0-r17.** [Play online](https://ivan7800.github.io/Abyssal-Descent/) · [Release QA](https://github.com/ivan7800/Abyssal-Descent/actions/runs/46167238617) · [Pages deployment](https://github.com/ivan7800/Abyssal-Descent/actions/runs/46167237692)
 
-**v2.3.0-r9 — Gothic Edition**
+## Complete game scope
 
-This release replaces the stacked cinematic renderer chain with one lightweight 320×200 C64-style renderer scaled pixel-perfect to the game viewport. It keeps the existing campaign, classes, combat, saves, Codex, Daily Descent, achievements, bilingual UI and offline/PWA support.
+- Four authored 17×13 campaign maps with distinct architecture, quest gates, four optional environmental mechanisms and eight authored anomalies. Seeds vary optional loot, events and combat rolls rather than replacing the authored maps.
+- Three playable archetypes, 14 creature definitions including four major guardians, 26 item definitions (10 weapons, 7 charms, 5 consumables and 4 quest items), experience, equipment, abilities, turn-based combat and sanity.
+- Five reachable endings, including the secret ending; journal, discovered-only parchment map, Codex, 12 achievements and a daily seed challenge with local best scores.
+- Golden Gothic interface, original programmatically authored pixel art, 320×200 internal renderer, act-specific soundscape, reduced-motion mode, separate sound controls, keyboard remapping, text scaling, fullscreen, on-screen controls, Spanish and English.
+- Local v5 saves, JSON export/import, offline PWA and recovery of existing checkpoints.
 
-### Why v2.3
+## Player quick start
 
-The previous premium renderer stack loaded several presentation layers in sequence, making movement too expensive and causing stalls. v2.3 loads only one gameplay renderer: `v23-c64.js`.
+Choose New Expedition, select an archetype and optionally enter a seed. Explore the cells, follow your objective and inspect the journal. Use the parchment map to find known locations without exposing unvisited rooms. In combat, watch the opponent's intent and use Guard or a class ability as needed. Equip stronger items outside combat; consumables can cost a combat turn. Keep a portable JSON backup, especially before clearing browser data.
 
-### Validation
+| Action | Default key |
+| --- | --- |
+| Move forward / backward | W / S or Up / Down |
+| Turn left / right | A / D or Left / Right |
+| Interact | E |
+| Attack / guard | F / G |
+| Focus / ability | R / Q |
+| Retreat | X (not against major guardians) |
+| Toggle sound | M |
 
-- 48/48 UI actions pass
-- 4000/4000 generated floors connected and collision-free
-- C64 renderer regression passes
-- 400 consecutive turn inputs complete without deadlock
-- internal framebuffer: 320×200
-- nearest-neighbour pixel scaling to 800×500
+On-screen buttons provide the equivalent primary game actions. Advanced options allow rebinding gameplay keys. Native gamepad support is not implemented. Daily scores and achievements are stored locally; there is no online multiplayer or global leaderboard. The game has one campaign balance, not selectable difficulty modes.
 
-The project remains original and does not use copyrighted assets from commercial games.
+## Release validation
+
+The r17 runtime at commit `141700e86618076abbdfe7af76bef3bf22328693` passed the Release QA and Pages workflows: 73/73 automated expeditions with five distinct endings, 3,196 simulated camera views, zero invalid render arguments, save-recovery and audio lifecycle checks, and Chromium smoke including desktop/mobile viewports, map isolation and offline resume. The mandatory high-severity npm audit gate passed. These are automated results, not a guarantee of defect-free software or a full human playthrough.
+
+```sh
+npm ci
+npm run check
+npm run dev
+```
+
+The static browser release lives in `docs/`; `dist/` mirrors it. `src/` is a separate legacy/source development path. Run `npm run release-check` for the maintained automated static and engine suite. For Chromium smoke, install the locked Playwright browser with `npx playwright install chromium`, run the static dev server and then `npm run browser-smoke` in another terminal.
+
+The campaign content is complete; further changes should target reproducible defects. Human difficulty, subjective art/audio quality and compatibility with devices beyond the tested Chromium configurations remain unverified. See the release history below for the evolution of the game.
 
 ## Authored campaign (C64 architecture revision)
 
