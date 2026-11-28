@@ -1,6 +1,6 @@
-import { chapterArt, guardianArt } from './pixel-art.js?v=2.3.0-r16'
-import { localizeFloor, translateText } from './i18n.js?v=2.3.0-r16'
-import { ACHIEVEMENTS, calculateDailyScore, dailySeed, isDailySeed, loadDaily } from './v13-meta.js?v=2.3.0-r16'
+import { chapterArt, guardianArt } from './pixel-art.js?v=2.3.0-r17'
+import { localizeFloor, translateText } from './i18n.js?v=2.3.0-r17'
+import { ACHIEVEMENTS, calculateDailyScore, dailySeed, isDailySeed, loadDaily } from './v13-meta.js?v=2.3.0-r17'
 
 let api=window.__abyssal
 if(!api)api=await new Promise((resolve,reject)=>{let tries=0;const poll=()=>{if(window.__abyssal)return resolve(window.__abyssal);if(++tries>300)return reject(new Error('Abyssal v1.4 layer could not find the core runtime'));setTimeout(poll,5)};poll()})
@@ -23,7 +23,7 @@ let heroVisible=true,stageTimer=null,previous=api.getState?.()??{},lastBossKey='
 function codexProgress(){const c=v12.getCodex?.()??{},got=(c.enemies?.length||0)+(c.items?.length||0)+(c.floors?.length||0)+(c.endings?.length||0)+(c.secrets?.length||0),total=14+26+4+5+8;return Math.round(got/total*100)}
 function achievementProgress(){return v13.getAchievements?.().unlocked?.length||0}
 function todayBest(){const key=dailySeed().slice('ABYSS-DAILY-'.length),r=loadDaily()[key];return r?.score??null}
-function setBadge(){const badge=document.getElementById('badge');if(badge){badge.textContent='FINAL · v1.4.4';badge.classList.toggle('v13-badge-daily',isDailySeed(api.getState?.().seed))}}
+function setBadge(){const badge=document.getElementById('badge');if(badge){badge.textContent='DEFINITIVE GOTHIC · v2.3.0-r17';badge.classList.toggle('v13-badge-daily',isDailySeed(api.getState?.().seed))}}
 function applyHeroVisibility(show){
  heroVisible=!!show
  home.hidden=!heroVisible

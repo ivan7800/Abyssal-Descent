@@ -1,5 +1,5 @@
-import { makePixelArt, THEMES } from './pixel-art.js?v=2.3.0-r16'
-import { architecturePlan } from './game/generator.js?v=2.3.0-r16'
+import { makePixelArt, THEMES } from './pixel-art.js?v=2.3.0-r17'
+import { architecturePlan } from './game/generator.js?v=2.3.0-r17'
 const api=window.__abyssal
 if(!api)throw new Error('Abyssal C64 layer could not find core runtime')
 const game=api.getGame?.();if(!game?.scene||!game?.ctx)throw new Error('Abyssal C64 layer could not find canvas runtime')
@@ -365,7 +365,7 @@ function ambientEcho(){
 const previousMove=scene.move?.bind(scene)
 if(previousMove)scene.move=function(sign){const old=this.steps;const result=previousMove(sign);if(this.steps!==old)ambientEcho();return result}
 scene.__c64Legacy=scene.draw.bind(scene);scene.draw=render;game.canvas.style.imageRendering='pixelated';game.canvas.style.background=C.black;document.body.classList.add('c64-mode');if(scene.mode!=='title'&&scene.layout)scene.draw()
-function stamp(){const b=document.getElementById('badge');if(b)b.textContent='DEFINITIVE GOTHIC · v2.3.0-r16';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'DEFINITIVE GOTHIC · v2.3.0-r16':'DEFINITIVE GOTHIC · v2.3.0-r16'}
+function stamp(){const b=document.getElementById('badge');if(b)b.textContent='DEFINITIVE GOTHIC · v2.3.0-r17';const k=document.querySelector('.v14-kicker');if(k)k.textContent=api.getLanguage?.()==='es'?'DEFINITIVE GOTHIC · v2.3.0-r17':'DEFINITIVE GOTHIC · v2.3.0-r17'}
 game.events.on('snapshot',stamp);setTimeout(stamp,0)
 // Bounded redraws for atmosphere, combat and short effects; no repeated UI snapshots.
 if(typeof window.requestAnimationFrame==='function'){
@@ -379,4 +379,4 @@ if(typeof window.requestAnimationFrame==='function'){
  }
  window.requestAnimationFrame(tick)
 }
-window.__abyssalV23={version:'2.3.0-r16',renderer:'gothic-advanced-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText,dressingPlan,environmentItems,spatialLight,vaultRib,apparition}
+window.__abyssalV23={version:'2.3.0-r17',renderer:'gothic-advanced-pixel-art',redraw:render,internalResolution:[320,200],traceRay,passageText,dressingPlan,environmentItems,spatialLight,vaultRib,apparition}

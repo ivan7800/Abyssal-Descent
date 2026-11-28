@@ -1,10 +1,10 @@
-import { mapModel, itemComparison } from './expedition-view.js?v=2.3.0-r16'
-import { architecturePlan } from './game/generator.js?v=2.3.0-r16'
-import { itemIcon, portraitArt } from './pixel-art.js?v=2.3.0-r16'
-import Phaser from './phaser-lite.js?v=2.3.0-r16'
-import { DungeonScene } from './game/DungeonScene.js?v=2.3.0-r16'
-import { ARCHETYPES } from './game/content.js?v=2.3.0-r16'
-import { getLanguage, localizeArchetype, localizeItem, sanityLabel, setLanguage, translateText, ui } from './i18n.js?v=2.3.0-r16'
+import { mapModel, itemComparison } from './expedition-view.js?v=2.3.0-r17'
+import { architecturePlan } from './game/generator.js?v=2.3.0-r17'
+import { itemIcon, portraitArt } from './pixel-art.js?v=2.3.0-r17'
+import Phaser from './phaser-lite.js?v=2.3.0-r17'
+import { DungeonScene } from './game/DungeonScene.js?v=2.3.0-r17'
+import { ARCHETYPES } from './game/content.js?v=2.3.0-r17'
+import { getLanguage, localizeArchetype, localizeItem, sanityLabel, setLanguage, translateText, ui } from './i18n.js?v=2.3.0-r17'
 
 const initial={mode:'title',hp:1,maxHp:1,sanity:1,maxSanity:1,sanityState:'Stable',level:1,xp:0,nextXp:34,archetype:null,archetypeName:'',abilityName:'',abilityReady:true,passiveName:'',passiveDescription:'',guarded:false,log:['Choose an expedition profile to begin.'],enemy:null,dead:false,seed:'',floor:1,floorName:'The Drowned Observatory',objective:'Begin an expedition.',steps:0,position:'-',inventory:[],equippedWeaponId:null,equippedCharmId:null,hasSave:false,interaction:null,endingTitle:'',endingText:'',choices:[],journal:[],discovered:0,totalWalkable:0,audioEnabled:true,reducedMotion:false,secretCount:0,runStats:{kills:0,bossesDefeated:0,elitesDefeated:0,damageDealt:0,damageTaken:0,itemsUsed:0,retreats:0,rests:0}}
 let state=structuredClone(initial), seed='', archetype='surveyor', tab='inventory', game=null, lang=getLanguage()
@@ -22,7 +22,7 @@ const localizedItem=item=>localizeItem(item.defId,lang)??item
 root.innerHTML=`<main class="shell"><header><div><p id="eyebrow" class="eyebrow"></p><h1>Abyssal Descent</h1></div><span id="badge" class="badge"></span></header><section id="runbar" class="runbar"></section><section class="game-grid"><div class="viewport-card"><div id="game" class="game" role="img"></div><section id="start-panel" class="start-panel"></section><div id="controls" class="controls"></div></div><aside id="sidebar"></aside></section><footer id="footer"></footer><dialog id="expedition-map" class="expedition-map" aria-labelledby="map-title"></dialog></main>`
 const $=id=>document.getElementById(id)
 
-function renderChrome(){ $('eyebrow').textContent=ui('eyebrow',lang);$('badge').textContent=ui('finalBadge',lang);$('game').setAttribute('aria-label',ui('gameAria',lang));$('footer').textContent=ui('footer',lang);document.documentElement.lang=lang }
+function renderChrome(){ $('eyebrow').textContent=ui('eyebrow',lang);$('badge').textContent='DEFINITIVE GOTHIC · v2.3.0-r17';$('game').setAttribute('aria-label',ui('gameAria',lang));$('footer').textContent=ui('footer',lang);document.documentElement.lang=lang }
 function renderRunbar(){ $('runbar').innerHTML=`<div class="run-status"><span>${esc(tr(state.floorName))}</span><strong>${state.mode==='title'?ui('awaiting',lang):`${ui('seed',lang)} ${esc(state.seed)}`}</strong></div><div class="language-switch" role="group" aria-label="${esc(ui('language',lang))}"><button class="${lang==='es'?'active':''}" aria-pressed="${lang==='es'}" data-lang="es">ES</button><button class="${lang==='en'?'active':''}" aria-pressed="${lang==='en'}" data-lang="en">EN</button></div><button aria-pressed="${state.audioEnabled}" data-action="toggle-audio">${state.audioEnabled?ui('audioOn',lang):ui('audioOff',lang)}</button><button aria-pressed="${state.reducedMotion}" data-action="toggle-motion">${state.reducedMotion?ui('motionReduced',lang):ui('motionFull',lang)}</button>${state.mode!=='title'?`<button data-action="save" ${state.dead?'disabled':''} title="${state.dead?esc(ui('lostSaveTitle',lang)):''}">${ui('save',lang)}</button>`:''}<button data-action="load" ${!state.hasSave?'disabled':''}>${ui('load',lang)}</button>${state.mode!=='title'?`<button data-action="title">${ui('mainMenu',lang)}</button>`:''}` }
 function renderStart(){
  const panel=$('start-panel'),controls=$('controls')
