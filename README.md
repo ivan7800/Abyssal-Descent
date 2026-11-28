@@ -52,3 +52,7 @@ Original programmatic 16-bit-inspired art within the established 320×200 frameb
 ### Gothic Bestiary — r10
 
 Fourteen individually authored native-resolution raster illustrations (76×104 regulars, 100×120 bosses), 231 explicitly authored polygon layers, and six generated combat poses per creature replace the enlarged glyphs. Adds three class portraits and four act-specific illustrated transition panels. All assets are original programmatic pixel art, not commissioned hand-painted production assets. Maps, collisions, balance and save format remain unchanged. Real-browser visual playtesting remains pending.
+
+### Architectural dressing — r11
+
+64 deliberately placed permanent-wall anchors (15/17/15/17 per act). Wall fixtures use the exact ray-hit face, not a billboard; side furniture respects its wall-side footprint and is suppressed when an enemy or loot occupies its tile. Interactable positions remain unchanged. Removes camera-relative boss furnishings; objects and creatures share a depth-sorted pass with wall occlusion. Checks include open and closed secret doors, all 3,196 camera views, anchor footprints, reserved cells and occupied-cell suppression. Visual composition still requires real-browser review.

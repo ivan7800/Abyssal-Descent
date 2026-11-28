@@ -21,6 +21,40 @@ function verify(g,a,defs,install,assert){
  let textures=0;const variants=new Set();
  for(let floor=1;floor<=4;floor++)for(const k of ["entry","cells","crypt","market","plaza","mirror","ritual","shore","boss"])for(let shade=0;shade<3;shade++){const t=atlas.wall(floor,k,shade);assert(t.width===128&&t.height===128,"texture dimensions");assert(t===atlas.wall(floor,k,shade),"cache reuse");assert(t.pixels?.length===128*128*4,"texture image data");variants.add(t);textures++}
  assert(variants.size===108,"texture count");
+ 
+ let dressingCount=0,wallCount=0,floorCount=0,collisionChecks=0;
+ for(let floor=1;floor<=4;floor++){
+  scene.floor=floor;const l=g.generateDungeon("dressing",17,13,floor),p=g.architecturePlan(l,floor);
+  for(const opened of [false,true]){
+   scene.layout=opened?{...l,map:g.architectureAction(l,floor,new Set(["architecture-clue-"+floor,...p.need]),p.switch).map}:l;
+   scene.player={...l.start,dir:1};scene.enemies=[];scene.loot=[];scene.questFlags=new Set();
+   scene.draw();
+   const d=rt.dressingPlan(),anchors=[...d.walls.values(),...d.floor];
+   const reserved=[l.start,l.exit,l.sanctuary,l.npc,l.miniboss,...l.altars,...l.setpieces,p.clue,p.switch,...p.gate].filter(Boolean);
+   assert(anchors.length===[0,15,17,15,17][floor],"anchor count");
+   assert(new Set(anchors.map(a=>a.x+","+a.y)).size===anchors.length,"duplicate anchor");
+   for(const a of anchors){
+    assert(scene.layout.map[a.y]?.[a.x]==="."&&scene.layout.map[a.wy]?.[a.wx]==="#","anchor is not a solid wall face");
+    assert(!reserved.some(q=>q.x===a.x&&q.y===a.y),"decor on landmark");
+    assert(!p.gate.some(q=>q.x===a.wx&&q.y===a.wy),"decor on secret door");
+    assert(Math.abs(a.x-a.wx)+Math.abs(a.y-a.wy)===1,"invalid face");
+    assert(a.id in atlas.props,"unknown decorative asset");
+    if(!opened){dressingCount++;if(d.floor.includes(a))floorCount++;else wallCount++}
+   }
+   for(const a of d.floor){
+    const matches=items=>items.filter(i=>i.id===a.id&&Math.round(i.x)===a.x&&Math.round(i.y)===a.y);
+    const items=matches(rt.environmentItems());assert(items.length===1,"floor mount missing");
+    const item=items[0],dx=item.x-a.x,dy=item.y-a.y;
+    assert(Math.abs(dx)+Math.abs(dy)>.30&&item.width<=.30,"furniture occupies route center");
+    assert(Math.abs(dx)+Math.abs(dy)+item.width/2<=.500001,"furniture penetrates wall");
+    scene.loot=[{x:a.x,y:a.y,taken:false}];assert(matches(rt.environmentItems()).length===0,"loot overlaps decor");
+    scene.loot=[];scene.enemies=[{x:a.x,y:a.y,kind:"listener",defeated:false}];assert(matches(rt.environmentItems()).length===0,"enemy overlaps decor");
+    scene.enemies=[];collisionChecks+=2;
+   }
+  }
+ }
+ assert(dressingCount===64,"dressing count");
+
  let fights=0,weaponChecks=0,clock=1000;
  scene.floor=1;scene.layout=g.generateDungeon("battle",17,13,1);scene.player={x:1,y:1,dir:1};scene.draw();
  for(const id of a.WEAPON_IDS){scene.inventory=[{defId:id,instanceId:id}];scene.equippedWeaponId=id;fullBlits=[];scene.draw();assert(fullBlits.some(p=>p[0].width===64&&p[0].height===64),"equipped weapon missing "+id);weaponChecks++}
@@ -29,7 +63,7 @@ function verify(g,a,defs,install,assert){
  for(const id of Object.keys(defs.ITEM_DEFS))assert(a.itemIcon(id).includes("<rect"),"inventory icon "+id);
  for(const id of Object.keys(defs.ARCHETYPES))assert(a.portraitArt(id).includes('<svg'),'portrait '+id);
  assert(new Set([1,2,3,4].map(i=>a.chapterArt(i))).size===4,'chapter illustrations');
- return {views,maxOps,fights,weaponChecks,textureVariants:textures,animations:Object.values(atlas.animations).flat().length,props:Object.keys(atlas.props).length,invalid};
+ return {views,maxOps,fights,weaponChecks,dressingCount,wallCount,floorCount,collisionChecks,textureVariants:textures,animations:Object.values(atlas.animations).flat().length,props:Object.keys(atlas.props).length,invalid};
 }
 ;(async()=>{
  const base=path.resolve(__dirname,'../docs'),load=p=>import(pathToFileURL(path.join(base,p)).href)
